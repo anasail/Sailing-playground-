@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sailing Playground New Site</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400;1,6..72,500&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: a navy race deck (board + helm desk) as the hero, then cream "sailing instructions" sheets set like a regatta notice. */
+:root{
+  --gut:clamp(16px,4vw,40px); --bs:clamp(340px, min(calc(100vw - 2*var(--gut) - 364px), calc(100vh - 198px)), 880px);
+  --paper:#F4EBD6; --paper-2:#EADDBF; --ink:#203D52; --ink-soft:#516B7C; --rule:#D5C59E;
+  --gold:#C9A646; --port:#B3262E; --stbd:#1E7B4F;
+  --wind:#C95E4A; --current:#2D709C; --choice:#86507A;
+  --deck:#14293A; --deck-2:#203D52; --deck-3:#2B4D66; --deck-fg:#F6EED8; --deck-soft:#A9BCC7;
+  --display:"Big Shoulders Display","Arial Narrow","Roboto Condensed",Impact,sans-serif;
+  --body:"Newsreader","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --paper:#0F1D27; --paper-2:#162935; --ink:#EFE4C9; --ink-soft:#A9BAC3; --rule:#2C4250;
+  --port:#E36B70; --stbd:#57BD8C; --wind:#E07A63; --current:#5AA3D1; --choice:#C28AB6; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --paper:#0F1D27; --paper-2:#162935; --ink:#EFE4C9; --ink-soft:#A9BAC3; --rule:#2C4250;
+  --port:#E36B70; --stbd:#57BD8C; --wind:#E07A63; --current:#5AA3D1; --choice:#C28AB6; color-scheme:dark }
+
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{scroll-behavior:smooth}
+body{margin:0; background:var(--paper); color:var(--ink); font-family:var(--body); font-size:18px; line-height:1.55}
+img{max-width:100%; display:block}
+.wrap{max-width:1240px; margin:0 auto; padding-inline:var(--gut)}
+h1,h2,h3{font-family:var(--display); text-transform:uppercase; margin:0; text-wrap:balance; line-height:.95}
+h1{font-size:clamp(40px,5.4vw,74px); font-weight:900; letter-spacing:.005em}
+h2{font-size:clamp(34px,4.8vw,60px); font-weight:800}
+h3{font-size:25px; font-weight:700; letter-spacing:.02em; line-height:1.05}
+p{margin:0}
+a{color:inherit}
+.label{font-family:var(--mono); font-size:12px; font-weight:500; letter-spacing:.14em; text-transform:uppercase}
+.coord{font-family:var(--mono); font-size:.82em; font-weight:500; padding:.08em .4em; border:1px solid var(--rule); border-radius:4px; white-space:nowrap}
+:focus-visible{outline:3px solid var(--gold); outline-offset:3px; border-radius:4px}
+button{font:inherit; color:inherit; cursor:pointer}
+
+/* ---------- race deck ---------- */
+.deck{background:var(--deck); color:var(--deck-fg); padding-bottom:56px;
+  background-image:linear-gradient(180deg,var(--deck-2) 0,var(--deck) 420px)}
+.topbar{display:flex; justify-content:space-between; align-items:center; gap:16px 28px; flex-wrap:wrap; padding-block:18px; border-bottom:1px solid rgba(201,166,70,.45)}
+.brand{display:flex; align-items:center; gap:12px; font-family:var(--body); font-weight:600; letter-spacing:.3em; font-size:15px; text-transform:uppercase; white-space:nowrap}
+.brand svg{width:30px; height:26px; flex:none}
+.brand sup{font-size:.55em; letter-spacing:0; color:var(--gold)}
+.topbar nav{display:flex; gap:6px 22px; flex-wrap:wrap}
+.topbar nav a{font-family:var(--mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--deck-soft); padding:4px 0}
+.topbar nav a:hover{color:var(--gold)}
+.opener{display:flex; justify-content:space-between; align-items:center; gap:10px 28px; flex-wrap:wrap; padding-block:16px 14px}
+.opener h1{font-size:clamp(24px,2.7vw,36px)}
+.opener h1 em{font-style:normal; color:var(--gold)}
+
+
+.seat{display:flex; align-items:center; gap:10px; padding:5px 0; font-size:17px}
+.seat i,.fl .who i{display:inline-block; width:12px; height:12px; border-radius:50%; flex:none; border:1.5px solid var(--deck-fg); vertical-align:-1px; margin-right:6px}
+.seat i{margin-right:0}
+.fl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
+.fl .who{font:500 10px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--deck-soft); width:100%}
+.chip{display:grid; gap:2px; text-align:left; flex:1 1 0; min-width:0; padding:6px 8px; border-radius:6px; border:1.5px solid var(--deck-3); background:transparent; font:700 15px/1 var(--display); letter-spacing:.04em; text-transform:uppercase; color:var(--deck-fg)}
+.chip small{font:500 9.5px var(--mono); letter-spacing:0; text-transform:none; color:var(--deck-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+button.chip:hover:not(:disabled){border-color:var(--gold)}
+.chip.on{border-color:var(--gold); background:rgba(201,166,70,.16)}
+.chip.bot{border-style:dashed}
+.chip.home{opacity:.5}
+.race{display:grid; grid-template-columns:var(--bs) 340px; gap:24px; align-items:start; justify-content:center}
+.boardbox{position:relative; border-radius:8px; overflow:hidden; box-shadow:0 0 0 1px rgba(201,166,70,.6), 0 24px 50px rgba(0,0,0,.5); background:#F3E8CF}
+.boardbox img{width:100%; height:auto; aspect-ratio:1}
+.boardbox svg{position:absolute; inset:0; width:100%; height:100%; touch-action:manipulation}
+#anaLink{position:absolute; left:6.4444%; top:2.6667%; width:4%; height:5.5556%; z-index:5; display:block; border-radius:4px; cursor:pointer} #anaLink:hover .bn{filter:brightness(1.25)} #anaLink:focus-visible{outline:2px solid var(--gold); outline-offset:1px}
+
+.beam{transform-origin:0 0; animation:sweep 9s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.lamp{opacity:0; animation:lamp 9s linear infinite}
+@keyframes lamp{0%,16%{opacity:0}22%,28%{opacity:1}34%,100%{opacity:0}}   /* the round glow shows only while the beam points down the board */
+.gust path{stroke-dasharray:13 7; animation:gust 1s linear infinite}
+@keyframes gust{to{stroke-dashoffset:-20}}
+.gust{animation:lean 3.2s ease-in-out infinite}
+@keyframes lean{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(2px)}}
+.flow{animation:flow 1.7s linear infinite}
+@keyframes flow{to{transform:translateX(12px)}}
+.swell{animation:swell 2.6s ease-in-out infinite}
+@keyframes swell{0%,100%{transform:translateY(-1px)}50%{transform:translateY(1.4px)}}
+.tgt{cursor:pointer}
+.tgt circle{fill:rgba(201,166,70,.32); stroke:#203D52; stroke-width:1.6}
+.tgt:hover circle{fill:rgba(201,166,70,.75)}
+.tgt text{font:600 15px var(--mono); fill:#14293A; text-anchor:middle; pointer-events:none}
+g.tgt[transform] text{font:700 26px Georgia,'Times New Roman',serif; fill:#203D52}
+g.tgt[transform]:hover rect:first-child{fill:#F1DFA8}
+.tgt.alt circle{fill:rgba(246,238,216,.78); stroke:#516B7C; stroke-width:1.1}
+.tgt.alt text{font-size:12px; fill:#3A5568}
+.tgt.alt:hover circle{fill:rgba(201,166,70,.75)}
+.harrow{cursor:pointer}
+.harrow:hover path{fill:#C9A646}
+.story{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:20px 56px; align-items:start}
+.story .label{color:var(--wind); grid-column:1/-1}
+.story h2{grid-column:1/-1; max-width:16ch; margin-bottom:14px}
+.story .txt{display:grid; gap:14px}
+.story .txt p{color:var(--ink-soft); max-width:60ch}
+.story .txt p:first-child{color:var(--ink); font-size:21px; line-height:1.45}
+.story blockquote{margin:6px 0 0; padding:0 0 0 18px; border-left:3px solid var(--gold); font:italic 500 23px/1.35 var(--body); color:var(--ink)}
+.story blockquote footer{all:unset; display:block; margin-top:6px; font:500 12px var(--mono); letter-spacing:.08em; color:var(--ink-soft)}
+.tgt.start circle{fill:rgba(32,61,82,.10); stroke-dasharray:3 3}
+.halo{animation:halo 1.8s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+@keyframes halo{0%,100%{opacity:.25; transform:scale(.8)}50%{opacity:.7; transform:scale(1.15)}}
+
+.desk{display:grid; gap:10px}
+/* normal view on a wide screen: the board sits in the middle, dice, conditions and helm are on it, the other panels stand left and right */
+body.around{--bs:clamp(300px, min(calc(100vw - 2*var(--gut) - 2*170px - 36px), calc(100vh - 60px)), 880px)}
+body.around .race{grid-template-columns:minmax(150px,270px) var(--bs) minmax(150px,270px); grid-template-rows:repeat(5, auto) 1fr; column-gap:18px; row-gap:10px; position:relative}
+body.around .desk, body.around .two{display:contents}
+body.around .boardcol{grid-column:2; grid-row:1 / -1}
+body.around .desk > .status{grid-column:1; grid-row:1; min-height:0} body.around #lobbyP{grid-column:1; grid-row:4} body.around #fleetP{grid-column:1; grid-row:5}
+/* as in full screen, only what a move needs is shown; the course list, secret spots and action buttons open from the Menu button */
+body.around:not(.smallb) .two > .stats{display:none}
+body.around .two > .stats{grid-column:3; grid-row:1 / -1; align-self:start}
+body.around:not(.smallb) .stats > .label:first-child, body.around:not(.smallb) .stats #track{display:none}
+/* landscape on a small screen: the board is too small to carry the dice and helm, so they stand beside it */
+body.around.smallb .desk > .play{grid-column:3; grid-row:1; padding:8px} body.around.smallb .two > .helmP{grid-column:3; grid-row:2; padding:6px} body.around.smallb .two > .stats{grid-row:3 / -1}
+body.around.smallb .status{padding:8px 10px} body.around.smallb .status .main{font-size:16px} body.around.smallb .status .sub{font-size:13px} body.around.smallb .dice{min-height:0; gap:6px} body.around.smallb .dice .die{width:38px; height:38px; padding:6px} body.around.smallb .dice .die i{width:6px; height:6px} body.around.smallb .dice .die.card{font-size:22px; padding:0} body.around.smallb .diebtn{width:42px} body.around.smallb .diebtn small{font-size:8.5px} body.around.smallb .go{font-size:15px; padding:9px 6px}
+body.around .desk .play.onboard{position:absolute; z-index:3; margin:0; background:transparent; border-color:transparent; box-shadow:none; padding:0}
+body.around .desk .helmP.onpen{position:absolute; z-index:3; margin:0; background:transparent; border-color:transparent; box-shadow:none; padding:0; width:auto; transform-origin:top left; opacity:.92}
+body.around .desk .helmP.onpen .helmnote{display:none} body.around .desk .helmP.onpen #helm{background:rgba(20,41,58,.42); border-radius:50%}
+body.around .desk .helmP.onpen button{border-color:#F6EED8; color:#F6EED8} body.around .desk .helmP.onpen button.on{background:var(--gold); border-color:var(--gold); color:#14293A}
+/* full-screen play: the board fills the screen, the controls float over it as movable windows */
+body.play{overflow:hidden; overscroll-behavior:none; touch-action:none} body.play .boardbox svg{touch-action:none} body.play button{touch-action:manipulation}
+body.play .race{position:fixed; inset:0; z-index:60; display:block; background:var(--deck)}
+body.play .boardcol{position:absolute; inset:0; display:grid; place-items:center}
+body.play .boardbox{width:min(100vw, 100vh); height:min(100vw, 100vh); border-radius:0; box-shadow:none}
+body.play.land .boardcol{display:block; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; touch-action:pan-y; -webkit-overflow-scrolling:touch} body.play.land .boardcol{scrollbar-width:none} body.play.land .boardcol::-webkit-scrollbar{display:none}
+body.play.land .boardbox{width:100vw; height:100vw; margin:var(--padT, 140px) 0 var(--padB, 140px)}      /* blank bands above and below the board, so its top and bottom rows can be scrolled clear of the fixed panels */ body.play.land .boardbox svg{touch-action:pan-y}
+body.play.land .desk .panel{background:rgba(20,41,58,.9)} body.play.land .desk .helmP{background:rgba(20,41,58,.9) !important; border:1px solid var(--deck-3); opacity:1 !important} body.play.onmap .desk .stats{display:none} body.play #diceTot{display:none} #dock{display:none} body.play #dock{display:block; position:fixed; right:0; bottom:0; z-index:60; background:rgba(20,41,58,.95); border-top:1px solid rgba(201,166,70,.55); box-shadow:0 -8px 24px rgba(0,0,0,.4)} body.play #dock.row{border-left:1px solid rgba(201,166,70,.55); border-top-left-radius:10px}
+body.play .desk .play, body.play #infoP, body.play .desk .helmP{background:transparent !important; border-color:transparent !important; box-shadow:none !important} body.play .desk .helmP{padding:0 !important}
+/* a phone on its side: the dock is one low row. Dice and main button stand side by side, the direction selector is smaller, the statistics are two short lines */
+body.play.short .desk .play{display:flex; align-items:center; gap:8px; padding:2px 4px !important} body.play.short .desk .play .dice{flex:0 1 auto; min-width:0; gap:5px; min-height:0} body.play.short .desk .play .diebtn small{display:none} body.play.short .desk .play .die{width:34px; height:34px; padding:5px} body.play.short .desk .play .die i{width:5.5px; height:5.5px} body.play.short .desk .play .die.card{font-size:19px; padding:0}
+body.play.short .desk .play #glass{margin:0; flex:none} body.play.short .desk .play .go{flex:1 1 90px; min-width:90px; margin:0 !important; padding:9px 6px !important; font-size:14px !important} body.play.short .desk .play #endAsk{flex:1 1 150px; margin:0} body.play.short .desk .play .choose{flex:1 1 100%}
+body.play.short #helm{zoom:.86} body.play.short .helmnote{display:none} body.play.short #infoP{padding:2px 6px !important} body.play.short #infoP #diceTot2:not(:empty){font-size:9.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} body.play.short #ladder{margin-top:3px; padding-top:3px; font-size:10px} body.play.short #ladder li i{font-size:9px}
+body.play #dock{background:#14293A !important}
+#infoP{display:none} body.play #infoP{display:block; padding:8px 10px} body.play #infoP[hidden]{display:none} #infoP #ladder{margin-top:6px} #infoP #diceTot2:empty + #ladder{margin-top:0; padding-top:0; border-top:0} body.play #infoP #diceTot2:not(:empty){display:block; margin:5px 0 0; font:500 10.5px/1.2 var(--mono); color:var(--deck-soft)}
+body.play .desk, body.play .two{display:contents}
+body.play .desk .panel{position:fixed; z-index:61; width:min(300px, calc(100vw - 16px)); margin:0; box-shadow:0 10px 30px rgba(0,0,0,.55); touch-action:manipulation; cursor:default}
+body.play .desk .panel{background:rgba(32,61,82,.94)}
+body.play .desk .helmP{width:auto}
+/* only what a move needs stays on screen; course, secret spots, fleets and the action buttons open from the Menu button */
+body.play:not(.more) .desk #fleetP{display:none}
+body.play.narrow .dice .die{width:38px; height:38px; padding:6px} body.play.narrow .dice .die i{width:6px; height:6px} body.play.narrow .dice .die.card{font-size:22px; padding:0} body.play.narrow .diebtn{width:42px} body.play.narrow .diebtn small{font-size:8.5px}
+body.play.narrow .status{min-height:0; padding:8px 10px} body.play.narrow .status .main{font-size:17px} body.play.narrow .status .sub{font-size:13px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+body.play.narrow .play{padding:8px} body.play.narrow .play .go{font-size:16px; padding:11px 8px; margin-top:8px} body.play.narrow .dice{gap:6px; min-height:0}
+body.play.narrow .helmP{padding:6px} body.play.narrow .helmnote{font-size:12px; margin-top:2px}
+body.play .desk .status{padding-right:34px} body.play .desk .status.shut{display:none}
+body.play:not(.narrow) .desk .status{min-height:0; padding:9px 34px 10px 11px} body.play:not(.narrow) .status .main{font-size:16px} body.play:not(.narrow) .status .sub{font-size:13px; margin-top:3px}
+#stX{display:none; position:absolute; right:4px; top:4px; width:26px; height:26px; border:0; border-radius:6px; background:transparent; color:var(--deck-soft); font:500 18px/1 var(--mono)}
+#stX:hover{color:var(--gold)} body.play #stX{display:block}
+body.play .desk .helmP{transform:scale(.72); transform-origin:top right; opacity:.45; background:transparent; border-color:transparent; box-shadow:none; transition:opacity .15s}
+body.play .desk .helmP:hover, body.play .desk .helmP:focus-within{opacity:1}
+body.play.narrow .desk .helmP{transform-origin:bottom right}
+body.play .desk .play.onboard{background:transparent; border-color:transparent; box-shadow:none; padding:0}
+.play.onboard .dice{gap:calc(var(--ds) * .2); min-height:0; justify-content:flex-start; flex-direction:row-reverse}
+.play.onboard .die{background:#FDFDFB; box-shadow:0 1px 0 rgba(0,0,0,.35); border:1.6px solid #111}
+.play.onboard .die i{background:#111}
+.play.onboard .die.card{background:#FDFDFB; border:1.6px solid #111; outline:1px solid #111; outline-offset:-4px; box-shadow:0 1px 0 rgba(0,0,0,.35); color:#111}
+.play.onboard .diebtn small{display:none} .play.onboard .diebtn.used .die{opacity:.3} .play.onboard .diebtn.blocked .die{border-style:dashed; opacity:.55}
+.play.onboard .diebtn.pay .die{outline:2px solid var(--gold); outline-offset:2px}
+body.play .desk .helmP.onpen{opacity:.92; transform-origin:top left; padding:0; width:auto} body.play .desk .helmP.onpen .helmnote{display:none}
+body.play .desk .helmP.onpen #helm{background:rgba(20,41,58,.42); border-radius:50%}
+body.play .desk .helmP.onpen button{border-color:#F6EED8; color:#F6EED8} body.play .desk .helmP.onpen button.on{background:var(--gold); border-color:var(--gold); color:#14293A}
+.play.onboard .diebtn{width:auto; gap:2px} .play.onboard .diebtn small{font-size:8.5px}
+.play.onboard .die{width:var(--ds); height:var(--ds); padding:calc(var(--ds) * .13); border-radius:calc(var(--ds) * .2)} .play.onboard .die i{width:calc(var(--ds) * .19); height:calc(var(--ds) * .19)}
+.play.onboard .die.card{font-size:calc(var(--ds) * .56); padding:0}
+.go.early{background:rgba(20,41,58,.86); color:var(--gold); border:1.5px solid var(--gold); box-shadow:none; font-size:15px} .play.onboard .go.early{font-size:max(10px, calc(var(--ds) * .38))}
+.go.idle{visibility:hidden} .play.onboard .go.idle, body.play .go.idle{display:none} body.play.narrow .play.nodice .go.idle{display:block; visibility:visible; margin-top:0; background:transparent; color:var(--gold); border:1.5px solid var(--deck-3); box-shadow:none; font-size:13px; opacity:.85}
+.play.onboard .go{font-size:max(11px, calc(var(--ds) * .5)); padding:calc(var(--ds) * .26) 6px; margin-top:6px; box-shadow:0 3px 0 #8C6F1E}
+.play.onboard .choose button{font-size:11px; padding:7px 8px}
+/* one Menu, the same in every view: a short list, and rows marked ▸ open a second list beside it */
+#menuW{position:relative; margin-left:auto; display:flex; gap:6px; align-items:flex-start}
+#sndB{width:38px; align-self:stretch; padding:0; border:1.5px solid var(--gold); border-radius:6px; background:rgba(20,41,58,.94); color:var(--gold); font:700 17px/1 var(--mono); cursor:pointer} #sndB.off{color:var(--deck-soft); border-color:var(--deck-3); text-decoration:line-through}
+body.play #menuW{position:fixed; z-index:70; right:8px; top:8px; margin:0}
+#moreB{padding:9px 14px; border:1.5px solid var(--gold); border-radius:6px; background:rgba(20,41,58,.94); color:var(--gold); font:700 17px/1 var(--display); letter-spacing:.06em; text-transform:uppercase}
+#moreB::after{content:' ▾'} body.more #moreB{background:var(--gold); color:#14293A} body.play #moreB{font-size:14px; padding:10px 12px}
+#menu{position:absolute; right:0; top:calc(100% + 6px); z-index:80; width:262px; padding:6px; display:grid; gap:1px; background:#14293A; border:1px solid var(--gold); border-radius:8px; box-shadow:0 16px 36px rgba(0,0,0,.6)}
+#menu button{display:flex; align-items:center; gap:10px; width:100%; margin:0; text-align:left; background:transparent; border:0; border-radius:5px; box-shadow:none; padding:10px 11px; font:500 13px/1.2 var(--mono); letter-spacing:.02em; text-transform:none; color:var(--deck-fg)}
+#menu button:hover:not(:disabled), #menu .mi.open > .mh{background:rgba(201,166,70,.16); color:#F3D77A}
+#menu button:disabled{opacity:.38; cursor:default}
+#menu .mi{position:relative} #menu .mh span{flex:1; text-align:right; font-size:11px; color:var(--deck-soft); white-space:nowrap} #menu .mh::after{content:'▸'; color:var(--gold); margin-left:auto}
+#menu .fly{display:none; position:absolute; right:calc(100% + 7px); top:-7px; width:170px; padding:6px; gap:1px; background:#14293A; border:1px solid var(--gold); border-radius:8px; box-shadow:0 16px 36px rgba(0,0,0,.6)}
+#menu .mi.open > .fly{display:grid}
+#menu #mSel, #menu #mGame{display:grid; gap:1px}
+#mLevel{display:flex; align-items:center; gap:4px; padding:0 6px 8px 11px} #mLevel span{flex:1; font:500 13px/1.2 var(--mono); letter-spacing:.02em; color:var(--deck-fg)} #menu #mLevel button{width:auto; height:26px; padding:0 8px; justify-content:center; border:1px solid var(--deck-3); font-size:11.5px} #menu #mLevel button.on{background:var(--gold); border-color:var(--gold); color:#14293A}
+#mTimer{display:flex; align-items:center; gap:4px; padding:0 6px 9px 11px; margin-bottom:5px; border-bottom:1px solid var(--deck-3)} #mTimer span{flex:1; font:500 13px/1.2 var(--mono); letter-spacing:.02em; color:var(--deck-fg)} #menu #mTimer button{width:auto; min-width:34px; height:26px; padding:0 6px; justify-content:center; border:1px solid var(--deck-3); font-size:11.5px} #menu #mTimer button.on{background:var(--gold); border-color:var(--gold); color:#14293A}
+#mMarks{display:flex; align-items:center; gap:4px; padding:4px 6px 8px 11px} #mMarks span{flex:1; font:500 13px/1.2 var(--mono); letter-spacing:.02em; color:var(--deck-fg)}
+#menu #mMarks button{width:26px; height:26px; padding:0; justify-content:center; border:1px solid var(--deck-3); font-size:12px} #menu #mMarks button.on{background:var(--gold); border-color:var(--gold); color:#14293A} #menu .mh{line-height:1.25} #menu #exitB{color:var(--gold); margin-top:5px; padding-top:12px; border-top:1px solid var(--deck-3); border-radius:0 0 5px 5px}
+#exitAsk{display:flex; align-items:center; gap:6px; margin-top:5px; padding:7px 6px 2px 11px; border-top:1px solid var(--deck-3)} #exitAsk p{flex:1; margin:0; font:500 13px/1.2 var(--mono); letter-spacing:.02em; color:var(--gold)}
+#menu #exitAsk button{flex:0 0 auto; width:auto; justify-content:center; min-width:44px; padding:6px 10px; border:1px solid var(--deck-3); font-size:12px} #menu #exitAsk #exitYes{background:var(--gold); border-color:var(--gold); color:#14293A}
+@media (max-width:619px){ #menu .fly{position:static; width:auto; padding:0 0 4px 12px; border:0; box-shadow:none; background:transparent} #menu .mi.open > .mh::after{content:'▾'} }
+body.around .desk > .status{padding:9px 11px 10px} body.around .status .main{font-size:16px} body.around .status .sub{font-size:13px; margin-top:3px}
+.panel{background:var(--deck-2); border:1px solid var(--deck-3); border-radius:8px; padding:12px 14px}
+.panel > .label{color:var(--gold); display:flex; justify-content:space-between; gap:12px; margin:0 0 6px; font-size:10.5px}
+.stats > .label:not(:first-child){margin-top:12px}
+.panel > .label span{color:var(--deck-soft); letter-spacing:.06em; text-transform:none}
+.status{border-color:rgba(201,166,70,.6); min-height:96px} .tickw{display:none}
+/* in a race the message is one row along the top; the text runs through it */
+body.play.narrow .desk .status{display:flex; align-items:center; height:36px; min-height:0 !important; padding:0 30px 0 10px !important; overflow:hidden} body.play .desk .status.shut{display:none}
+body.play.narrow .desk .status .main, body.play.narrow .desk .status .sub{display:none !important} body.play.narrow .tickw{display:block; flex:1; min-width:0; overflow:hidden; white-space:nowrap}
+#tick{display:inline-block; white-space:nowrap; font:400 14px/36px var(--body, Georgia, serif); color:var(--deck-soft); will-change:transform} #tick b{font:800 15px/36px var(--display); text-transform:uppercase; letter-spacing:.02em; color:var(--deck-fg); margin-right:10px}
+body.play.narrow #stX{top:50%; transform:translateY(-50%)}
+.status .main{font:800 21px/1.05 var(--display); text-transform:uppercase; letter-spacing:.01em}
+.status .sub{color:var(--deck-soft); font-size:14.5px; margin-top:5px; line-height:1.32}
+.choose{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+.choose button{border:0; border-radius:6px; padding:10px 14px; font:600 13px var(--mono); color:#fff}
+.choose .w{background:#C95E4A} .choose .c{background:#2D709C}
+.dice{display:flex; gap:10px; flex-wrap:wrap; min-height:76px; align-items:flex-start}
+.diebtn{background:none; border:0; padding:0; display:grid; gap:6px; justify-items:center; width:58px}
+.die{width:54px; height:54px; border-radius:10px; background:linear-gradient(145deg,#2c2f33,#131416); box-shadow:inset 0 2px 0 rgba(255,255,255,.14), 0 5px 0 #08090a; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:9px}
+.die i{width:8px; height:8px; border-radius:50%; background:#F1EEE6; place-self:center; visibility:hidden}
+.die i.on{visibility:visible}
+.die.card{background:linear-gradient(145deg,#FFF8E8,#EADBB8); box-shadow:0 5px 0 #A88F55; display:grid; place-items:center; grid-template:none; padding:0; font:800 30px var(--display); color:#203D52; border:2px solid #C9A646}
+.diebtn small{font:500 10.5px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--deck-soft); white-space:nowrap}
+.diebtn:hover:not(:disabled) .die{transform:translateY(-2px)}
+.diebtn:disabled{cursor:default}
+.diebtn.used .die{opacity:.28; box-shadow:none}
+.diebtn.blocked .die{opacity:.6}
+.diebtn.pay .die{outline:3px solid var(--gold); outline-offset:3px}
+.tumble .die{animation:tumble .55s cubic-bezier(.2,.8,.3,1) both}
+.tumble:nth-child(2) .die{animation-delay:.06s}.tumble:nth-child(3) .die{animation-delay:.12s}
+@keyframes tumble{0%{transform:translateY(-34px) rotate(-200deg) scale(.6); opacity:0}60%{transform:translateY(3px) rotate(14deg)}100%{transform:none; opacity:1}}
+#endAsk{display:flex; align-items:center; gap:6px; margin-top:10px; padding:7px 7px 7px 11px; border:1.5px solid var(--gold); border-radius:6px; background:rgba(20,41,58,.92)} #endAsk[hidden]{display:none} #endAsk p{flex:1; margin:0; font:500 13px/1.2 var(--mono); color:var(--gold)}
+#endAsk button{min-width:46px; padding:7px 10px; border:1px solid var(--gold); border-radius:4px; background:transparent; color:var(--gold); font:700 12px/1 var(--mono); cursor:pointer} #endAsk #endYes{background:var(--gold); color:#14293A}
+.play.onboard #endAsk{margin-top:6px; padding:calc(var(--ds) * .1) 6px} .play.onboard #endAsk p{font-size:max(10px, calc(var(--ds) * .3))} .play.onboard #endAsk button{font-size:max(10px, calc(var(--ds) * .28)); min-width:0; padding:calc(var(--ds) * .12) 8px}
+.go{width:100%; margin-top:10px; border:0; border-radius:6px; padding:14px 16px; background:var(--gold); color:#14293A; font:800 21px/1 var(--display); letter-spacing:.06em; text-transform:uppercase; box-shadow:0 4px 0 #8C6F1E}
+.go:hover:not(:disabled){filter:brightness(1.07)}
+.go:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 #8C6F1E}
+.go:disabled{background:var(--deck-3); color:var(--deck-soft); box-shadow:none; cursor:default}
+.two{display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px}
+.helm{position:relative; width:132px; height:132px; margin:0 auto}
+.helm button{position:absolute; width:40px; height:40px; margin:-20px; border-radius:50%; border:1.5px solid var(--deck-soft); background:transparent; display:grid; place-items:center; color:var(--deck-fg)}
+.helm button svg{width:18px; height:18px}
+.helm button.on{background:var(--gold); border-color:var(--gold); color:#14293A}
+.helm button.pend{border-color:var(--gold); border-style:dashed; color:var(--gold)}
+.helm button:hover:not(.on){border-color:var(--gold)}
+.helm .hub{position:absolute; left:50%; top:50%; width:44px; height:44px; margin:-22px; pointer-events:none}
+.helmnote{font-size:13px; color:var(--deck-soft); text-align:center; margin-top:4px; line-height:1.25; max-width:132px}
+#extras{display:contents}
+#ladder:empty{display:none} #ladder{margin-top:8px; padding-top:7px; border-top:1px solid var(--deck-3); font:500 11.5px/1.3 var(--mono); color:var(--deck-fg)} #ladder p::after{content:' · boats home · hexes to go'; letter-spacing:.02em; text-transform:none; color:var(--deck-soft)} #ladder p{margin:0 0 4px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold)} #ladder ol{list-style:none; margin:0; padding:0; display:grid; gap:2px}
+#ladder li{display:flex; gap:6px; align-items:baseline} #ladder li b{width:12px; color:var(--gold)} #ladder li span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #ladder li i{font-style:normal; color:var(--deck-soft); white-space:nowrap} #ladder li.me span{font-weight:700} #ladder li.lead span::after{content:' ♪'; color:var(--gold)}
+body.play.narrow #ladder{margin-top:6px; padding-top:5px; font-size:10.5px} body.play.narrow #ladder p{display:none} body.play.narrow #ladder li i{font-size:9.5px}
+#glass{display:flex; align-items:center; gap:6px; margin:0 0 7px; color:var(--gold)} #glass[hidden]{display:none} #glass svg{width:17px; height:22px} #glass b{font:700 15px/1 var(--mono); letter-spacing:.03em} #glass.low{color:#E8705A} #glass.low svg{animation:gshake .5s infinite}
+@keyframes gshake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}} #gFall{animation:gfall .5s linear infinite} @keyframes gfall{to{stroke-dashoffset:-2.8}}
+.play.onboard #glass{justify-content:flex-end; margin:0 0 4px; padding:2px 6px; border-radius:4px; background:rgba(20,41,58,.88); width:max-content; margin-left:auto}
+#diceTot{margin:6px 0 0; font:500 11px/1.2 var(--mono); color:var(--deck-soft); white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #diceTot:empty{display:none} #diceTot2{display:none} .play.onboard #diceTot2:not(:empty){display:block; margin:5px 0 0; padding:3px 6px; border-radius:4px; background:rgba(20,41,58,.88); color:#F6EED8; font:500 max(9.5px, calc(var(--ds) * .3))/1.25 var(--mono); text-align:right}
+.track{display:grid; grid-template-columns:repeat(9,1fr); gap:3px}
+.track span{font:600 11px var(--mono); text-align:center; padding:6px 0; border-radius:4px; color:#FFF8E8}
+.track .n{background:#2D709C}.track .z{background:#0E1E2A; box-shadow:inset 0 0 0 1px rgba(246,238,216,.3)}.track .p{background:#C95E4A}
+.track .on{outline:3px solid var(--gold); outline-offset:1px}
+.tracknote{font-size:14.5px; color:var(--deck-soft); margin-top:10px; line-height:1.35}
+.tally{display:flex; gap:18px; margin-top:12px; font:500 13px var(--mono); color:var(--deck-soft)}
+.tally b{color:var(--deck-fg); font-weight:600}
+.minor{display:flex; gap:8px; flex-wrap:wrap}
+.minor button{flex:1 1 auto; background:transparent; border:1px solid var(--deck-3); border-radius:6px; padding:8px 10px; font:500 11.5px var(--mono); letter-spacing:.03em; color:var(--deck-fg)}
+.minor button:hover:not(:disabled){border-color:var(--gold); color:var(--gold)}
+.minor button:disabled{opacity:.4; cursor:default}
+
+/* ---------- sheets ---------- */
+.sheet{padding-block:76px}
+.sheet + .sheet{border-top:1px solid var(--rule)}
+.head{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:14px 48px; align-items:end; margin-bottom:40px}
+.head .label{color:var(--wind); grid-column:1/-1}
+.head p{color:var(--ink-soft); font-size:19px; max-width:52ch}
+.steps{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; border-top:3px solid var(--ink)}
+.step{padding:22px 26px 6px 0; display:grid; gap:10px; align-content:start}
+.step + .step{padding-left:26px; border-left:1px solid var(--rule)}
+.step .no{font:900 64px/0.9 var(--display); color:var(--gold)}
+.step p{color:var(--ink-soft)}
+.step svg{width:100%; max-width:300px; height:auto; margin-top:6px}
+.lessons{display:flex; gap:20px; overflow-x:auto; scroll-snap-type:x mandatory; padding-bottom:10px; border-top:3px solid var(--ink)}
+.lesson{flex:0 0 min(100%,520px); min-width:0; scroll-snap-align:start; display:grid; gap:10px; align-content:start; padding:20px 22px 22px; background:var(--paper-2); border-radius:0 0 8px 8px}
+.lesson .label{color:var(--wind)}
+.lesson p{color:var(--ink-soft)}
+.lesson .fig{margin-top:6px}
+.lesson .fig svg{width:100%; max-width:300px; height:auto}
+.lesson .track{max-width:420px}
+.minitiles{display:flex; gap:22px; flex-wrap:wrap}
+.minitiles div{display:grid; gap:6px; justify-items:start; font:600 15px var(--mono); color:var(--ink)}
+.lesson .fig .minitiles svg{width:52px; height:52px; max-width:none}
+.lessonnav{display:flex; gap:16px; align-items:center; margin-top:16px}
+.lessonnav button{background:var(--ink); color:var(--paper); border:0; border-radius:6px; padding:10px 16px; font:500 13px var(--mono); letter-spacing:.04em}
+.lessonnav button:disabled{opacity:.35; cursor:default}
+.lessonnav span{font:500 13px var(--mono); color:var(--ink-soft); min-width:7ch; text-align:center}
+.tiles{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:26px}
+.tile{display:grid; gap:8px; align-content:start}
+.tile svg{width:60px; height:60px}
+.tile p{color:var(--ink-soft); font-size:16.5px}
+.trackbig{margin-top:40px; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px 48px; align-items:center}
+.trackbig p{color:var(--ink-soft)}
+.variants{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px}
+.variant{border-top:3px solid var(--ink); padding-top:16px; display:grid; gap:8px; align-content:start}
+.variant .label{color:var(--choice)}
+.variant p{color:var(--ink-soft); font-size:17px}
+.bay{display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:center}
+.bay figure{margin:0}
+.bay figure img{border-radius:6px; box-shadow:0 18px 36px rgba(0,0,0,.28); width:100%; height:auto}
+.bay figcaption{font-size:14.5px; color:var(--ink-soft); margin-top:10px}
+.bay .txt{display:grid; gap:14px}
+.bay .txt .label{color:var(--wind)}
+.bay .txt > p{color:var(--ink-soft)}
+.facts{display:grid; margin-top:10px}
+.fact{display:grid; grid-template-columns:92px minmax(0,1fr); gap:16px; align-items:baseline; border-top:1px solid var(--rule); padding-block:10px}
+.fact b{white-space:nowrap; font:900 34px/1 var(--display); color:var(--ink); font-variant-numeric:tabular-nums}
+.fact span{color:var(--ink-soft); font-size:16.5px}
+footer{background:var(--deck); color:var(--deck-soft); padding-block:30px; font:400 12.5px var(--mono); letter-spacing:.06em}
+footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between}
+
+@media (max-width:980px){
+  .race,.head,.trackbig,.bay,.story{grid-template-columns:minmax(0,1fr)}
+  .desk .play{order:-1}
+  .steps,.variants{grid-template-columns:minmax(0,1fr)}
+  .step + .step{padding-left:0; border-left:0; border-top:1px solid var(--rule)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:420px){ .brand{letter-spacing:.18em; font-size:13px} }
+@media (prefers-reduced-motion: reduce){ *,*::before,*::after{animation:none !important; transition:none !important} html{scroll-behavior:auto} }
+</style>
+</head>
+<body>
+
+<header class="deck" id="top">
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><svg viewBox="0 0 170 148" aria-hidden="true"><path fill="#C9A646" d="M82.12,106.50 L81.38,107.50 L79.38,116.50 L79.38,128.25 L80.25,132.75 L82.62,139.50 L85.38,144.00 L86.88,145.75 L88.25,146.25 L89.12,145.62 L103.88,122.00 L104.25,120.25 L103.38,118.38 L102.25,119.38 L99.88,119.12 L94.50,117.50 L90.62,115.50 L85.75,111.12 L83.12,106.88Z M83.88,115.25 L89.00,118.75 L95.75,121.12 L96.12,122.50 L97.62,121.38 L99.38,121.50 L100.25,122.25 L95.38,131.00 L89.88,139.00 L89.12,139.00 L88.00,137.75 L84.12,128.38 L83.12,121.88 L83.12,116.00Z M64.00,104.00 L61.38,105.25 L55.25,110.88 L51.25,115.88 L47.25,122.38 L44.88,130.38 L44.50,136.62 L45.25,139.50 L46.38,139.62 L52.75,137.25 L73.38,128.25 L73.38,127.00 L68.25,121.38 L65.75,117.00 L64.25,111.62 L64.50,104.88Z M59.88,112.00 L60.75,113.00 L61.25,115.38 L65.00,122.12 L69.25,126.38 L69.38,127.25 L66.25,129.00 L50.88,134.75 L50.25,133.88 L50.38,131.00 L52.00,124.38 L55.62,116.88 L58.88,112.50Z M98.75,97.62 L98.25,98.62 L102.62,108.50 L105.75,113.25 L105.12,114.75 L106.88,114.62 L112.00,120.00 L117.12,123.62 L120.88,125.62 L125.25,126.88 L126.50,126.75 L127.00,126.12 L127.00,122.75 L124.75,96.38 L123.62,95.88 L116.25,99.12 L110.12,100.25 L104.88,99.75 L99.62,97.50Z M104.88,104.50 L105.38,104.00 L114.25,103.12 L122.12,99.88 L122.88,101.00 L124.00,119.62 L122.62,120.12 L120.50,119.25 L114.25,115.38 L109.38,111.00Z M50.88,91.38 L49.25,90.50 L40.38,91.50 L33.25,93.25 L29.00,95.12 L23.00,98.62 L19.88,101.25 L15.25,106.50 L14.50,108.88 L15.62,109.75 L44.25,116.38 L44.75,115.50 L44.00,110.88 L44.50,102.62 L47.12,96.25Z M42.50,95.38 L41.00,102.75 L41.00,108.62 L41.62,111.50 L41.12,113.12 L32.62,111.50 L21.88,108.25 L22.00,107.25 L23.88,105.00 L30.00,100.00 L39.00,95.75 L41.38,95.12Z M106.75,81.00 L107.00,82.00 L115.38,87.12 L121.12,89.38 L128.00,91.00 L138.25,91.12 L145.12,89.25 L146.38,88.00 L145.88,86.25 L127.00,64.75 L125.62,65.25 L121.50,72.38 L118.00,75.88 L112.88,79.00Z M115.62,82.38 L121.50,77.50 L124.12,73.88 L126.25,69.62 L127.38,69.00 L135.50,78.12 L140.00,84.38 L139.12,85.12 L135.25,85.88 L128.88,86.25 L120.50,84.88 L116.12,83.38Z M7.75,66.12 L8.25,67.62 L13.12,73.62 L27.38,89.62 L28.38,89.25 L30.88,84.25 L32.75,81.75 L37.00,77.62 L40.38,75.50 L47.38,73.25 L47.12,72.25 L44.75,70.38 L37.38,66.50 L27.62,63.50 L23.38,63.00 L15.75,63.12 L9.38,64.88Z M15.00,69.25 L20.88,68.00 L27.75,68.25 L35.12,69.75 L38.12,71.12 L38.38,72.00 L35.12,74.50 L33.50,74.62 L33.50,76.00 L31.25,78.50 L27.88,84.62 L26.75,85.25 L15.50,72.12 L14.38,70.25Z M103.50,63.00 L104.12,63.38 L112.38,63.00 L119.62,61.25 L128.12,57.62 L133.88,53.38 L138.38,48.38 L139.62,45.50 L138.38,44.50 L132.50,42.88 L109.88,37.88 L109.50,39.50 L110.25,46.88 L109.75,51.25 L107.50,57.12 L104.00,61.50Z M111.38,58.88 L113.25,50.38 L113.12,45.00 L112.38,42.12 L113.00,41.00 L131.12,45.25 L132.38,46.12 L132.12,47.12 L128.25,51.12 L123.50,54.62 L115.50,58.38 L112.62,59.25Z M27.38,27.50 L27.00,30.75 L28.50,51.38 L29.50,57.88 L30.62,58.25 L37.00,55.25 L43.38,54.12 L48.62,54.38 L55.38,56.62 L55.75,55.50 L53.75,49.75 L50.50,44.00 L46.00,38.12 L41.00,33.38 L34.88,29.38 L29.12,27.38Z M30.25,34.50 L31.38,34.12 L33.88,35.12 L40.62,39.38 L47.25,46.38 L49.12,49.88 L48.62,50.38 L41.12,50.88 L31.88,54.38 L31.12,52.62Z M109.00,14.75 L107.50,14.62 L80.62,26.00 L80.75,27.25 L85.62,32.50 L88.88,38.62 L89.88,42.88 L89.62,49.88 L90.00,50.38 L91.88,49.75 L100.25,41.88 L105.50,34.00 L108.50,27.12 L109.25,24.00 L109.75,18.00Z M103.25,19.50 L103.88,21.00 L102.50,28.75 L99.00,36.50 L95.50,41.50 L94.38,42.25 L93.62,41.62 L90.75,34.62 L84.75,27.12 L88.25,25.12Z M65.75,8.00 L57.38,20.62 L50.25,32.50 L49.88,34.00 L51.00,34.75 L58.38,36.25 L63.38,38.75 L68.75,43.62 L70.62,47.12 L71.88,47.75 L73.00,46.00 L74.62,38.38 L74.75,25.88 L72.88,18.00 L69.62,10.88 L66.75,8.12Z M64.50,15.12 L65.75,15.88 L67.25,18.50 L70.12,26.62 L71.00,32.38 L71.00,37.88 L70.38,38.88 L63.62,34.88 L59.00,33.38 L54.38,32.62 L53.75,32.00 L61.38,19.12Z"/></svg><span>Sailing Playground<sup>™</sup></span></div>
+      <nav aria-label="Sections"><a href="#rules">Rules</a><a href="#variants">Variants</a><a href="#story">History</a><a href="#bay">The board</a><a href="#next">Planned</a></nav>
+    </div>
+    <div class="opener">
+      <h1>A sailing race board game for two to five players</h1>
+      <div id="menuW">
+        <button type="button" id="sndB" aria-label="Sound"></button><button type="button" id="moreB" aria-expanded="false" aria-haspopup="true">Menu</button>
+        <div id="menu" hidden>
+          <div id="mSel">
+            <div id="mMarks" role="group" aria-label="Number of marks to round"><span>Marks</span><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button><button type="button" data-n="6">6</button></div>
+            <div id="mLevel" role="group" aria-label="Level"><span>Level</span><button type="button" data-l="0">Normal</button><button type="button" data-l="1">Beginner</button></div>
+            <div id="mTimer" role="group" aria-label="Time allowed for each turn"><span>Turn timer</span><button type="button" data-t="0">Off</button><button type="button" data-t="30">30 s</button><button type="button" data-t="60">60 s</button><button type="button" data-t="90">90 s</button></div>
+            <div class="mi"><button type="button" class="mh">Solo practice</button><div class="fly"><button type="button" data-new="solo">New game</button><button type="button" data-cont="solo">Continue</button></div></div>
+            <div class="mi"><button type="button" class="mh">Fleet race against the instructor</button><div class="fly"><button type="button" data-new="fleet">New game</button><button type="button" data-cont="fleet">Continue</button></div></div>
+            <div class="mi" hidden><button type="button" class="mh">Race each other online</button><div class="fly"><button type="button" data-new="online">New game</button><button type="button" data-cont="online">Continue</button></div></div>
+            <div class="mi"><button type="button" class="mh">Ghost race<span id="ghostBest"></span></button><div class="fly"><button type="button" data-new="ghost">New game</button><button type="button" data-cont="ghost">Continue</button></div></div>
+          </div>
+          <div id="mGame" hidden>
+            <button type="button" id="again">Restart</button>
+            <button type="button" id="newc">New game</button>
+            <button type="button" id="exitB">Exit</button>
+            <div id="exitAsk" hidden><p id="exitTxt"></p><button type="button" id="exitYes">Yes</button><button type="button" id="exitNo">No</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="race">
+      <div id="dock"></div>
+      <div class="boardcol">
+        <div class="boardbox">
+          <img src="board.jpg" width="1800" height="1800" alt="The Sailing Playground board: Jezera bay drawn in hexes, with chart coordinates in minutes of latitude and longitude along the frame, pine islets, wind, current and choice hexes, and the chequered start and finish line.">
+          <svg id="amb" viewBox="0 0 900 900" aria-hidden="true" style="pointer-events:none"></svg>
+          <svg id="grat" viewBox="0 0 900 900" aria-hidden="true" style="pointer-events:none"></svg>
+          <svg id="ov" viewBox="0 0 900 900" role="group" aria-label="Race overlay: your boats, the marks, the heading arrows and where each die would take you"></svg>
+        </div>
+      </div>
+
+      <div class="desk">
+        <div class="panel status" aria-live="polite" style="position:relative">
+          <button type="button" id="stX" aria-label="Close this message">×</button>
+          <div class="tickw"><span id="tick"></span></div>
+          <p class="main" id="msgMain"></p>
+          <p class="sub" id="msgSub"></p>
+        </div>
+
+        <div class="panel" id="lobbyP" hidden>
+          <p class="label">Skippers at the table</p>
+          <div id="seats"></div>
+          <div class="minor" style="margin-top:10px"><button type="button" id="leave">Leave my seat</button></div>
+        </div>
+
+        <div class="panel play">
+          <div class="choose" id="choose" hidden><button type="button" class="w" data-pick="1">Count it as wind · +1</button><button type="button" class="c" data-pick="-1">Count it as current · −1</button></div>
+          <div class="dice" id="dice"></div>
+          <div id="extras"><div id="glass" hidden><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 1.5h14M3 24.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.5 2.5c0 6 5.5 7 5.5 10.500s-5.500 4.500-5.500 10.500h11c0-6-5.500-7-5.500-10.500s5.500-4.500 5.500-10.500z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path id="gTop" fill="currentColor"/><path id="gBot" fill="currentColor"/><path id="gFall" d="M10 12.5v9" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.2 1.6"/></svg><b id="glassT"></b></div><button type="button" class="go" id="go">Roll the dice</button><div id="endAsk" hidden><p id="endTxt"></p><button type="button" id="endYes">Yes</button><button type="button" id="endNo">No</button></div></div>
+        </div>
+
+        <div class="panel" id="infoP" hidden><p id="diceTot2"></p><div id="ladder"></div></div>
+
+        <div class="two">
+          <div class="panel helmP">
+            <div class="helm" id="helm"></div>
+            <p class="helmnote" id="helmNote"></p>
+          </div>
+          <div class="panel stats">
+            <p class="label">Conditions <span id="rollsLbl"></span></p>
+            <div class="track" id="track"></div><p id="diceTot"></p>
+          </div>
+        </div>
+
+        <div class="panel" id="fleetP" hidden>
+          <div id="fleets"></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</header>
+
+<main>
+  <section class="sheet" id="rules">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Rules</p>
+        <h2>How to play</h2>
+        <p>Ten short rules, in the order you need them. Use the buttons or the arrow keys to move through them.</p>
+      </div>
+      <div class="lessons" id="lessons" tabindex="0" aria-label="Rules, one at a time"><article class="lesson" id="lesson-1" aria-label="Rule 1 of 10"><p class="label">Rule 1 of 10</p><h3>The aim</h3><p>Each player sails a fleet of boats. Every boat rounds the marks in number order and then sails home across the chequered line.</p><p>The first player with all boats home wins.</p></article><article class="lesson" id="lesson-2" aria-label="Rule 2 of 10"><p class="label">Rule 2 of 10</p><h3>Setting up</h3><p>Players take turns placing one boat at a time, on the chequered line or behind it. Each boat is pointed at one side of its hex.</p><p>The player who placed first takes the last turn.</p></article><article class="lesson" id="lesson-3" aria-label="Rule 3 of 10"><p class="label">Rule 3 of 10</p><h3>Your turn: three dice</h3><p>Roll three dice. Give each die, whole, to one of your boats. One boat may take more than one die and uses them one after another.</p><p>You do not have to use every die: you may end your turn early, and the dice you leave are lost.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figDice"></g></svg></div></article><article class="lesson" id="lesson-4" aria-label="Rule 4 of 10"><p class="label">Rule 4 of 10</p><h3>Sailing</h3><p>A boat sails exactly the number on the die, in a straight line the way it points.</p><p>It cannot pass through land, another boat or the edge of the board. If the full number does not fit, that die cannot be used to sail that boat.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figSail"></g></svg></div></article><article class="lesson" id="lesson-5" aria-label="Rule 5 of 10"><p class="label">Rule 5 of 10</p><h3>Turning</h3><p>After each sail the boat may turn once for free, to face any side of its hex.</p><p>At any other time, turning a boat costs one die. The number on that die does not matter.</p></article><article class="lesson" id="lesson-6" aria-label="Rule 6 of 10"><p class="label">Rule 6 of 10</p><h3>Rounding the marks</h3><p>Marks are rounded in number order. Sail round each mark with a red mark on your left, or a green mark on your right. The faint beam of light, five hexes long, shows the far side of the mark. Eight lines run out from a mark like the points of a compass; the beam is one of them, the other seven are not drawn. The mark counts as rounded once the boat has crossed two different lines the right way round, or three where the course doubles back round the mark. The wrong way round does not count, and nothing has to be undone.</p><p>A mark is solid. Boats cannot sail through its hex.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figMarks"></g></svg></div></article><article class="lesson" id="lesson-7" aria-label="Rule 7 of 10"><p class="label">Rule 7 of 10</p><h3>Wind, current and choice</h3><p>When a die ends a boat&rsquo;s move on one of these hexes, your conditions marker moves. Hexes a boat only passes over do nothing.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#C95E4A"/><path d="M-10,-4 H6 a4,4 0 1 0 -4,-4 M-10,2 H9 a4,4 0 1 1 -4,4 M-10,8 H-1" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round"/></svg><span>Wind · +1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#2D709C"/><path d="M-11,-5 q4,-4 8,0 t8,0 t6,0 M-11,1 q4,-4 8,0 t8,0 t6,0 M-11,7 q4,-4 8,0 t8,0 t6,0" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/></svg><span>Current · −1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#86507A"/><text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#FFF8E8">?</text></svg><span>Choice · ±1</span></div></div></div></article><article class="lesson" id="lesson-8" aria-label="Rule 8 of 10"><p class="label">Rule 8 of 10</p><h3>The conditions track</h3><p>The marker starts at 0 and runs from −4 to +4. Wind moves it up one step, current moves it down one step, and on a choice hex you decide.</p><p>When it reaches either end you take a movement card and the marker returns to 0.</p><div class="fig"><div class="track" id="trackDemo" aria-hidden="true"></div></div></article><article class="lesson" id="lesson-9" aria-label="Rule 9 of 10"><p class="label">Rule 9 of 10</p><h3>Movement cards</h3><p>A movement card shows a number from 1 to 6 and is used like a die of that number.</p><p>You can keep it and play it in any later turn, in addition to your three dice.</p></article><article class="lesson" id="lesson-10" aria-label="Rule 10 of 10"><p class="label">Rule 10 of 10</p><h3>Finishing</h3><p>A boat that has rounded every mark finishes when it reaches the chequered line. It is then taken off the board. The small tag on a boat shows the number of the mark it still needs next. A gold edge on the tag means the boat is halfway round that mark. A chequered tag means only the finish is left.</p><p>The race ends when one player has no boats left on the board.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="3.5" height="3.5" fill="#8F959B"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="#8F959B"/></pattern></defs><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#F7EFDC" stroke="#516B7C" stroke-width="1.2"/><polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="url(#chk)"/></svg><span>Start · Finish</span></div></div></div></article></div>
+      <div class="lessonnav"><button type="button" id="lessonPrev">Previous</button><span id="lessonCount" aria-live="polite">1 of 10</span><button type="button" id="lessonNext">Next</button></div>
+    </div>
+  </section>
+
+  <section class="sheet" id="variants">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Variants</p>
+        <h2>Three variants</h2>
+        <p>The base game is a single race. The rulebook adds three optional variants.</p>
+      </div>
+      <div class="variants">
+        <div class="variant"><h3>Series</h3><p>Sail several races in a row and score them 3, 2, 1. The best total takes the series.</p></div>
+        <div class="variant"><h3>Big groups</h3><p>With many players, each one sails a single boat instead of a fleet. Turns are shorter.</p></div>
+        <div class="variant"><h3>Local knowledge</h3><p>Each skipper is dealt three secret cards, each naming one hex by its chart coordinates, such as <span class="coord">46.9N 38.9E</span> or <span class="coord">46.2N 40.8E</span>. Land a boat on one of yours: reveal it, discard it, and draw a movement card. The conditions marker does not move.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="story">
+    <div class="wrap story">
+      <p class="label">History</p>
+      <h2>How the game came about</h2>
+      <div class="txt">
+        <p>The first Sailing Playground was a sheet of graph paper with shaded zones and coloured pegs for boats. It has been on the table ever since, at home and on yachts, with two, three, four and five players.</p>
+        <p>One early version had it all: wind direction, sailing dynamics, the racing rules. It did not work well, because new players had to learn racing rules, sailing and the game at the same time. For that reason the base game leaves out wind direction and the racing rules.</p>
+        <p>Turns are short, and every channel on the board is wide enough for three boats side by side.</p>
+      </div>
+      <div class="txt">
+        <p>The game comes from a sailing school in Jezera, which is why the computer opponent on this page is called the instructor.</p>
+        <p>Wind and the racing rules are planned for later titles, for players who already know the base game.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="bay">
+    <div class="wrap bay">
+      <figure>
+        <img src="table.jpg" width="1600" height="790" alt="Sailing Playground printed on cloth on a wooden table, with sailboat pieces, numbered red and green mark flags on the islets, three black dice and the player aid.">
+        <figcaption>The cloth edition with boats, numbered marks and the player aid. Prototype render.</figcaption>
+      </figure>
+      <div class="txt">
+        <p class="label">The board</p>
+        <h2>The board shows Jezera bay</h2>
+        <p>The board is traced from the nautical chart of Jezera bay on Murter: the harbour light of Jezera, Hrbošnjak, Mimonjak, the Maslinjak light at the end of the line. Every hex is named by its chart coordinates, in minutes of latitude and longitude read off the frame, like a mark on Hrbošnjak at <span class="coord">45.8N 39.4E</span> or the start line from <span class="coord">44.9N 41.1E</span> to <span class="coord">44.9N 42.5E</span>.</p>
+        <div class="facts">
+          <div class="fact"><b>2–5</b><span>Players. Three boats each for up to four, two each for five.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sheet" id="next">
+    <div class="wrap">
+      <div class="head">
+        <p class="label">Planned</p>
+        <h2>Planned titles and boards</h2>
+        <p>Further games and boards are planned for the same hex system.</p>
+      </div>
+      <div class="variants">
+        <div class="variant"><h3>Lay Line</h3><p>Fewer dice and more skill, for players who already know the base game.</p></div>
+        <div class="variant"><h3>Ghost Race</h3><p>One boat, sailed by different crews at different times over a fixed course. A first version is on this page: the Ghost race in the Menu.</p></div>
+        <div class="variant"><h3>Other sailing areas</h3><p>New boards traced from real charts of other sailing areas, played with the same rules.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><span>Sailing Playground™ · A.N.A. d.o.o. · Jezera, Murter, Croatia</span><span>sailingplayground.com</span></div></footer>
+
+<script id="engine">
+/*ENGINE-START*/
+const SPEngine = (() => {
+const ROWS = ["llllswssswssssswslllllll", "lllsssssssssssssslllllll", "llllssssssssssssslllllll", "qsllssssssssssssllllllll", "ssssswsssslsssssslllllll", "sssssssssllswsssslllllll", "lssssssswsllssssslllllll", "lssslsssssssqsswslllllll", "llsqsssssssssslsssslllll", "llsssssssssswslsqsslllll", "lllsssswssssssllssssclll", "llllsssssssssssssssccsll", "llssssssssssssssswsssssl", "lssssssssssssssssslssssl", "lsssssssssssssssssllsssl", "lsssllllsswsssssllsssssl", "llsqslssssssssswslssswsl", "llsssssssssswssssssssssl", "lllsssssssssssssssccsssl", "ccssssssswssssssssclsqsl", "csssssssssssswssssslsssl", "ssswslsssssssssssssssssl", "ssssslsssssssssssssssssl", "ssssssswssssssssssssssll", "ssssccssssssssssssssslll", "ssssscsssssllfffffffflll", "ssslllsssswslsssssssslll", "qsllllssssssssssssssslll"];
+const NR = 28, NC = 24, N = NR * NC, DX = 34.641, DY = 30, X0 = 43.32, Y0 = 40, BIG = 999;
+const kind = new Array(N), X = new Float64Array(N), Y = new Float64Array(N);
+for (let r = 0; r < NR; r++) for (let i = 0; i < NC; i++){ const c = r*NC + i; kind[c] = ROWS[r][i]; X[c] = X0 + i*DX + (r & 1)*DX/2; Y[c] = Y0 + r*DY; }
+const AX = [[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]];            // E, SE, SW, W, NW, NE (clockwise on screen)
+const ax = c => { const r = (c / NC) | 0, i = c % NC; return [i - ((r - (r & 1)) >> 1), r]; };
+const NB = new Int16Array(N * 6).fill(-1);
+for (let c = 0; c < N; c++){ const [q, r] = ax(c); for (let d = 0; d < 6; d++){ const r2 = r + AX[d][1], q2 = q + AX[d][0], i2 = q2 + ((r2 - (r2 & 1)) >> 1);
+  if (r2 >= 0 && r2 < NR && i2 >= 0 && i2 < NC) NB[c*6 + d] = r2*NC + i2; } }
+const sea = c => kind[c] !== 'l';
+const dist = (a, b) => { const [q1,r1] = ax(a), [q2,r2] = ax(b); return (Math.abs(q1-q2) + Math.abs(r1-r2) + Math.abs(q1+r1-q2-r2)) / 2; };
+const FIN = []; for (let c = 0; c < N; c++) if (kind[c] === 'f') FIN.push(c);
+const FINMID = [FIN.reduce((s,c) => s + X[c], 0) / FIN.length, FIN.reduce((s,c) => s + Y[c], 0) / FIN.length];
+const STARTC = FIN[FIN.length >> 1];
+
+/* mark pools: islets (small land, away from edge and line) and open-water buoys */
+const ISLETS = [], BUOYS = [];
+(() => { const seen = new Uint8Array(N);
+  for (let c0 = 0; c0 < N; c0++){ if (sea(c0) || seen[c0]) continue; const comp = []; let edge = false, nearLine = false; const st = [c0]; seen[c0] = 1;
+    while (st.length){ const c = st.pop(); comp.push(c); for (let d = 0; d < 6; d++){ const b = NB[c*6 + d]; if (b < 0){ edge = true; continue; } if (kind[b] === 'f') nearLine = true; if (!sea(b) && !seen[b]){ seen[b] = 1; st.push(b); } } }
+    if (edge || nearLine || comp.length > 7) continue;
+    let best = comp[0], bw = -1; for (const c of comp){ let w = 0; for (let d = 0; d < 6; d++){ const b = NB[c*6 + d]; if (b >= 0 && sea(b)) w++; } if (w > bw){ bw = w; best = c; } }
+    ISLETS.push({c: best, cells: comp}); }
+  for (let c = 0; c < N; c++){ if (kind[c] !== 's') continue; let ok = true;
+    for (let b = 0; b < N && ok; b++){ if (dist(c, b) <= 2 && (!sea(b) || kind[b] === 'f')) ok = false; }
+    const [q, r] = ax(c); const i = c % NC; if (r < 2 || r > NR - 3 || i < 2 || i > NC - 3) ok = false;
+    if (ok) BUOYS.push(c); }
+})();
+const nameOf = c => ISLETS.some(is => is.cells.includes(c)) ? 'islet' : 'buoy';
+
+const GATE = 5 * 34.641;      /* length of a mark's lines: five hexes */
+const POP = new Uint8Array(256); for (let i = 1; i < 256; i++) POP[i] = POP[i >> 1] + (i & 1);      /* how many lines a set holds */
+function buildCourse(marksIn){
+  const marks = marksIn.map(m => ({c: m.c, side: m.side, name: nameOf(m.c), x: X[m.c], y: Y[m.c]}));
+  const blocked = new Uint8Array(N); for (const m of marks) if (sea(m.c)) blocked[m.c] = 1;
+  const pass = c => c >= 0 && sea(c) && !blocked[c];
+  const pts = [FINMID, ...marks.map(m => [m.x, m.y]), FINMID];
+  const XT = [];
+  marks.forEach((m, k) => { const P = pts[k], M = pts[k+1], Q = pts[k+2];
+    const un = (a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx, dy) || 1; return [dx/l, dy/l]; };
+    const vin = un(P, M), vout = un(M, Q);
+    const perp = m.side === 'red' ? v => [-v[1], v[0]] : v => [v[1], -v[0]];   // the side the boat passes on
+    /* Eight lines run out from every mark like a compass rose (N, NE, E, SE, S, SW, W, NW), each GATE long. A boat sailing round the mark the right way
+       (red: mark on its left; green: on its right) crosses them one after another. How many it must cross depends on the turn the course makes at this mark:
+       two as a rule; three where the course doubles back round the mark (five or more of the lines lie between the bearing the boat comes from and the bearing it leaves on).
+       Asking for every line in that arc was tried and made such marks a full loop inside five hexes: bots stalled and courses grew by a third.
+       Which of the eight it crosses does not matter, only that they are different lines crossed the right way. */
+    const TAU = Math.PI * 2, mod = x => ((x % TAU) + TAU) % TAU, aIn = Math.atan2(-vin[1], -vin[0]), aOut = Math.atan2(vout[1], vout[0]), red = m.side === 'red';
+    const sweep = red ? mod(aOut - aIn) : mod(aIn - aOut), angs = [0, 1, 2, 3, 4, 5, 6, 7].map(n => n * Math.PI / 4 + 0.0131 * (1 + n % 3));      /* a hair off true so no line runs exactly through hex centres */
+    const inside = angs.filter(a => (red ? mod(a - aIn) : mod(aIn - a)) < sweep).length; m.need = inside >= 5 ? 3 : 2; m.sweep = sweep;      /* two lines prove a rounding on the right hand; three where the course doubles back round the mark, so that a short brush past it is not enough */
+    { const back = Math.atan2(-vout[1], -vout[0]); let best = 0, bd = 9; angs.forEach((a, n) => { const d = Math.abs(Math.atan2(Math.sin(a - back), Math.cos(a - back))); if (d < bd){ bd = d; best = n; } }); m.ang = angs[best]; m.u = [Math.cos(m.ang), Math.sin(m.ang)]; }      /* the one line that is drawn: the compass line nearest to "away from the next mark" */
+    const t = new Uint8Array(N * 6);      /* per step: which of the eight lines it crosses the right way, one bit each */
+    for (let a = 0; a < N; a++){ if (!pass(a)) continue; for (let d = 0; d < 6; d++){ const b = NB[a*6 + d]; if (!pass(b)) continue;
+      angs.forEach((an, n) => { const r0 = Math.cos(an), r1 = Math.sin(an), sa = r0*(Y[a]-m.y) - r1*(X[a]-m.x), sb = r0*(Y[b]-m.y) - r1*(X[b]-m.x);
+        if ((sa > 0) === (sb > 0)) return; const f = sa / (sa - sb);
+        const px = X[a] + (X[b]-X[a])*f - m.x, py = Y[a] + (Y[b]-Y[a])*f - m.y, al = px*r0 + py*r1; if (al <= 0 || al > GATE) return;
+        const anti = sa > 0; if (red ? anti : !anti) t[a*6 + d] |= 1 << n; }); } }
+    XT.push(t); });
+  const rem = [], remM = []; const nM = marks.length, need = marks.map(m => m.need);
+  const last = new Float64Array(N).fill(BIG); let fr = FIN.slice(); for (const c of fr) last[c] = 0;
+  while (fr.length){ const nf = []; for (const c of fr) for (let d = 0; d < 6; d++){ const b = NB[c*6 + d]; if (pass(b) && last[b] === BIG){ last[b] = last[c] + 1; nf.push(b); } } fr = nf; }
+  rem[nM] = last; remM[nM] = [last];
+  for (let k = nM - 1; k >= 0; k--){ const nx = rem[k+1], t = XT[k], nd = need[k], Rm = []; for (let q = 0; q < nd; q++) Rm.push(new Float64Array(N).fill(BIG));      /* hexes still to sail, by the number of lines already crossed at this mark */
+    let ch = true; while (ch){ ch = false; for (let q = nd - 1; q >= 0; q--){ const R = Rm[q]; for (let a = 0; a < N; a++){ if (!pass(a)) continue; for (let d = 0; d < 6; d++){ const b = NB[a*6 + d]; if (!pass(b)) continue; const q2 = q + POP[t[a*6 + d]], v = 1 + (q2 >= nd ? nx[b] : Rm[q2][b]); if (v < R[a]){ R[a] = v; ch = true; } } } } }
+    rem[k] = Rm[0]; remM[k] = Rm; }
+  const C = {marks, blocked, pass, XT, rem, remM, need, nM, memo: new Map(), occ: new Uint8Array(N)};
+  C.startC = STARTC; C.length = rem[0][STARTC];
+  let bh = 0, bv = Infinity; for (let h = 0; h < 6; h++){ const v = headPot(C, {c: STARTC, h, k: 0, cnt: 0, done: false}, h); if (v < bv){ bv = v; bh = h; } } C.startH = bh;
+  return C;
+}
+/* one hex forward. Returns 0 blocked, 1 moved, 2 rounded a mark (through its gate, the right way), 4 finished */
+function step(C, st, h){ const b = NB[st.c*6 + h]; if (!C.pass(b) || C.occ[b]) return 0; let ev = 1;
+  if (st.k < C.nM){ const s = C.XT[st.k][st.c*6 + h]; if (s){ st.cnt = (st.cnt > 0 ? st.cnt & 255 : 0) | s; if (POP[st.cnt] >= C.need[st.k]){ st.k++; st.cnt = 0; ev = 2; } } }      /* st.cnt: the lines of this mark crossed so far, one bit each. Enough of them: rounded. The wrong way does nothing */
+  st.c = b; st.h = h; if (st.k >= C.nM && kind[b] === 'f'){ st.done = true; ev = 4; } return ev; }
+function path(C, c, h, n){ const p = []; let x = c; for (let i = 0; i < n; i++){ x = NB[x*6 + h]; if (!C.pass(x) || C.occ[x]) return null; p.push(x); } return p; }
+const R = (C, st) => { if (st.done) return 0; const T = C.remM[st.k], q = st.cnt > 0 ? POP[st.cnt & 255] : 0; return Math.min(T[Math.min(q, T.length - 1)][st.c], BIG); };
+function headPot(C, st, h){ const key = (((st.c*6 + h)*8 + st.k)*256) + (st.cnt > 0 ? st.cnt & 255 : 0);      /* room for up to six marks rounded (k = 0..6) */ let v = C.memo.get(key); if (v !== undefined) return v;
+  const cur = {c: st.c, h, k: st.k, cnt: st.cnt, done: false}; const base = R(C, st); let s = 0, n = 1;
+  for (; n <= 6; n++){ if (!step(C, cur, h)) break; s += R(C, cur); if (cur.done){ n++; break; } }
+  s += (7 - n) * (cur.done ? 0 : base + 4); v = s / 6; C.memo.set(key, v); return v; }
+/* best use of a turn. vals = null: any three values (the roll is then set to match); vals = [..]: exactly these dice */
+function search(C, st0, free0, vals, track, pref){      // pref (optional): {cond: how many hexes of progress one landing on a useful condition hex is worth}
+  const n = vals ? vals.length : 3, used = vals ? vals.map(() => false) : null, acts = []; let best = null;
+  const leaf = (st, free, turns, depth, gain) => { let sc, fh = null;
+    if (st.done) sc = -1000 + depth;
+    else { let hp; if (free){ hp = Infinity; for (let h = 0; h < 6; h++){ const v = headPot(C, st, h); if (v < hp){ hp = v; fh = h; } } } else hp = headPot(C, st, st.h);
+      const kd = kind[st.c]; const bonus = kd === 'q' ? 1 : kd === 'w' ? (track >= 0 ? 1 : 0) : kd === 'c' ? (track <= 0 ? 1 : 0) : 0;
+      sc = R(C, st) + 0.45*hp + 0.6*turns - (pref ? pref.cond * gain : bonus); }
+    if (!best || sc < best.score) best = {score: sc, acts: acts.slice(), end: {c: st.c, h: st.h, k: st.k, cnt: st.cnt, done: st.done}, finalH: fh}; };
+  const rec = (st, free, depth, turns, gain) => {
+    if (st.done || depth === n) return leaf(st, free, turns, depth, gain);
+    let moved = false; const opts = [];
+    if (vals){ const seen = new Set(); vals.forEach((v, i) => { if (!used[i] && !seen.has(v)){ seen.add(v); opts.push([v, i]); } }); }
+    for (let h = 0; h < 6; h++){ if (!free && h !== st.h) continue;
+      if (vals){ for (const [v, i] of opts){ const cur = {c: st.c, h, k: st.k, cnt: st.cnt, done: false}; let ok = true;
+          for (let s = 0; s < v; s++){ if (cur.done) break; if (!step(C, cur, h)){ ok = false; break; } } if (!ok) continue;
+          const kd = kind[cur.c], g = cur.done ? 0 : kd === 'q' ? 1 : kd === 'w' ? (track >= 0 ? 1 : 0) : kd === 'c' ? (track <= 0 ? 1 : 0) : 0;      // every die that lands on a condition hex counts
+          moved = true; used[i] = true; acts.push({t: 'sail', h, n: v}); rec(cur, true, depth + 1, turns, gain + g); acts.pop(); used[i] = false; } }
+      else { const cur = {c: st.c, h, k: st.k, cnt: st.cnt, done: false};
+        for (let v = 1; v <= 6; v++){ if (!step(C, cur, h)) break; moved = true; acts.push({t: 'sail', h, n: v}); rec({c: cur.c, h, k: cur.k, cnt: cur.cnt, done: cur.done}, true, depth + 1, turns, gain); acts.pop(); if (cur.done) break; } } }
+    if (!free || !moved){ for (let h = 0; h < 6; h++){ if (h === st.h) continue;
+        if (vals){ for (const [v, i] of opts){ used[i] = true; acts.push({t: 'turn', h, n: v}); rec({c: st.c, h, k: st.k, cnt: st.cnt, done: false}, false, depth + 1, turns + 1, gain); acts.pop(); used[i] = false; } }
+        else { acts.push({t: 'turn', h, n: 0}); rec({c: st.c, h, k: st.k, cnt: st.cnt, done: false}, false, depth + 1, turns + 1, gain); acts.pop(); } } }
+  };
+  rec({c: st0.c, h: st0.h, k: st0.k, cnt: st0.cnt, done: st0.done}, free0, 0, 0, 0);
+  return best;
+}
+function par(C){ const st = {c: C.startC, h: C.startH, k: 0, cnt: 0, done: false}; let rolls = 0;
+  while (!st.done && rolls < 25){ const p = search(C, st, false, null, 0); Object.assign(st, p.end); if (p.finalH != null && !st.done) st.h = p.finalH; rolls++; }
+  return st.done ? rolls : null; }
+function randomCourse(rnd = Math.random, n = 3){      // n marks, 1 to 6
+  const isl = ISLETS.map(i => i.c), gapMin = n <= 3 ? 7 : n === 4 ? 6 : 5, pmin = n <= 3 ? n + 2 : n + 1, pmax = Math.max(3 * n, n + 4), lmin = n === 3 ? 50 : n < 3 ? 16 * n : 13 * n,      /* with eight lines a mark costs fewer hexes to round, so long courses are a little shorter than they were */ lmax = n === 3 ? 92 : 31 * n + 20;
+  let spare = null;
+  for (let tries = 0; tries < 400; tries++){ const picks = [], want = [];
+    for (let k = 0; k < n; k++) want.push(rnd() < (k === 0 ? 0.75 : k === 1 ? 0.4 : k === n - 1 ? 0 : 0.3) ? 'i' : 'b'); want.sort(() => rnd() - 0.5);
+    for (const w of want){ const src = w === 'i' ? isl : BUOYS; let c, g = 0;
+      do { c = src[(rnd() * src.length) | 0]; g++; } while (g < 40 && (picks.some(p => dist(p, c) < gapMin || nameOf(p) !== 'buoy' && ISLETS.find(i => i.cells.includes(p)).cells.includes(c)) || dist(c, STARTC) < 6));
+      if (g >= 40){ picks.length = 0; break; } picks.push(c); }
+    if (picks.length < n) continue;
+    const C = buildCourse(picks.map(c => ({c, side: rnd() < 0.5 ? 'red' : 'green'})));
+    if (C.length < lmin || C.length > lmax){ if (!spare && tries > 60){ C.par = par(C); if (C.par) spare = C; } continue; }
+    C.par = par(C); if (C.par && C.par >= pmin && C.par <= pmax) return C; if (C.par && !spare) spare = C; }
+  if (spare) return spare;
+  const C = buildCourse([{c: 16*NC + 5, side: 'red'}, {c: 19*NC + 19, side: 'green'}, {c: 8*NC + 8, side: 'red'}].slice(0, Math.min(n, 3))); C.par = par(C); return C;
+}
+return {GATE, POP, N, NC, X, Y, kind, NB, FIN, FINMID, ISLETS, BUOYS, dist, buildCourse, randomCourse, step, path, search, par, sea, headPot, rem: R};
+})();
+/*ENGINE-END*/
+</script>
+
+<script>
+(() => {
+const E = SPEngine, $ = s => document.querySelector(s);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rnd = n => 1 + Math.floor(Math.random() * n);
+const HEAD = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'];
+const SIDE = {red: 'red: sail round it with the mark on your left', green: 'green: sail round it with the mark on your right'};
+const PIPS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : String(a[0]);
+let S, C, busy = false, fresh = false;
+/* a race has to be chosen in the Menu before the board can be played; a race left with Exit is kept, so it can be continued */
+let SURE = false;      // SURE: the player said Yes to ending with dice left
+let chosen = false; const SAVED = {}, SIG = [...E.kind].reduce((h, k) => (h * 31 + String(k).charCodeAt(0)) >>> 0, 7);
+let TIMER = 0; try { const v = +localStorage.getItem('sp-timer'); if ([30, 60, 90].includes(v)) TIMER = v; } catch (e) {}      // seconds allowed for a turn in a new race; 0 = no timer
+let BEGIN = false; try { BEGIN = localStorage.getItem('sp-level') === 'beginner'; } catch (e) {}      // beginner level: the board shows where each die would land and heading arrows round the boat
+let MARKN = 3; try { const v = +localStorage.getItem('sp-marks'); if (v >= 1 && v <= 6) MARKN = v; } catch (e) {}      // how many marks a new course has
+/* Ghost race: one boat against six ghosts, always over the same five marks */
+const GHOSTM = [{c: 106, side: 'red'}, {c: 468, side: 'green'}, {c: 172, side: 'green'}, {c: 475, side: 'red'}, {c: 346, side: 'red'}], NGHOST = 6, GHOSTLK = 6;
+/* each ghost has a preference: speed takes the shortest line and ignores conditions, conditions goes out of its way for wind and current to earn movement cards, balanced weighs both */
+const GPREF = {speed: {cond: 0}, cond: {cond: 3}, bal: {cond: 1}}, GTYPE = ['speed', 'speed', 'cond', 'cond', 'bal', 'bal'], GCOL = {speed: '#8C6F1E', cond: '#86507A', bal: '#203D52'};
+const one = () => S.mode === 'solo' || S.mode === 'ghost';      // race types with a single boat of your own
+function ghostCourse(){ try { const c = E.buildCourse(GHOSTM); c.par = E.par(c); if (c.par) return c; } catch (e) {} let s = 20081988; return E.randomCourse(() => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, 5); }
+function ghostBest(){ try { const d = JSON.parse(localStorage.getItem('sp-ghost-best') || 'null'); return d && d.sig === SIG ? d : null; } catch (e){ return null; } }
+const ORD = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
+try { for (const m of ['solo', 'fleet', 'ghost']){ const v = localStorage.getItem('sp-game-' + m); if (v) SAVED[m] = v; } } catch (e) {}
+function selected(){ return chosen || playing(); }
+function keep(){ if (!S || S.mode === 'online' || busy) return; const k = 'sp-game-' + S.mode;
+  try { if (playing() && ['turn', 'ready', 'place', 'choice'].includes(S.phase)){ SAVED[S.mode] = JSON.stringify({sig: SIG, S}); localStorage.setItem(k, SAVED[S.mode]); }
+        else if (S.phase === 'done' || !playing()){ delete SAVED[S.mode]; localStorage.removeItem(k); } } catch (e) {} }
+function resume(mode){ try { const d = JSON.parse(SAVED[mode] || 'null'); if (!d || d.sig !== SIG || !d.S || !d.S.marks || !d.S.boats) return false;
+    C = E.buildCourse(d.S.marks); C.par = d.S.par || E.par(C); S = d.S; S.pend = null; S.played = S.played || []; ME = 0; setOcc(); return true; } catch (e){ return false; } }
+function startGame(mode, cont){ if (busy || (S && S.phase === 'bot')) return; chosen = true; if (mode === 'online'){ SAVED.online = 1; newRace('online'); } else if (!(cont && resume(mode))) newRace(mode); render(); if (window.setPlay) window.setPlay(true, true); }
+function idle(){ chosen = false; newRace('solo'); say('Choose a race.', 'Open the Menu, pick a race type, then start a new game or continue your last one.'); render(); }
+let ROOM = null, pollT = null, stShut = null;
+/* chart coordinates are the only way hexes are named, same anchor as the print: the Jezera breakwater light is 43°47.1′N 15°39.1′E */
+const LAT0 = 47.4, LON0 = 38.4, LATD = 43, LOND = 15;
+const latOf = c => LAT0 - 0.1 * ((c / E.NC) | 0), lonOf = c => LON0 + 0.1 * (2 * (c % E.NC) + (((c / E.NC) | 0) & 1));
+const LBL = c => latOf(c).toFixed(1) + 'N ' + lonOf(c).toFixed(1) + 'E';
+let ME = 0, DB = null, USER = null, MYID = null, CANW = null, docRef = null, unsub = null, got = false, latest = null, synced = false, lastSync = '', NAMES = {}, applying = false, pendingG = null, writing = false, wantWrite = null, netNote = null;
+const MYTAB = Math.random().toString(36).slice(2);
+const online = () => S.mode === 'online';
+const A = () => online() ? S.turn : 0;                       // the seat that is acting
+const V = () => online() ? (ME >= 0 ? ME : S.turn) : 0;      // the seat whose track and cards this screen shows
+const RO = () => netNote === 'ro' || CANW === false || !MYID;      // this screen cannot save moves to the shared table
+const mine = () => !online() || (synced && ME >= 0 && !RO() && S.turn === ME && S.phase !== 'lobby' && S.phase !== 'done');
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
+const SEATC = [['#14293A', '#C9A646', '#C9A646'], ['#5B3F87', '#E3D4F5', '#5B3F87'], ['#0F6E73', '#BFEDEA', '#0F6E73'], ['#A8541A', '#FFE1BF', '#A8541A'], ['#4A555D', '#E9E4D8', '#4A555D']];
+const who = i => i === ME ? 'You' : (NAMES[S.seats[i]] || 'Skipper ' + (i + 1));
+
+const sel = () => S.boats[S.sel];
+const active = side => S.boats.filter(b => b.own === side && !b.done);
+const liveDice = () => S.dice.filter(d => !d.used && !d.card);
+const say = (main, sub) => { S.main = main; if (sub !== undefined) S.sub = sub; if (S.mode === 'online') S.pub = main.replace(/^You rolled/, 'Rolled').replace(/^Your /, 'Their '); };
+function setOcc(except){ C.occ.fill(0); for (const b of S.boats) if (b !== except && b.c >= 0 && !b.done) C.occ[b.c] = 1; C.memo.clear(); }      // every boat on the water blocks, ghosts included
+const pathFor = (b, h, v) => { setOcc(b); return E.path(C, b.c, h, v); };
+const nextMarkText = (b = sel()) => b.k < C.nM ? 'Next for this boat: mark ' + (b.k + 1) + ', ' + SIDE[C.marks[b.k].side] + '.' : 'This boat has rounded every mark. Take it home across the chequered line.';
+const mkBoat = (own, c, h) => ({own, c, h, k: 0, cnt: 0, done: false, free: true, t: c >= 0 ? [c] : []});
+
+function dealSpots(taken, n = 3){ const out = []; let g = 0;
+  while (out.length < n && g++ < 6000){ const c = Math.floor(Math.random() * E.N);
+    if (E.kind[c] !== 's' || !C.pass(c) || C.rem[0][c] > 900 || E.dist(c, C.startC) < 4 || !(C.marks.some(m => E.dist(m.c, c) <= 6) || E.dist(c, C.startC) <= 7) || C.marks.some(m => E.dist(m.c, c) < 2) || out.some(o => E.dist(o.c, c) < 5) || taken.some(o => o.c === c)) continue;
+    out.push({c, used: false}); }
+  return out; }
+/* a race is under way: no other race type can be picked until the player exits it */
+function playing(){ if (!S || S.phase === 'done') return false; if (S.mode === 'online') return S.phase !== 'lobby'; if (S.mode === 'fleet') return !(S.phase === 'place' && !S.boats.some(b => b.own === 0 && b.c >= 0)); return S.rolls > 0; }
+function newRace(mode, marks){
+  if (mode === 'online') return enterOnline();
+  ME = 0;
+  const ghost = mode === 'ghost';
+  C = ghost ? ghostCourse() : marks ? E.buildCourse(marks) : E.randomCourse(Math.random, MARKN);
+  if (C.par == null) C.par = E.par(C);
+  const lk0 = dealSpots([], ghost ? GHOSTLK : 3), fleet = mode === 'fleet';      // the Ghost race deals more secret spots: they are the one thing the ghosts do not have
+  S = {mode, played: [], marks: C.marks.map(m => ({c: m.c, side: m.side})), sel: 0, rolls: 0, pend: null, choice: null, par: C.par,
+       boats: fleet ? [0, 0, 0, 1, 1, 1].map(o => mkBoat(o, -1, 0)) : [mkBoat(0, C.startC, C.startH)],
+       dice: [{v: rnd(6), used: false, card: true}], botCards: fleet ? [rnd(6)] : [],
+       P: [{track: 0, lk: lk0}, {track: 0, lk: fleet ? dealSpots(lk0) : []}], phase: fleet ? 'place' : 'ready'}; S.timer = TIMER;
+  if (ghost){ S.gc = [[]]; S.boats[0] = mkBoat(0, -1, 0); S.phase = 'place';      // the start is the normal one: boats are placed first, and whoever places first sails last
+    for (let k = 1; k <= NGHOST; k++){ const g = mkBoat(k, -1, 0); g.ghost = true; g.pref = GTYPE[(k - 1) % GTYPE.length]; S.boats.push(g); S.P[k] = {track: 0, lk: []}; S.gc[k] = []; } }
+  if (ghost){ const gb = ghostBest(); say('Ghost race.', 'One boat, five marks, six ghosts. Tap a chequered hex to place your boat. You place first, so you sail last: the ghosts place after you and sail before you every round, with their own dice. They block like any boat, and so do you. Ghosts 1 and 2 go for speed, 3 and 4 for conditions, 5 and 6 balance the two. You hold ' + S.P[0].lk.length + ' local knowledge spots and they hold none: land on one for a movement card. ' + (gb ? 'Your best: ' + gb.rolls + ' rolls, ' + ORD(gb.place) + ' of ' + (NGHOST + 1) + '.' : 'No best result yet.')); }
+  else if (fleet) say('Place your fleet.', 'Tap a chequered hex for each of your three boats. The instructor places a grey boat after each of yours. You place first, so the instructor sails first.');
+  else say('Pick your spot on the line.', 'Tap a chequered hex to move your boat, set your heading with the helm, then roll. You hold one movement card and three local knowledge spots. First up: mark 1, ' + SIDE[C.marks[0].side] + '.');
+  setOcc(); render();
+}
+function put(b, c){ b.c = c; b.t = [c]; let bv = Infinity; for (let h = 0; h < 6; h++){ const v = E.headPot(C, b, h); if (v < bv){ bv = v; b.h = h; } } }
+function placeAt(c){ if (S.phase === 'place' || S.phase === 'ready') SND.place();
+  if (S.mode === 'online') return placeOnline(c);
+  if (S.mode === 'ghost'){ if (S.phase !== 'place' || !E.FIN.includes(c)) return; const b = S.boats[0]; setOcc(); put(b, c); S.sel = 0;
+    const open = E.FIN.filter(f => f !== c).sort(() => Math.random() - 0.5); S.boats.filter(g => g.ghost).forEach((g, k) => put(g, open[k % open.length]));
+    S.phase = 'ready'; say('Boats on the line.', 'You placed first, so you sail last. Set your heading with the helm, then start the race: the six ghosts go, then you roll. First up: mark 1, ' + SIDE[C.marks[0].side] + '.'); setOcc(); return render(); }
+  if (one()){ if (S.phase === 'ready'){ const b = sel(); b.c = c; b.t = [c]; render(); } return; }
+  if (S.phase !== 'place' || S.boats.some(x => x.c === c)) return;
+  const b = S.boats.find(x => x.own === 0 && x.c < 0); if (!b) return; setOcc(); put(b, c); S.sel = S.boats.indexOf(b);
+  const bb = S.boats.find(x => x.own === 1 && x.c < 0), open = E.FIN.filter(f => !S.boats.some(x => x.c === f)); put(bb, open[Math.floor(Math.random() * open.length)]);
+  if (S.boats.some(x => x.c < 0)) say('Place your next boat.', 'Tap another chequered hex. You can change a placed boat\'s heading with the helm.');
+  else { S.phase = 'ready'; say('Fleets on the line.', 'Tap any of your boats to select it and set its heading with the helm. Then start the race. Every boat rounds mark 1 first: ' + SIDE[C.marks[0].side] + '.'); }
+  setOcc(); render();
+}
+/* timed race: each turn runs against the hourglass; when the sand is out the turn ends and unused dice are lost */
+let tEnd = 0, tLast = 0;
+setInterval(() => { const g = $('#glass'); if (!g) return;
+  const show = S && S.timer && selected() && (S.phase === 'turn' || S.phase === 'choice') && mine();
+  if (!show){ g.hidden = true; return; }
+  if (!tEnd) tEnd = Date.now() + S.timer * 1000;      // a race continued in the middle of a turn starts the glass again
+  if (busy) tEnd += 200;                              // the clock stands still while a boat is moving
+  const left = Math.max(0, tEnd - Date.now()), sec = Math.ceil(left / 1000), f = Math.min(1, left / (S.timer * 1000)), ys = 12.3 - 8.6 * f, w = .4 + (12.3 - ys) / 9.3 * 4.7, hb = 7.6 * (1 - f);
+  g.hidden = false; g.classList.toggle('low', sec <= 10); $('#glassT').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+  $('#gTop').setAttribute('d', f > .01 ? `M${10 - w} ${ys}L${10 + w} ${ys}L10.4 12.3L9.6 12.3Z` : ''); $('#gBot').setAttribute('d', hb > .2 ? `M5.4 23.6L14.6 23.6L10 ${23.6 - hb}Z` : ''); $('#gFall').style.display = left > 0 ? '' : 'none';
+  if (sec <= 5 && sec > 0 && sec !== tLast){ tLast = sec; SND.tick(); }
+  if (left <= 0 && !busy){ if (S.phase === 'choice'){ const up = S.P[A()].track >= 0 ? 1 : -1, x = document.querySelector('#choose [data-pick="' + up + '"]'); if (x) x.click(); return; }      // the boat did arrive on the choice hex, so it is still rewarded: the step goes the way the marker already leans
+    tEnd = 0; SND.bad(); if (window.endNow) window.endNow(); } }, 200);
+function roll(note){
+  tEnd = S.timer ? Date.now() + S.timer * 1000 : 0; tLast = 0;
+  SND.roll(); S.rolls++; S.pend = null; S.boats.forEach(b => { if (b.own === A() && !(online() && b.t.length < 2)) b.free = false; });
+  if (online()){ S.dice = S.P[A()].cards.map(v => ({v, used: false, card: true})); S.P[A()].cards = []; }
+  if (!sel() || sel().done || sel().own !== A()) S.sel = S.boats.findIndex(b => b.own === A() && !b.done);
+  let vals;
+  if (S.mode === 'solo'){ setOcc(sel()); const p = E.search(C, sel(), false, null, S.P[0].track); vals = p.acts.map(a => a.t === 'sail' ? a.n : rnd(3)); while (vals.length < 3) vals.push(rnd(6)); vals.sort(() => Math.random() - 0.5); }
+  else vals = [rnd(6), rnd(6), rnd(6)];
+  { const P = S.P[A()]; if (P) P.tot = (P.tot || 0) + vals.reduce((a, v) => a + v, 0); }      // dice counter: the total of every die this player has rolled
+  S.dice = vals.map(v => ({v, used: false, card: false})).concat(S.dice.filter(d => d.card && !d.used));   // dice first: a movement card is the last thing a ring or tap reaches for
+  S.phase = 'turn'; fresh = true;
+  const intro = one() ? 'Tap a die to sail that many hexes straight ahead. Turning with the helm costs a die, but after each sail one turn is free.' : 'Tap one of your boats to select it, then tap a die to sail it. Turning with the helm costs a die, but after each sail that boat turns once for free.';
+  say('You rolled ' + list(vals) + '.', (note ? note + ' ' : '') + (S.rolls === 1 ? intro : nextMarkText()));
+  setOcc(); render(); fresh = false;
+}
+function bump(side, delta, note){ const P = S.P[side]; P.track += delta; if (side === A()) (delta > 0 ? SND.up : SND.down)();
+  if (Math.abs(P.track) >= 4){ const v = rnd(6); P.track = 0; if (side === A()) setTimeout(SND.card, 260);
+    if (side === A()){ S.dice.push({v, used: false, card: true}); note += ' Your marker reached the end of the track: you draw a movement card, a ' + v + '. Play it like a die in any turn.'; }
+    else { S.botCards.push(v); note += ' The instructor drew a movement card.'; } }
+  return note; }
+/* what the hex a boat has just landed on does */
+function land(b, side){ const P = S.P[side], kd = E.kind[b.c], spot = P.lk.find(s => !s.used && s.c === b.c), up = P.track >= 0 ? 1 : -1;
+  if (spot){ spot.used = true; const v = rnd(6);      /* Local knowledge: the card is revealed and pays a movement card straight away. The conditions track is not touched. */
+    if (side === A()){ SND.card(); S.dice.push({v, used: false, card: true}); return {note: 'Local knowledge at ' + LBL(b.c) + ': your secret spot is revealed and you draw a movement card, a ' + v + '. Play it like a die in any turn.'}; }
+    S.botCards.push(v); return {note: 'The instructor revealed a secret spot at ' + LBL(b.c) + ' and drew a movement card.'}; }
+  if (kd === 'q'){ if (side === A()) return {choice: 'q'}; return {note: bump(1, up, '')}; }
+  if (kd === 'w') return {note: bump(side, 1, side === A() ? 'Landed on wind: +1 on your track.' : '')};
+  if (kd === 'c') return {note: bump(side, -1, side === A() ? 'Landed on current: −1 on your track.' : '')};
+  return {note: ''}; }
+async function moveBoat(b, h, n){ setOcc(b); b.h = h; const evs = [], steps = []; busy = true;
+  for (let s = 0; s < n; s++){ const ev = E.step(C, b, h); if (!ev) break; b.t.push(b.c); steps.push(b.c); if (b.t.length > 12) b.t.shift(); if (ev > 1) evs.push(ev); SND.step(); render(); if (!RM) await sleep(280); if (b.done) break; }
+  if (S.mode === 'online') S.last = {n: ((S.last && S.last.n) || 0) + 1, bi: S.boats.indexOf(b), h, path: steps};
+  busy = false; setOcc(); return evs; }
+async function sailWith(i, heading){
+  const b = sel(), d = S.dice[i]; d.used = true; if (d.card) S.played.push(d.v);
+  const evs = await moveBoat(b, heading == null ? b.h : heading, d.v); b.free = true;
+  const more = liveDice().length ? 'This boat may turn once for free now. Then use your next die.' : 'Set headings for the next turn (free for a boat that just sailed), then end your turn.';
+  if (b.done){ if (one()) return finish(0); const left = active(A()).length; if (!left) return finish(A());
+    SND.home(); S.sel = S.boats.findIndex(x => x.own === A() && !x.done); say('One boat home. ' + left + ' to go.', more); return render(); }
+  if (evs.includes(2)){ SND.mark(); say('Mark ' + b.k + ' rounded.', nextMarkText(b)); }
+  else if (E.kind[b.c] === 'f' && b.k < C.nM){ SND.bad(); say('Not finished: mark ' + (b.k + 1) + ' first.', 'This boat is on the line but has not rounded mark ' + (b.k + 1) + '. It is ' + SIDE[C.marks[b.k].side] + '. The tag on each boat shows the mark it needs next.'); }
+  else say('Sailed ' + d.v + ' to ' + LBL(b.c) + '.', more);
+  const r = land(b, A());
+  if (r.choice === 'q'){ S.phase = 'choice'; S.choice = 'q'; say('A choice hex.', 'Your ' + d.v + ' ended on a choice hex. Which way should it count on your conditions track?'); }
+  else if (r.note) S.sub = r.note + ' ' + S.sub;
+  render();
+}
+function useDie(i){
+  if (busy || S.phase !== 'turn' || !mine()) return; const d = S.dice[i], b = sel(); if (!d || d.used || !b || b.done) return;
+  if (S.pend != null){ d.used = true; if (d.card) S.played.push(d.v); b.h = S.pend; S.pend = null; b.free = false; say('Turned to face ' + HEAD[b.h] + '.', 'That cost your ' + d.v + '.' + (liveDice().length ? '' : ' End your turn when you are ready.')); return render(); }
+  if (pathFor(b, b.h, d.v)) return sailWith(i);
+  if (b.free){
+    if (![0,1,2,3,4,5].some(h => pathFor(b, h, d.v)) && one()){ d.used = true; say('No room for a ' + d.v + '.', 'From here a ' + d.v + ' is blocked in every direction, so that die is spent.'); return render(); }
+    say('A ' + d.v + ' is blocked on this heading.', 'This boat\'s turn of the helm is free right now. Pick another heading and try again' + (!one() ? ', or give the die to another boat.' : '.'));
+  } else say('A ' + d.v + ' is blocked on this heading.', (!one() ? 'Give it to another boat, use another die, ' : 'Use another die, ') + 'or turn with the helm, which costs a die.');
+  render();
+}
+function helm(h){ SND.turn();
+  if (!mine() || (online() && S.phase !== 'turn' && !(S.phase === 'place' && S.pl != null && S.sel === S.pl))) return;
+  const b = sel(); if (busy || !b || b.c < 0 || b.done || S.phase === 'done' || S.phase === 'choice' || S.phase === 'bot') return;
+  if (S.phase !== 'turn' || b.free){ b.h = h; S.pend = null; return render(); }
+  if (h === b.h){ S.pend = null; return render(); }
+  if (!S.dice.some(d => !d.used)){ say('No dice left.', 'A turn of the helm costs a die unless that boat has just sailed. End your turn.'); return render(); }
+  S.pend = h; say('Turn to face ' + HEAD[h] + '?', 'Tap the die you want to spend on the turn. Tap the current heading to cancel.'); render();
+}
+function pick(i){ const b = S.boats[i]; if (busy || !b || b.own !== A() || !mine() || b.done || b.c < 0 || S.phase === 'bot' || S.phase === 'choice') return; S.sel = i; S.pend = null; render(); }
+/* trophy for a fleet victory: gold when no rival boat got home, silver for one, bronze for two (3 to 0, 3 to 1, 3 to 2) */
+function trophy(){ if (!S || S.phase !== 'done' || S.mode === 'solo' || S.winner == null) return null;
+  if (S.mode === 'ghost'){ const k = (S.place || 9) - 1; return k > 2 ? null : {k, name: ['Gold', 'Silver', 'Bronze'][k], big: ORD(k + 1), sub: 'of ' + (NGHOST + 1) + ' boats · in ' + S.rolls + ' rolls'}; } if (S.mode === 'fleet' && S.winner !== 0) return null;
+  const home = s => S.boats.filter(b => b.own === s && b.done).length, sides = [...new Set(S.boats.map(b => b.own))], mine_ = home(S.winner), other = Math.max(0, ...sides.filter(s => s !== S.winner).map(home));
+  const k = Math.min(2, other); return {k, name: ['Gold', 'Silver', 'Bronze'][k], score: mine_ + ' to ' + other, mine: mine_, other}; }
+function finish(side){ S.winner = side; (S.mode === 'fleet' && side !== 0 ? SND.lose : S.mode === 'online' && side !== ME ? SND.lose : SND.win)();
+  if (S.mode === 'online'){ S.phase = 'done'; S.winner = side; S.dice = []; return render(); }
+  S.phase = 'done';
+  if (S.mode === 'ghost'){ const place = 1 + S.boats.filter(g => g.ghost && g.done).length,      /* the ghosts sail first each round, so every ghost already home is ahead */ old = ghostBest(), better = !old || S.rolls < old.rolls || (S.rolls === old.rolls && place < old.place); S.place = place;
+    if (better){ try { localStorage.setItem('sp-ghost-best', JSON.stringify({sig: SIG, rolls: S.rolls, place})); } catch (e) {} }
+    say('Home in ' + S.rolls + ' rolls, ' + ORD(place) + ' of ' + (NGHOST + 1) + '.', (better ? (old ? 'A new best. Before: ' + old.rolls + ' rolls, ' + ORD(old.place) + '.' : 'That is your first result on this course, so it is your best.') : 'Your best stays ' + old.rolls + ' rolls, ' + ORD(old.place) + '.') + ' The course never changes, so race it again to beat it.'); }
+  else if (S.mode === 'solo'){ const d = S.rolls - S.par;
+    say('Home in ' + S.rolls + (S.rolls === 1 ? ' roll.' : ' rolls.'), 'Par for this course was ' + S.par + '. ' + (d < 0 ? 'You beat the instructor by ' + (-d) + '.' : d === 0 ? 'Level with the instructor.' : d + ' over par. Try it again, or draw a new course.')); }
+  else if (side === 0){ const tr = trophy(); say('Your fleet is home first.', (tr ? tr.name + ' trophy, ' + tr.score + '. ' : '') + 'All three boats across the line in ' + S.rolls + ' rolls. The instructor still had ' + active(1).length + ' out.'); }
+  else say('The instructor\'s fleet is home first.', 'You still had ' + active(0).length + (active(0).length === 1 ? ' boat' : ' boats') + ' out. Race this course again, or draw a new one.');
+  render();
+}
+/* share a set of dice among one side's boats: try every split, plan each boat, prefer bringing the last boat along */
+function allocate(side, vals){
+  const boats = active(side); if (!boats.length) return [];
+  const cache = new Map(), n = vals.length, nb = boats.length; let best = null;
+  const plan = (bi, vs) => { const key = bi + ':' + vs.slice().sort().join(''); let p = cache.get(key);
+    if (!p){ const b = boats[bi]; setOcc(b); p = E.search(C, b, side === A() && b.free, vs, S.P[side].track); cache.set(key, p); } return p; };
+  for (let m = 0, tot = Math.pow(nb, n); m < tot; m++){ let x = m; const groups = boats.map(() => []);
+    for (let j = 0; j < n; j++){ groups[x % nb].push(vals[j]); x = Math.floor(x / nb); }
+    let sc = 0, worst = 0; groups.forEach((g, bi) => { const p = plan(bi, g); sc += p.score; if (!p.end.done) worst = Math.max(worst, E.rem(C, p.end)); });
+    sc += 0.6 * worst; if (!best || sc < best.sc) best = {sc, groups}; }
+  setOcc(); return best.groups.map((g, bi) => ({b: boats[bi], vals: g})).filter(g => g.vals.length);
+}
+async function botTurn(){
+  S.phase = 'bot'; S.pend = null; const shown = [rnd(6), rnd(6), rnd(6)], vals = shown.slice(); S.P[1].tot = (S.P[1].tot || 0) + shown[0] + shown[1] + shown[2]; if (S.botCards.length){ vals.push(S.botCards.shift()); S.played.push(vals[3]); }
+  say('The instructor rolled ' + list(shown) + '.', vals.length > 3 ? 'And plays a movement card, a ' + vals[3] + '.' : 'Watch the grey boats.'); render(); if (!RM) await sleep(1200);
+  let notes = '';
+  for (const g of allocate(1, vals)){ const b = g.b; if (b.done) continue; setOcc(b); const p = E.search(C, b, false, g.vals, S.P[1].track);
+    for (const a of p.acts){
+      if (a.t === 'turn'){ b.h = a.h; render(); if (!RM) await sleep(600); }
+      else { await moveBoat(b, a.h, a.n); if (b.done) break; const r = land(b, 1); if (r.note) notes += ' ' + r.note; if (!RM) await sleep(600); } }
+    if (!b.done && p.finalH != null) b.h = p.finalH; render();
+    if (!active(1).length) return finish(1); }
+  roll('The instructor rolled ' + list(shown) + (vals.length > 3 ? ' and played a ' + vals[3] + ' card.' : '.') + notes);
+}
+/* the six ghosts sail before you each round. Each rolls three dice of its own, plays a card if it holds one, and takes the best line it can find past the other boats; ghosts block and are blocked like any boat. They are planned one after another and shown moving together. */
+function ghostLand(g){ const P = S.P[g.own], kd = E.kind[g.c]; if (kd === 'w') P.track++; else if (kd === 'c') P.track--; else if (kd === 'q') P.track += P.track >= 0 ? 1 : -1; else return;
+  if (Math.abs(P.track) >= 4){ P.track = 0; S.gc[g.own].push(rnd(6)); } }
+/* standings: who is ahead, by boats home and by the hexes the rest still have to sail. The leader's theme is the music */
+function standings(){ if (!S || one() && S.mode !== 'ghost' || S.phase === 'lobby' || S.phase === 'place' || !S.boats.length || S.boats.some(b => b.c < 0 && !b.done)) return [];
+  const sides = S.mode === 'online' ? S.seats.map((x, i) => i) : S.mode === 'fleet' ? [0, 1] : [...new Set(S.boats.map(b => b.own))];
+  const name = i => S.mode === 'online' ? who(i) : i === 0 ? 'You' : S.mode === 'fleet' ? 'Instructor' : 'Ghost ' + i;
+  return sides.map(i => { const bs = S.boats.filter(b => b.own === i); return {side: i, name: name(i), home: bs.filter(b => b.done).length, n: bs.length, togo: bs.reduce((a, b) => a + (b.done ? 0 : Math.min(999, C.rem[b.k][b.c])), 0), fin: S.mode === 'ghost' && bs[0].done ? (bs[0].fin || S.rolls) : 0}; })
+    .sort((a, b) => (a.togo - b.togo) || (a.fin - b.fin) || (a.side - b.side)); }
+let leadWas = -1;
+function drawLadder(){ const L = standings(), el = $('#ladder'); if (!el) return; if (L.length < 2){ el.textContent = ''; SND.theme(0); leadWas = -1; return; }
+  const lead = L[0].togo === L[1].togo && L.some(x => x.side === leadWas && x.togo === L[0].togo) ? leadWas : L[0].side; leadWas = lead;      // level: the tune stays with whoever led before
+  SND.theme(S.mode === 'online' ? lead : lead === 0 ? 0 : 1 + (lead - 1) % (SND.themes - 1));
+  const meS = S.mode === 'online' ? ME : 0, show = L.length > 5 ? L.filter((x, i) => i < 3 || x.side === meS) : L;
+  el.innerHTML = '<p>Standings</p><ol>' + show.map(x => `<li class="${x.side === meS ? 'me' : ''}${x.side === lead ? ' lead' : ''}"><b>${L.indexOf(x) + 1}</b><span>${esc(x.name)}</span><i>${x.n > 1 ? x.home + '/' + x.n + ' · ' : ''}${x.togo ? x.togo + ' to go' : 'home'}</i></li>`).join('') + '</ol>'; }
+function ghostRank(){ const me = S.boats[0], mine_ = C.rem[me.k][me.c]; return 1 + S.boats.filter(g => g.ghost && (g.done || C.rem[g.k][g.c] < mine_)).length; }
+let ghostFast = false;
+async function ghostTurn(){
+  S.phase = 'bot'; S.pend = null; say('The ghosts are sailing.', 'Six ghosts, each with three dice of its own.'); busy = true; render();
+  const round = S.rolls + 1, plans = [], snap = g => ({c: g.c, h: g.h, k: g.k, cnt: g.cnt, done: g.done});
+  for (const g of S.boats){ if (!g.ghost || g.done) continue; const vals = [rnd(6), rnd(6), rnd(6)]; S.P[g.own].tot = (S.P[g.own].tot || 0) + vals[0] + vals[1] + vals[2]; if (S.gc[g.own].length) vals.push(S.gc[g.own].shift());
+    setOcc(g); const p = E.search(C, g, false, vals, S.P[g.own].track, GPREF[g.pref]), start = snap(g), frames = [];
+    for (const a of p.acts){ if (g.done) break;
+      if (a.t === 'turn'){ g.h = a.h; frames.push(snap(g)); continue; }
+      let moved = 0; for (let s = 0; s < a.n; s++){ if (!E.step(C, g, a.h)) break; moved++; frames.push(snap(g)); if (g.done) break; }
+      if (!g.done && moved === a.n) ghostLand(g); }
+    if (g.done) g.fin = round; else if (p.finalH != null) g.h = p.finalH;
+    plans.push({g, start, frames, end: snap(g), vals: vals.slice(0, 3), card: vals[3]}); }
+  for (const pl of plans) Object.assign(pl.g, pl.start);      // show them all sailing at once, from where they stood
+  render(); ghostFast = false; const wait = ms => RM || ghostFast ? null : sleep(ms), STYLE = {speed: 'It sails the shortest line.', cond: 'It hunts wind and current for cards.', bal: 'It weighs the line against the conditions.'};
+  for (const pl of plans){      // one ghost at a time, at walking pace, with its dice in the message row; a tap on the board runs the rest of the round through
+    say('Ghost ' + pl.g.own + ' rolled ' + list(pl.vals) + (pl.card ? ', and plays a card: ' + pl.card : '') + '.', STYLE[pl.g.pref] || ''); S.sel = S.boats.indexOf(pl.g); render(); await wait(650);
+    for (const f of pl.frames){ const turn = f.c === pl.g.c; Object.assign(pl.g, f); if (!ghostFast && !turn) SND.step(); render(); await wait(turn ? 320 : 210); }
+    if (pl.end.done){ say('Ghost ' + pl.g.own + ' is home.', ''); render(); await wait(500); } await wait(280); }
+  S.sel = 0;
+  for (const pl of plans){ Object.assign(pl.g, pl.end); pl.g.t = [pl.g.c]; }
+  busy = false; setOcc(); const home = S.boats.filter(g => g.ghost && g.done).length;
+  roll('You are ' + ORD(ghostRank()) + ' of ' + (NGHOST + 1) + (home ? '; ' + home + (home === 1 ? ' ghost is' : ' ghosts are') + ' home.' : '.'));
+}
+
+/* ---------- sound: an original 8-bit style theme and effects, made in the browser (no audio files) ---------- */
+const SND = (() => {
+  let ac = null, out = null, mus = null, mode = 'all', timer = 0, nextT = 0, pos = 0, noiseBuf = null;
+  try { const m = localStorage.getItem('sp-sound'); if (m === 'all' || m === 'fx' || m === 'off') mode = m; } catch (e) {}
+  const N = {C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98};
+  function ctx(){ if (ac) return ac; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+    ac = new AC(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .32; mus.connect(out);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return ac; }
+  function tone(f, t, len, type, vol, dest, f2){ const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g); g.connect(dest || out); o.start(t); o.stop(t + len + .02); }
+  function hiss(t, len, vol, dest){ const n = ac.createBufferSource(), g = ac.createGain(), hp = ac.createBiquadFilter(); n.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 5000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(hp); hp.connect(g); g.connect(dest || out); n.start(t); n.stop(t + len + .02); }
+  function fx(notes, step, type, vol){ if (mode === 'off' || !ctx() || ac.state !== 'running') return; const t0 = ac.currentTime + .01; notes.forEach((n, i) => { if (n) tone(typeof n === 'number' ? n : N[n], t0 + i * step, step * 1.15, type || 'square', vol || .11); }); }
+  /* five themes of eight bars each, written for this page. The one that plays belongs to whoever leads the race */
+  const TH = [
+   {bpm: 132, tune: ['E5',0,'G5',0,'C6',0,'G5','E5', 'A5',0,'G5',0,'E5',0,0,0, 'F5',0,'A5',0,'C6',0,'A5','F5', 'B5',0,'A5',0,'G5',0,0,0, 'E5',0,'G5',0,'C6',0,'E6',0, 'D6',0,'C6',0,'A5',0,0,0, 'A5',0,'G5',0,'F5',0,'E5',0, 'D5',0,'G5',0,'C5',0,0,0],
+    bass: ['C3','G3','C3','G3', 'A3','E3','A3','E3', 'F3','C4','F3','C4', 'G3','D3','G3','D3', 'C3','G3','C3','G3', 'A3','E3','A3','E3', 'F3','C4','F3','C4', 'G3','D3','C3','G3']},
+   {bpm: 120, tune: ['A4',0,'C5',0,'E5',0,'C5','A4', 'B4',0,'D5',0,'E5',0,0,0, 'F5',0,'E5',0,'D5',0,'C5','D5', 'E5',0,0,'E5','A5',0,0,0, 'A5',0,'G5',0,'E5',0,'C5',0, 'D5',0,'F5',0,'E5',0,0,0, 'C5',0,'B4',0,'A4',0,'B4','C5', 'B4',0,'E4',0,'A4',0,0,0],
+    bass: ['A3','E3','A3','E3', 'G3','D3','G3','D3', 'F3','C4','F3','C4', 'E3','B3','E3','B3', 'A3','E3','A3','E3', 'D3','A3','D3','A3', 'F3','C4','E3','B3', 'E3','B3','A3','E3']},
+   {bpm: 144, tune: ['D5','E5','G5',0,'B5',0,'G5',0, 'A5',0,'G5','E5','D5',0,0,0, 'E5','G5','A5',0,'B5',0,'D6',0, 'B5',0,'A5',0,'G5',0,0,0, 'D6',0,'B5',0,'G5','A5','B5',0, 'A5',0,'E5',0,'G5',0,0,0, 'E5','D5','E5','G5','A5',0,'B5',0, 'A5',0,'G5',0,'G5',0,0,0],
+    bass: ['G3','D3','G3','D3', 'E3','B3','E3','B3', 'C3','G3','C3','G3', 'D3','A3','D3','A3', 'G3','D3','G3','D3', 'E3','B3','E3','B3', 'C3','G3','D3','A3', 'D3','A3','G3','D3']},
+   {bpm: 112, tune: ['D5',0,0,'F5','A5',0,'F5',0, 'G5',0,0,'E5','C5',0,0,0, 'D5',0,0,'F5','A5',0,'C6',0, 'B5',0,'A5',0,'A5',0,0,0, 'C6',0,0,'A5','F5',0,'A5',0, 'G5',0,0,'E5','C5',0,'E5',0, 'F5',0,'E5',0,'D5',0,'C5',0, 'D5',0,0,0,'D5',0,0,0],
+    bass: ['D3','A3','D3','A3', 'C3','G3','C3','G3', 'D3','A3','F3','C4', 'G3','D3','A3','E3', 'F3','C4','F3','C4', 'C3','G3','C3','G3', 'D3','A3','C3','G3', 'D3','A3','D3','A3']},
+   {bpm: 138, tune: ['F5',0,'F5','A5','C6',0,'A5',0, 'G5',0,'G5','A5','F5',0,0,0, 'D5',0,'F5',0,'A5',0,'D6',0, 'C6',0,'A5',0,'G5',0,0,0, 'F5',0,'A5',0,'C6',0,'D6',0, 'C6',0,'A5',0,'F5',0,'D5',0, 'G5',0,'A5',0,'G5',0,'E5',0, 'F5',0,0,0,'F5',0,0,0],
+    bass: ['F3','C4','F3','C4', 'C3','G3','C3','G3', 'D3','A3','D3','A3', 'C3','G3','C3','G3', 'F3','C4','F3','C4', 'D3','A3','D3','A3', 'G3','D3','C3','G3', 'F3','C4','F3','C4']}];
+  let th = 0, want = 0;
+  function pump(){ if (!ac || mode !== 'all' || ac.state !== 'running' || document.hidden) return; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+    while (nextT < ac.currentTime + .25){ if (want !== th && pos % 8 === 0){ th = want; pos = 0; }      /* a new leader: the tune changes on the bar line */
+      const T = TH[th], E8 = 30 / T.bpm, i = pos % T.tune.length, n = T.tune[i];
+      if (n) tone(N[n], nextT, E8 * 1.6, 'square', .1, mus); if (i % 2 === 0) tone(N[T.bass[(i / 2) % T.bass.length]], nextT, E8 * 1.6, 'triangle', .26, mus); if (i % 2 === 1) hiss(nextT, .04, .05, mus);
+      nextT += E8; pos++; } }
+  function wake(){ if (mode === 'off' || !ctx()) return; if (ac.state === 'suspended') ac.resume().catch(() => {}); if (!timer) timer = setInterval(pump, 80); }
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, {passive: true}));
+  return { get mode(){ return mode; }, theme(i){ want = ((i % TH.length) + TH.length) % TH.length; }, get themes(){ return TH.length; },
+    next(){ mode = mode === 'all' ? 'fx' : mode === 'fx' ? 'off' : 'all'; try { localStorage.setItem('sp-sound', mode); } catch (e) {} if (mode !== 'off') wake(); if (mode === 'fx' || mode === 'all') fx(['C5', 'G5'], .07); return mode; },
+    tick(){ fx([N.C5 * 2], .03, 'square', .05); }, roll(){ fx(['C5', 'E5', 'D5', 'G5', 'E5', 'C6'], .045, 'square', .08); }, step(){ fx(['G4'], .05, 'triangle', .2); }, turn(){ fx(['E5', 'A5'], .04, 'square', .07); },
+    place(){ fx(['C5', 'E5', 'G5'], .05, 'triangle', .2); }, up(){ fx(['E5', 'G5', 'C6'], .06); }, down(){ fx(['C6', 'G5', 'E5'], .06); }, card(){ fx(['C5', 'E5', 'G5', 'C6', 'E6', 'G6'], .055); },
+    mark(){ fx(['G5', 0, 'G5', 'C6', 0, 'E6'], .075); }, bad(){ fx(['E4', 'C4', 'A3'], .09, 'sawtooth', .09); }, home(){ fx(['C5', 'E5', 'G5', 'C6'], .09); },
+    win(){ fx(['C5', 'C5', 'C5', 'E5', 'G5', 0, 'E5', 'G5', 'C6', 'C6'], .11, 'square', .12); }, lose(){ fx(['G4', 'E4', 'D4', 'C4'], .16, 'triangle', .2); } };
+})();
+/* ---------- online race: one shared table, its state kept in the page's database ---------- */
+const ZONE = (() => { const z = E.FIN.slice(); for (let c = 0; c < E.N; c++){ const r = (c / E.NC) | 0, fr = (E.FIN[0] / E.NC) | 0; if ((r === fr + 1 || r === fr + 2) && E.kind[c] === 's' && E.FIN.some(f => E.dist(f, c) <= 2)) z.push(c); } return z; })();
+const lobby = seats => ({mode: 'online', phase: 'lobby', seats: seats || [], marks: C.marks.map(m => ({c: m.c, side: m.side})), boats: [], P: [], dice: [], played: [], sel: 0, turn: 0, rolls: 0, par: C.par, choice: null});
+const wire = () => { const o = Object.assign({}, S); delete o.main; delete o.sub; delete o.pend; return JSON.stringify(o); };
+let okOnce = false;      // the table has accepted a write from this screen; until then nothing is announced to the others
+function nudge(body){ if (ROOM){ try { ROOM.emit('state', body.length < 3500 ? {s: body} : {q: JSON.parse(body).seq}).catch(() => {}); } catch (e){} } }
+function push(){
+  if (!docRef || !synced || applying || busy || netNote === 'ro') return;
+  if (wire() === lastSync) return;
+  S.seq = (S.seq || 0) + 1; S.by = MYTAB; lastSync = wire(); wantWrite = lastSync;
+  if (okOnce) nudge(lastSync);   // instant nudge to the other screens; the database copy follows
+  if (!writing) flush();
+}
+async function flush(){ writing = true;
+  while (wantWrite){ const body = wantWrite; wantWrite = null;
+    let ok = false, err = null;
+    for (let k = 0; k < 3 && !ok; k++){ try { await docRef.set(JSON.parse(body)); ok = true; } catch (e){ err = e; if (/invalid|permission|denied|forbidden|unauth/i.test((e && (e.code || '')) + ' ' + (e && (e.message || '')))) break; await sleep(600 * (k + 1)); } }
+    if (ok){ if (netNote === 'err') netNote = null; if (!okOnce){ okOnce = true; nudge(body); } continue; }
+    const refused = /invalid|permission|denied|forbidden|unauth/i.test((err && (err.code || '')) + ' ' + (err && (err.message || '')));
+    if (refused){ netNote = 'ro'; wantWrite = null;      // not allowed to write: drop the unsaved move and show the real table
+      try { const sn = await docRef.get(); writing = false; synced = false; onRemote(sn.exists ? sn.data() : null); } catch (e2){}
+      if (S.mode === 'online') render(); writing = false; return; }
+    netNote = 'err'; if (!wantWrite) retryBody = body; if (S.mode === 'online') drawDesk(); }
+  writing = false; }
+let retryBody = null;
+function onRemote(g){
+  if (!S || S.mode !== 'online') return;
+  if (applying){ pendingG = g || 0; return; }
+  if (!g){ const q = S.seq; S = lobby([]); if (q) S.seq = q; ME = -1; synced = true; lastSync = wire(); return render(); }
+  if (synced && S.seq != null && (g.seq < S.seq || (g.seq === S.seq && g.by === MYTAB && S.by === MYTAB))) return;
+  applyRemote(g);
+}
+async function applyRemote(g){
+  const G = JSON.parse(JSON.stringify(g)), old = S, L = G.last;
+  if (!Array.isArray(G.seats) || !Array.isArray(G.marks) || !Array.isArray(G.boats) || !Array.isArray(G.P) || !Array.isArray(G.dice)) return;
+  if (JSON.stringify(G.marks) !== JSON.stringify(C.marks.map(m => ({c: m.c, side: m.side})))){ C = E.buildCourse(G.marks); C.par = G.par; }
+  if (synced && L && old.rid === G.rid && (!old.last || old.last.n !== L.n) && old.boats[L.bi] && Array.isArray(L.path) && !RM){
+    applying = true; const b = old.boats[L.bi]; b.h = L.h;
+    for (const c of L.path){ b.c = c; b.t.push(c); if (b.t.length > 12) b.t.shift(); render(); await sleep(280); }
+    applying = false; if (S !== old || S.mode !== 'online') return; }
+  S = G; ME = MYID ? S.seats.indexOf(MYID) : -1; synced = true; lastSync = wire(); setOcc(); render();
+  if (pendingG !== null){ const p = pendingG; pendingG = null; onRemote(p || null); }
+}
+async function enterOnline(){
+  ME = -1; synced = false; S = lobby([]); render();
+  const cl = window.claude;
+  if (!DB){ try { DB = cl && cl.use ? await cl.use('db') : null; USER = cl && cl.use ? await cl.use('user') : null; } catch (e){ DB = null; } }
+  if (S.mode !== 'online') return;
+  if (!DB){ netNote = 'off'; return render(); }
+  if (MYID == null && USER){ MYID = await USER.id(); CANW = await USER.can('data.write'); }
+  if (S.mode !== 'online') return;
+  docRef = docRef || DB.doc('races/table');
+  if (!unsub){
+    unsub = docRef.onSnapshot(sn => { latest = sn.exists ? sn.data() : null; got = true; if (netNote === 'slow') netNote = null; onRemote(latest); },
+      () => { netNote = 'off'; unsub = null; if (S.mode === 'online') render(); });
+    setTimeout(() => { if (!got && S.mode === 'online'){ netNote = 'slow'; render(); } }, 10000);
+  } else if (got) onRemote(latest);
+  const fetchNow = () => { if (docRef) docRef.get().then(sn => { if (sn.exists) onRemote(sn.data()); }).catch(() => {}); };
+  if (!got) docRef.get().then(sn => { if (!got){ latest = sn.exists ? sn.data() : null; got = true; onRemote(latest); } }).catch(() => {});
+  if (!ROOM && cl && cl.use) cl.use('room').then(r => { if (!r || ROOM) return; ROOM = r;
+    r.on('state', m => { if (m.sameTab || !m.data || S.mode !== 'online') return; if (typeof m.data.s === 'string'){ try { onRemote(JSON.parse(m.data.s)); } catch (e){ fetchNow(); } } else fetchNow(); }, () => { ROOM = null; }); }).catch(() => {});
+  if (!pollT) pollT = setInterval(() => { if (retryBody && !writing && S.mode === 'online'){ if (retryBody === lastSync){ wantWrite = retryBody; retryBody = null; flush(); } else retryBody = null; }
+    if (S.mode === 'online' && synced && !mine() && !writing && !applying && document.visibilityState === 'visible') fetchNow(); }, 4000);
+}
+function refreshNames(){ if (!USER || !S.seats || !S.seats.length) return;
+  USER.profiles(S.seats).then(ps => { let ch = false; for (const id of S.seats){ const nm = ps && ps[id] && ps[id].name; if (nm && NAMES[id] !== nm){ NAMES[id] = nm; ch = true; } }
+    if (ch && S.mode === 'online' && !busy && !applying) render(); }); }
+function startOnline(){
+  const seats = S.seats.slice(), n = seats.length, per = n <= 4 ? 3 : 2, q = S.seq; C = E.randomCourse(Math.random, MARKN);
+  const taken = [], P = [], boats = [];
+  for (let i = 0; i < n; i++){ const lk = dealSpots(taken); taken.push(...lk); P.push({track: 0, lk, cards: [rnd(6)]}); for (let j = 0; j < per; j++) boats.push(mkBoat(i, -1, 0)); }
+  S = {mode: 'online', phase: 'place', seats, rid: Math.random().toString(36).slice(2), marks: C.marks.map(m => ({c: m.c, side: m.side})), boats, P, dice: [], played: [], sel: 0, turn: 0, rolls: 0, par: C.par, choice: null, last: null, pl: null, timer: TIMER, seq: q};
+  setOcc(); render();
+}
+function placeOnline(c){
+  if (S.phase !== 'place' || !mine() || busy || !ZONE.includes(c) || S.boats.some(x => x.c === c)) return;
+  const b = S.pl != null && S.boats[S.pl] && S.boats[S.pl].own === ME ? S.boats[S.pl] : S.boats.find(x => x.own === ME && x.c < 0); if (!b) return;
+  if (b.c >= 0){ const h = b.h; b.c = -1; setOcc(); put(b, c); b.h = h; } else { setOcc(); put(b, c); }      // tapping another hex moves the boat and keeps its heading
+  S.pl = S.boats.indexOf(b); S.sel = S.pl; setOcc(); render();
+}
+function placeDone(){
+  if (S.phase !== 'place' || !mine() || busy || S.pl == null) return; S.pl = null; const n = S.seats.length;
+  if (S.boats.some(x => x.c < 0)){ let t = S.turn; do { t = (t + 1) % n; } while (!S.boats.some(x => x.own === t && x.c < 0)); S.turn = t; }
+  else { S.turn = n - 1; S.phase = 'ready'; }
+  S.sel = Math.max(0, S.boats.findIndex(x => x.own === S.turn && x.c >= 0)); setOcc(); render();
+}
+function toLobby(){ if (busy || ME < 0 || !synced || RO()) return; const q = S.seq, seats = S.seats.slice(); C = E.randomCourse(Math.random, MARKN); S = lobby(seats); S.seq = q; setOcc(); render(); }
+function onlineGo(){
+  if (busy || !synced) return;
+  if (S.phase === 'lobby'){
+    if (ME < 0){ if (RO() || S.seats.length >= 5) return; S.seats.push(MYID); ME = S.seats.length - 1; return render(); }
+    if (S.seats.length >= 2) startOnline(); return; }
+  if (RO()) return;
+  if (S.phase === 'done'){ if (ME >= 0) toLobby(); return; }
+  if (!mine()) return;
+  if (S.phase === 'place') return placeDone();
+  if (S.phase === 'ready') return roll('');
+  if (S.phase === 'turn'){ const t = S.turn, n = S.seats.length;
+    S.P[t].cards = S.dice.filter(d => d.card && !d.used).map(d => d.v); S.dice = []; S.turn = (t - 1 + n) % n; S.phase = 'ready';
+    S.sel = Math.max(0, S.boats.findIndex(b => b.own === S.turn && !b.done)); S.main = S.sub = undefined; S.pend = null; render(); }
+}
+function onlineText(){
+  if (netNote === 'off') return ['Online racing is not available here.', 'It works when this page is opened in Claude by signed-in people the owner has shared it with.'];
+  if (!synced) return netNote === 'slow' ? ['Still connecting.', 'The shared table cannot be reached yet.'] : ['Connecting to the table.', ''];
+  const n = S.seats.length, t = S.turn, ro = netNote === 'ro' || CANW === false || !MYID;
+  const roNote = ro ? ' You can watch. To race, the owner has to give you edit access to this page.' : '';
+  if (ro && ME >= 0 && S.phase !== 'lobby' && S.phase !== 'done') return ['Your moves cannot be saved.', 'You have a seat, but this screen has only view access to the page, so the other skippers do not see what you do. Ask the owner for edit access, then reload.'];
+  if (S.phase === 'lobby') return ['The race table.', (n ? n + (n === 1 ? ' skipper is' : ' skippers are') + ' seated.' : 'Nobody is seated yet.') + ' Two to five can race, with ' + (n <= 4 ? 'three' : 'two') + ' boats each.' + (ME < 0 && !ro ? ' Take a seat to join.' : '') + roNote];
+  if (S.phase === 'done') return [S.winner === ME ? 'Your fleet is home first.' : who(S.winner) + '’s fleet is home first.', (trophy() ? trophy().name + ' trophy, ' + trophy().score + '. ' : '') + 'Race over after ' + S.rolls + ' rolls. Any seated skipper can open the table for the next race.'];
+  if (S.phase === 'place') return mine() ? (S.pl != null ? ['Boat placed.', 'Turn it with the helm, or tap another ringed hex to move it. Press Done to pass the turn.'] : ['Place a boat.', 'Tap a ringed hex, on the chequered line or just behind it. One boat each turn. Whoever places first sails last.']) : [who(t) + ' is placing a boat.', ME >= 0 ? 'Your turn comes round in seat order.' : 'You are watching this race.' + roNote];
+  if (mine()) return S.phase === 'ready' ? ['Your turn.', 'Roll the dice. Before its first sail, each of your boats can be turned for free.'] : [S.main || 'Your turn.', S.sub || ''];
+  return [who(t) + (S.phase === 'ready' ? ' is up next.' : ' is sailing.'), (S.phase === 'ready' ? '' : (S.pub || '')) + (ME < 0 ? ' You are watching this race.' + roNote : '')];
+}
+function goOnline(go, left){
+  const n = S.seats.length, ro = netNote === 'ro' || CANW === false || !MYID; let t, dis = false;
+  if (!synced || netNote === 'off'){ t = 'Online table'; dis = true; }
+  else if (S.phase === 'lobby'){ if (ME < 0){ t = n >= 5 ? 'The table is full' : 'Take a seat'; dis = ro || n >= 5; } else { t = n < 2 ? 'Waiting for another skipper' : 'Start the race'; dis = n < 2; } }
+  else if (S.phase === 'done'){ t = 'New race'; dis = ME < 0; }
+  else if (ro && ME >= 0 && S.turn === ME){ t = 'View access only'; dis = true; }
+  else if (!mine()){ t = who(S.turn) + (S.phase === 'place' ? ' is placing' : S.phase === 'ready' ? ' is up next' : ' is sailing'); dis = true; }
+  else if (S.phase === 'place'){ t = S.pl != null ? 'Done' : 'Place a boat'; dis = S.pl == null; }
+  else if (S.phase === 'ready') t = 'Roll the dice';
+  else if (S.phase === 'choice'){ t = 'Choose wind or current'; dis = true; }
+  else { t = left ? 'End turn early' : 'End turn'; dis = busy; }      // a turn may end with dice left over
+  go.textContent = t; go.disabled = dis;
+}
+function drawOnline(){
+  refreshNames();
+  $('#seats').innerHTML = S.seats.length ? S.seats.map((id, i) => `<div class="seat"><i style="background:${SEATC[i % 5][0]}"></i><span>${esc(who(i))}</span></div>`).join('') : '<div class="seat"><span>No skippers yet</span></div>';
+  $('#leave').hidden = ME < 0;
+  const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let f = '';
+  if (S.phase !== 'lobby') S.seats.forEach((id, s) => { const P = S.P[s] || {track: 0, cards: [], lk: []}, tr = P.track > 0 ? '+' + P.track : P.track < 0 ? '−' + (-P.track) : '0'; let k = 0;
+    const cards = P.cards.length + (s === S.turn ? S.dice.filter(d => d.card && !d.used).length : 0);
+    f += `<div class="fl"><span class="who"><i style="background:${SEATC[s % 5][0]}"></i>${esc(who(s))}${s === S.turn && S.phase !== 'done' ? ' · to play' : ''} · track ${tr} · ${cards} ${cards === 1 ? 'card' : 'cards'} · ${P.lk.filter(x => !x.used).length} spots</span>`;
+    S.boats.forEach((x, i) => { if (x.own !== s) return;
+      f += s === ME && mine() && S.phase !== 'place' ? `<button type="button" class="chip${i === S.sel ? ' on' : ''}${x.done ? ' home' : ''}" data-boat="${i}" ${x.done || x.c < 0 ? 'disabled' : ''}>Boat ${++k}<small>${st(x)}</small></button>` : `<span class="chip bot${x.done ? ' home' : ''}">Boat ${++k}<small>${st(x)}</small></span>`; });
+    f += '</div>'; });
+  $('#fleets').innerHTML = f;
+}
+
+/* the running message: shown whole for a moment, then it runs out to the left and comes back in from the right */
+let tickTxt = '', tickAn = null, tickW = 0;
+function tickRun(){ const t = $('#tick'), box = t.parentNode.clientWidth; if (!box || (tickAn && tickW === box)) return; tickW = box; if (tickAn){ tickAn.cancel(); tickAn = null; }
+  const W = t.scrollWidth; if (RM || !t.animate || !W || W <= box) return;      /* a message that fits stands still */ const hold = 1600, out = W / 60 * 1000, back = box / 60 * 1000, dur = hold + out + back;
+  tickAn = t.animate([{transform: 'translateX(0)', offset: 0}, {transform: 'translateX(0)', offset: hold / dur}, {transform: `translateX(${-W}px)`, offset: (hold + out) / dur}, {transform: `translateX(${box}px)`, offset: (hold + out) / dur + .0001}, {transform: 'translateX(0)', offset: 1}], {duration: dur, iterations: Infinity}); }
+function tickSet(a, b){ const k = a + '|' + b; if (k !== tickTxt){ tickTxt = k; const t = $('#tick'); t.textContent = ''; const m = document.createElement('b'); m.textContent = a; t.append(m, b || ''); tickW = 0; } tickRun(); }
+/* ---------- drawing ---------- */
+function drawBoard(){
+  const b = sel(), fleet = !one(), on = online(), my = mine(), live = b && b.c >= 0 && !b.done; let o = '';
+  S.boats.forEach((x, i) => { if ((!on && x.own !== 0) || x.t.length < 2 || x.done || x.c < 0) return; const tcol = on ? SEATC[x.own % 5][2] : '#C9A646'; const tail = x.t.slice(-11), n = tail.length - 1, w = i === S.sel ? 4 : 2.6;
+    for (let j = 0; j < n; j++) o += `<line x1="${E.X[tail[j]].toFixed(1)}" y1="${E.Y[tail[j]].toFixed(1)}" x2="${E.X[tail[j + 1]].toFixed(1)}" y2="${E.Y[tail[j + 1]].toFixed(1)}" stroke="${tcol}" stroke-width="${w}" stroke-linecap="round" opacity="${(0.85 * Math.pow((j + 1) / n, 1.6)).toFixed(2)}"/>`; });
+  C.marks.forEach((m, k) => { const col = m.side === 'red' ? '#B3262E' : '#1E7B4F', done = !fleet && k < b.k, now = live && k === b.k && S.phase !== 'done' && S.phase !== 'place';
+    if (!done && S.phase !== 'done'){ const L = E.GATE, hw = .075, q = a => (m.x + L*Math.cos(m.ang + a)).toFixed(1) + ',' + (m.y + L*Math.sin(m.ang + a)).toFixed(1);
+      o += `<path d="M${m.x},${m.y} L${q(-hw)} A${L},${L} 0 0 1 ${q(hw)}Z" fill="${m.side === 'red' ? '#FF5A4F' : '#35D07F'}" opacity="${now ? .3 : .13}" style="pointer-events:none"/><path d="M${m.x},${m.y} L${q(0)}" stroke="${col}" stroke-width=".8" stroke-dasharray="3 4" opacity="${now ? .55 : .25}" style="pointer-events:none"/>`; }
+    if (now){ const R0 = 27, sw = m.side === 'red' ? 0 : 1, s = m.side === 'red' ? 1 : -1, a0 = m.ang + s*2.1, a1 = m.ang - s*2.1;
+      const p0 = [m.x + R0*Math.cos(a0), m.y + R0*Math.sin(a0)], p1 = [m.x + R0*Math.cos(a1), m.y + R0*Math.sin(a1)];
+      const tx = s*Math.sin(a1), ty = -s*Math.cos(a1), nx = Math.cos(a1), ny = Math.sin(a1);
+      o += `<circle class="halo" cx="${m.x}" cy="${m.y}" r="19" fill="${col}" opacity=".3"/>`;
+      o += `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R0},${R0} 0 1 ${sw} ${p1[0].toFixed(1)},${p1[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
+      o += `<path d="M${(p1[0] + tx*9).toFixed(1)},${(p1[1] + ty*9).toFixed(1)} L${(p1[0] + nx*6).toFixed(1)},${(p1[1] + ny*6).toFixed(1)} L${(p1[0] - nx*6).toFixed(1)},${(p1[1] - ny*6).toFixed(1)}Z" fill="${col}"/>`; }
+    o += `<g opacity="${done ? .45 : 1}"><ellipse cx="${m.x + 2}" cy="${m.y + 4}" rx="9" ry="4" fill="rgba(0,0,0,.22)"/><circle cx="${m.x}" cy="${m.y}" r="7" fill="${col}" stroke="#14293A" stroke-width="1.4"/>`
+      + `<line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y - 30}" stroke="#14293A" stroke-width="2"/><path d="M${m.x + 1},${m.y - 31} l19,7 l-19,7z" fill="${col}" stroke="#14293A" stroke-width="1"/>`
+      + `<text x="${m.x + 6.5}" y="${m.y - 20}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#fff">${k + 1}</text></g>`; });
+  for (const s of ((!on || ME >= 0) && S.P[V()] ? S.P[V()].lk : [])) if (!s.used){ const x = E.X[s.c], y = E.Y[s.c];
+    o += `<g><rect x="${x - 8}" y="${y - 11}" width="16" height="22" rx="2.5" fill="#86507A" stroke="#C9A646" stroke-width="1.6" transform="rotate(8 ${x} ${y})"/><path d="M${x},${y - 5.5} l1.7,3.6 3.9,.5 -2.9,2.7 .8,3.9 -3.5,-1.9 -3.5,1.9 .8,-3.9 -2.9,-2.7 3.9,-.5z" fill="#FFF4D6" transform="rotate(8 ${x} ${y})"/></g>`; }
+  if (on){ if (S.phase === 'place' && my) for (const c of ZONE) if (!S.boats.some(x => x.c === c)) o += `<g class="tgt start" data-start="${c}"><circle cx="${E.X[c]}" cy="${E.Y[c]}" r="13"/></g>`; }
+  else if ((S.phase === 'ready' && S.mode === 'solo') || S.phase === 'place') for (const c of E.FIN) if (!S.boats.some(x => x.c === c)) o += `<g class="tgt start" data-start="${c}"><circle cx="${E.X[c]}" cy="${E.Y[c]}" r="13"/></g>`;
+  { const face = (x, y, v, rot, attr) => `<g ${attr} transform="translate(${x} ${y}) rotate(${rot}) scale(.8)"><rect x="-18.5" y="-26" width="37" height="52" rx="4" fill="#FBF4E3" stroke="#203D52" stroke-width="1.3"/><rect x="-15.5" y="-23" width="31" height="46" rx="2.5" fill="none" stroke="#C9A646" stroke-width="1"/><text y="9" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="26" fill="#203D52">${v}</text></g>`;
+    const held = []; if (!on || my) S.dice.forEach((d, i) => { if (d.card && !d.used) held.push([d.v, i]); }); else if (ME >= 0 && S.P[ME]) S.P[ME].cards.forEach(v => held.push([v, -1]));
+    o += '<rect x="702.3" y="116.8" width="56.8" height="79.2" fill="#F5EDD6"/>';
+    if (!held.length) o += '<rect x="715.9" y="135.2" width="29.6" height="41.6" rx="3.2" fill="none" stroke="#203D52" stroke-width="1.2" stroke-dasharray="3 3" opacity=".45"/>';
+    const gap = held.length > 1 ? Math.min(15, 34 / (held.length - 1)) : 0;
+    held.forEach(([v, i], j) => { const k = j - (held.length - 1) / 2; o += face(730.7 + k * gap * .8, 156 + Math.abs(k) * 1.2, v, k * 5, S.phase === 'turn' && i >= 0 ? `class="tgt" data-die="${i}"` : ''); });
+    if (S.played.length){ o += '<rect x="780.3" y="116.8" width="56.8" height="79.2" fill="#F5EDD6"/>'; const n = S.played.length; if (n > 1) o += face(806.3, 154.4, '', -7, 'opacity=".7"'); o += face(808.7, 156, S.played[n - 1], 3, ''); } }
+  { const bc = document.body.classList, inPlay = bc.contains('play') && bc.contains('onmap'), y0 = inPlay ? 224 : 85;      // in a race on a wide enough board the conditions line sits on the map just below the card spots
+  if (inPlay || bc.contains('around')){ const tr = S.P[V()] ? S.P[V()].track : 0;
+    for (let v = -4; v <= 4; v++){ const x = 652.6 + (v + 4) * 21.6; o += `<rect x="${x}" y="${y0}" width="20.4" height="17" rx="2.4" fill="${v < 0 ? '#2D709C' : v > 0 ? '#C95E4A' : '#14293A'}" ${v === tr ? 'stroke="#E8C766" stroke-width="2.6"' : ''}/><text x="${x + 10.2}" y="${y0 + 12.2}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#FFF8E8">${v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'}</text>`; } } }
+  S.boats.forEach(x => { if (!x.ghost || x.c < 0 || x.done) return;      // ghosts: white with a dashed outline in the colour of their preference
+    o += `<g transform="translate(${E.X[x.c]} ${E.Y[x.c]}) rotate(${x.h * 60})" pointer-events="none"><path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#FFFFFF" fill-opacity=".86" stroke="${GCOL[x.pref] || '#203D52'}" stroke-width="1.7" stroke-dasharray="3.2 2"/><text x="-1" y="3.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="9.5" fill="${GCOL[x.pref] || '#203D52'}" transform="rotate(${-x.h * 60} -1 0)">${x.own}</text></g>`; });
+  S.boats.forEach((x, i) => { if (x.ghost || x.c < 0 || x.done) return; const meB = on ? (my && x.own === S.turn && S.phase !== 'place') : x.own === 0, sc = on ? SEATC[x.own % 5] : null;
+    o += `<g ${meB ? `data-boat="${i}" style="cursor:pointer"` : ''} transform="translate(${E.X[x.c]} ${E.Y[x.c]})">`
+      + (fleet && (meB || (on && x.own === S.turn && S.phase === 'turn')) && i === S.sel && S.phase !== 'done' ? '<circle r="18" fill="rgba(201,166,70,.22)" stroke="#C9A646" stroke-width="2.2"/>' : '<circle r="17" fill="transparent"/>')
+      + `<g transform="rotate(${x.h * 60})"><ellipse cx="1" cy="2.5" rx="15" ry="6.5" fill="rgba(0,0,0,.25)"/>`
+      + (sc ? `<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="${sc[0]}" stroke="${x.own === ME ? '#FFFFFF' : '#F6EED8'}" stroke-width="${x.own === ME ? 2.2 : 1.3}"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="${sc[1]}"/><circle cx="-1" r="1.6" fill="${sc[0]}"/>`
+         : meB ? '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#14293A" stroke="#F6EED8" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#C9A646"/><circle cx="-1" r="1.6" fill="#14293A"/>'
+             : '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#E9E4D8" stroke="#3A4650" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#6B7780"/><circle cx="-1" r="1.6" fill="#E9E4D8"/>')
+      + '</g>' + (S.phase === 'place' || S.phase === 'lobby' ? '' : (() => { const nx = x.k < C.nM ? C.marks[x.k] : null;      // a tag on every boat: the number of the mark it rounds next, in that mark's colour, or a chequered tag once only the finish is left
+          return `<g pointer-events="none" transform="translate(12 -13)"><circle r="6.4" fill="${nx ? (nx.side === 'red' ? '#B3262E' : '#1E7B4F') : '#14293A'}" stroke="${nx && x.cnt > 0 ? '#E8C766' : '#FFF8E8'}" stroke-width="${nx && x.cnt > 0 ? 2.2 : 1.2}"/>` + (nx ? `<text y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="8.6" fill="#FFF8E8">${x.k + 1}</text>` : '<path d="M-3.4,-3.4h3.4v3.4h-3.4zM0,0h3.4v3.4h-3.4z" fill="#FFF8E8"/>') + '</g>'; })())
+      + '</g>'; });
+  if (BEGIN && S.phase === 'turn' && !busy && S.pend == null && live && my){ const seen = new Set();      // landing rings: beginner level only
+    S.dice.forEach((d, i) => { if (d.used || seen.has(d.v)) return; seen.add(d.v);
+      for (let h = 0; h < 6; h++){ if (h !== b.h && !b.free) continue; const p = pathFor(b, h, d.v); if (!p) continue; const c = p[p.length - 1], alt = h !== b.h;
+        o += `<g class="tgt${alt ? ' alt' : ''}" data-die="${i}" data-h="${h}"><circle cx="${E.X[c]}" cy="${E.Y[c]}" r="${alt ? 11 : 14}"/><text x="${E.X[c]}" y="${E.Y[c] + (alt ? 4.3 : 5.5)}">${d.v}</text></g>`; } }); setOcc(); }
+  if (BEGIN && live && !busy && my && (S.phase === 'turn' || (on && S.phase === 'place' && S.pl != null && S.sel === S.pl) || (!on && (S.phase === 'ready' || S.phase === 'place')))) for (let h = 0; h < 6; h++){ const on = h === b.h, pe = h === S.pend;
+    o += `<g class="harrow" data-helm="${h}" transform="translate(${E.X[b.c]} ${E.Y[b.c]}) rotate(${h * 60})"><circle cx="24" r="8" fill="transparent"/><path d="M19.5,-5.5 L29,0 L19.5,5.5Z" fill="${on ? '#C9A646' : pe ? '#F1DFA8' : '#F6EED8'}" stroke="#14293A" stroke-width="1.2" stroke-linejoin="round" ${pe ? 'stroke-dasharray="2 1.5"' : ''}/></g>`; }
+  { const tr = trophy(); if (tr){ const [c1, c2, c3] = [['#F3D77A', '#C9A646', '#8C6F1E'], ['#EEF1F4', '#B4BDC6', '#6F7A85'], ['#E3AE7A', '#B87A45', '#7A4A22']][tr.k];
+      const whoWon = S.mode === 'online' ? (S.winner === ME ? 'Your fleet' : who(S.winner)) : 'Your fleet';
+      o += `<g pointer-events="none" transform="translate(450 392)"><defs><linearGradient id="trG" x1="0" x2="1"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></linearGradient></defs>
+        <rect x="-120" y="-150" width="240" height="300" rx="14" fill="#14293A" opacity=".93" stroke="${c2}" stroke-width="2"/>
+        <text y="-118" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="13" letter-spacing="4" fill="${c1}">${tr.name.toUpperCase()}</text>
+        <path d="M-40,-96 H40 V-58 C40,-22 22,-2 0,2 C-22,-2 -40,-22 -40,-58Z" fill="url(#trG)" stroke="${c3}" stroke-width="2"/>
+        <path d="M-40,-86 H-62 C-64,-52 -52,-34 -30,-30 M40,-86 H62 C64,-52 52,-34 30,-30" fill="none" stroke="url(#trG)" stroke-width="7" stroke-linecap="round"/>
+        <path d="M-7,2 H7 V30 H-7Z M-30,30 H30 V42 H-30Z M-40,42 H40 V56 H-40Z" fill="url(#trG)" stroke="${c3}" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M-26,-86 C-28,-58 -22,-34 -8,-18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".45"/>
+        <text y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="40" fill="#FFF8E8">${tr.big || tr.mine + ' : ' + tr.other}</text>
+        <text y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5" fill="#B9C6CF">${tr.sub || esc(whoWon) + ' · home first'}</text></g>`; } }
+  $('#ov').innerHTML = o;
+}
+function drawDesk(){
+  const b = sel(), fleet = S.mode === 'fleet', on = online(), my = mine(), live = b && b.c >= 0 && !b.done;
+  const tx = on ? onlineText() : [S.main, S.sub]; $('#msgMain').textContent = tx[0]; $('#msgSub').textContent = tx[1]; tickSet(tx[0], tx[1]); $('.desk .status').classList.toggle('shut', stShut === tx[0] + '|' + tx[1]); $('#choose').hidden = S.phase !== 'choice' || !my;
+  { const sl = selected(); $('#mSel').hidden = sl; $('#mGame').hidden = !sl; if (!sl) $('#exitAsk').hidden = true; $('#exitB').hidden = !$('#exitAsk').hidden; $('#exitB').disabled = $('#exitYes').disabled = busy || S.phase === 'bot';
+    document.querySelectorAll('#menu [data-cont]').forEach(x => { x.disabled = !SAVED[x.dataset.cont]; }); document.querySelectorAll('#mMarks button').forEach(x => x.classList.toggle('on', +x.dataset.n === MARKN)); document.querySelectorAll('#mTimer button').forEach(x => x.classList.toggle('on', +x.dataset.t === TIMER)); document.querySelectorAll('#mLevel button').forEach(x => x.classList.toggle('on', (x.dataset.l === '1') === BEGIN));
+    const gb = ghostBest(); $('#ghostBest').textContent = gb ? 'best ' + gb.rolls : ''; }
+  drawLadder();
+  $('#rollsLbl').textContent = S.rolls ? 'roll ' + S.rolls : '';
+  { const T = i => (S.P[i] && S.P[i].tot) || 0, gs = S.boats.filter(b => b.ghost), any = S.P.some(p => p && p.tot);
+    $('#diceTot').textContent = !any ? '' : 'Dice total: ' + (S.mode === 'online' ? S.seats.map((x, i) => who(i) + ' ' + T(i)).join(' · ') : S.mode === 'fleet' ? 'You ' + T(0) + ' · Instructor ' + T(1)
+      : S.mode === 'ghost' ? 'You ' + T(0) + ' · Ghosts ' + Math.round(gs.reduce((a, g) => a + T(g.own), 0) / (gs.length || 1)) + ' on average' : 'You ' + T(0)); $('#diceTot2').textContent = $('#diceTot').textContent.replace('Dice total: ', 'Dice: ').replace(' on average', ' avg'); }
+  $('#fleetP').hidden = !fleet && !(on && S.phase !== 'lobby'); $('#lobbyP').hidden = !(on && synced && S.phase === 'lobby'); if (on) drawOnline();
+  if (fleet){ const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let n = 0, f = '<div class="fl"><span class="who">Your fleet · first fleet home wins</span>';
+    S.boats.forEach((x, i) => { if (x.own === 0) f += `<button type="button" class="chip${i === S.sel ? ' on' : ''}${x.done ? ' home' : ''}" data-boat="${i}" ${x.done || x.c < 0 ? 'disabled' : ''}>Boat ${++n}<small>${st(x)}</small></button>`; });
+    f += '</div><div class="fl"><span class="who">Instructor · track ' + (S.P[1].track > 0 ? '+' + S.P[1].track : S.P[1].track < 0 ? '−' + (-S.P[1].track) : '0') + ' · ' + S.botCards.length + (S.botCards.length === 1 ? ' card' : ' cards') + ' · ' + S.P[1].lk.filter(s => !s.used).length + ' spots</span>'; n = 0;
+    S.boats.forEach(x => { if (x.own === 1) f += `<span class="chip bot${x.done ? ' home' : ''}">Grey ${++n}<small>${st(x)}</small></span>`; });
+    f += '</div>';
+    $('#fleets').innerHTML = f; }
+  const dice = $('#dice'); dice.innerHTML = '';
+  S.dice.forEach((d, i) => { const el = document.createElement('button'); el.type = 'button'; el.dataset.i = i; let cap, cls = 'diebtn';
+    const blocked = !d.used && live && S.phase === 'turn' && !pathFor(b, b.h, d.v);
+    if (d.used){ cap = 'used'; cls += ' used'; } else if (S.pend != null){ cap = 'spend'; cls += ' pay'; } else if (blocked){ cap = 'blocked'; cls += ' blocked'; } else cap = 'sail ' + d.v;
+    if (fresh && !d.card) cls += ' tumble'; el.className = cls; el.disabled = d.used || S.phase !== 'turn' || !my;
+    el.setAttribute('aria-label', (d.card ? 'Movement card ' : 'Die ') + d.v + ', ' + cap);
+    el.innerHTML = (d.card ? `<span class="die card">${d.v}</span>` : `<span class="die">${[0,1,2,3,4,5,6,7,8].map(k => `<i${PIPS[d.v].includes(k) ? ' class="on"' : ''}></i>`).join('')}</span>`) + `<small>${d.card && !d.used && cap.startsWith('sail') ? 'card' : cap}</small>`;
+    dice.appendChild(el); }); setOcc();
+  const go = $('#go'), left = liveDice().length;
+  if (on) goOnline(go, left);
+  else if (S.phase === 'place'){ go.textContent = S.mode === 'ghost' ? 'Place your boat' : 'Place your boats'; go.disabled = true; }
+  else if (S.phase === 'ready'){ go.textContent = fleet || S.mode === 'ghost' ? 'Start the race' : 'Roll the dice'; go.disabled = false; }
+  else if (S.phase === 'turn'){ go.textContent = left ? 'End turn early' : fleet || S.mode === 'ghost' ? 'End turn' : 'End turn and roll'; go.disabled = busy; }
+  else if (S.phase === 'choice'){ go.textContent = 'Choose wind or current'; go.disabled = true; }
+  else if (S.phase === 'bot'){ go.textContent = S.mode === 'ghost' ? 'The ghosts are sailing' : 'The instructor is sailing'; go.disabled = true; }
+  else { go.textContent = 'Race this course again'; go.disabled = false; }
+  if (!selected()){ go.textContent = 'Choose a race'; go.disabled = false; }
+  if (!(selected() && S.phase === 'turn' && left && !busy)){ $('#endAsk').hidden = true; go.hidden = false; }
+  go.classList.toggle('idle', go.disabled); { const pp = go.closest('.play'); if (pp) pp.classList.toggle('nodice', !S.dice.length); }   // the button shows only when pressing it does something
+  go.classList.toggle('early', selected() && S.phase === 'turn' && left > 0 && !go.disabled);   // ending with dice left is allowed, but is not the main thing to press
+  const hd = live ? b.h : -1;
+  document.querySelectorAll('#helm button').forEach(x => { const h = +x.dataset.h; x.classList.toggle('on', h === hd); x.classList.toggle('pend', h === S.pend); x.setAttribute('aria-pressed', h === hd); });
+  $('#hub').setAttribute('transform', 'rotate(' + Math.max(hd, 0) * 60 + ')');
+  $('#helmNote').textContent = on && !my ? (S.phase === 'lobby' ? 'Waiting at the table' : S.phase === 'done' ? 'Race over' : 'Not your turn') : on && S.phase === 'place' ? (S.pl != null ? 'Turn the boat, then press Done' : 'Place a boat first') : on && S.phase !== 'turn' && S.phase !== 'choice' ? 'Roll first' : S.phase === 'done' ? 'Race over' : S.phase === 'bot' ? 'The instructor\'s turn' : S.phase === 'place' && !live ? 'Place a boat first' : S.phase !== 'turn' ? 'Free before the start' : b.free ? 'Free turn: this boat just sailed' : 'A turn costs a die';
+  document.querySelectorAll('#track span').forEach(s => s.classList.toggle('on', +s.dataset.v === (S.P[V()] ? S.P[V()].track : 0)));
+  $('#again').disabled = $('#newc').disabled = busy || S.phase === 'bot';
+  $('#again').hidden = on; $('#newc').textContent = on ? 'End race, back to the table' : 'New game'; if (on) $('#newc').disabled = busy || !synced || ME < 0 || S.phase === 'lobby';
+}
+function fitDice(){      // more than four dice and cards: shrink the row so it stays on one line
+  const d = $('#dice'); if (!d) return; d.style.zoom = ''; d.style.flexWrap = ''; const k = [...d.children], n = k.length; if (n < 4) return;
+  const gap = parseFloat(getComputedStyle(d).columnGap) || 0, w = k[0].offsetWidth, have = d.clientWidth, row = m => m * w + gap * (m - 1);
+  const two = row(3) > have, m = two ? Math.ceil(n / 2) : n;      // a panel too narrow for four in a row keeps its two rows
+  if (have > 0 && row(m) > have){ if (!two) d.style.flexWrap = 'nowrap'; d.style.zoom = Math.max(.4, (have - 1) / (row(m) + (two ? 2 : 0))).toFixed(3); } }
+function render(){ if (chosen) keep(); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
+
+/* ---------- wiring ---------- */
+function buildStatic(){
+  const helmEl = $('#helm'); let hb = '';
+  for (let h = 0; h < 6; h++){ const a = h * Math.PI / 3; hb += `<button type="button" data-h="${h}" aria-label="Head ${HEAD[h]}" style="left:${(66 + 45*Math.cos(a)).toFixed(1)}px; top:${(66 + 45*Math.sin(a)).toFixed(1)}px"><svg viewBox="-10 -10 20 20" aria-hidden="true"><path d="M-7,0 H5 M0,-5 L6,0 L0,5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="rotate(${h * 60})"/></svg></button>`; }
+  helmEl.innerHTML = hb + `<svg class="hub" viewBox="-22 -22 44 44" aria-hidden="true"><g id="hub"><path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#F6EED8"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#C9A646"/></g></svg>`;
+  for (const id of ['#track', '#trackDemo']){ let t = ''; for (let v = -4; v <= 4; v++) t += `<span class="${v < 0 ? 'n' : v > 0 ? 'p' : 'z'}" data-v="${v}">${v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'}</span>`; $(id).innerHTML = t; }
+  const hex = (x, y, r) => { let p = []; for (let k = 0; k < 6; k++){ const a = (-90 + 60*k) * Math.PI / 180; p.push((x + r*Math.cos(a)).toFixed(1) + ',' + (y + r*Math.sin(a)).toFixed(1)); } return p.join(' '); };
+  const boat = (x, y, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" style="fill:var(--ink)"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#C9A646"/></g>`;
+  const die = (x, y, v, rot) => `<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-24" y="-24" width="48" height="48" rx="9" fill="#1B1D20"/>${PIPS[v].map(k => `<circle cx="${(k % 3 - 1) * 13}" cy="${(Math.floor(k / 3) - 1) * 13}" r="4.4" fill="#F1EEE6"/>`).join('')}</g>`;
+  $('#figDice').innerHTML = die(60, 58, 3, -8) + die(150, 50, 6, 10) + die(240, 60, 2, -4);
+  let fs = ''; for (let i = 0; i < 7; i++) fs += `<polygon points="${hex(46 + i*34.64, 62, 20)}" style="fill:var(--paper-2); stroke:var(--ink-soft)" stroke-width="1"/>`;
+  fs += `<path d="M62,62 H138" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="3 5" fill="none"/>` + boat(46, 62, 0) + `<g opacity=".35">${boat(150, 62, 0)}</g>` + boat(150, 62, -60)
+     + `<text x="98" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" style="fill:var(--ink-soft)">sail 3</text><text x="204" y="26" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="12" style="fill:var(--ink-soft)">then turn, free</text>`;
+  $('#figSail').innerHTML = fs;
+  const mark = (x, col, sw, lbl) => `<path d="M${x},92 A34,34 0 1 ${sw} ${x},24" fill="none" stroke="${col}" stroke-width="2.4" stroke-dasharray="4 5"/><path d="M${x + (sw ? 9 : -9)},24 l${sw ? -11 : 11},-6 v12z" fill="${col}"/><circle cx="${x}" cy="58" r="7" fill="${col}"/><line x1="${x}" y1="58" x2="${x}" y2="30" style="stroke:var(--ink)" stroke-width="2"/><path d="M${x + 1},29 l17,6 l-17,6z" fill="${col}"/><text x="${x}" y="108" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" style="fill:var(--ink-soft)">${lbl}</text>`;
+  $('#figMarks').innerHTML = mark(80, '#B3262E', 0, 'red: on your left') + mark(220, '#1E7B4F', 1, 'green: on your right');
+  /* ambient layer: lighthouse beams and living wind and current hexes (built once, never re-rendered) */
+  let am = `<defs><clipPath id="hx"><polygon points="${hex(0, 0, 16.4)}"/></clipPath>`
+    + `<radialGradient id="bR" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#FF5A4F" stop-opacity=".6"/><stop offset="1" stop-color="#FF5A4F" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="bG" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="150"><stop offset="0" stop-color="#35D07F" stop-opacity=".6"/><stop offset="1" stop-color="#35D07F" stop-opacity="0"/></radialGradient></defs>`;
+  let wave = 'M-42,0'; for (let k = 0; k < 14; k++) wave += ' q3,-4.2 6,0 t6,0';
+  for (let c = 0; c < E.N; c++){ const kd = E.kind[c]; if (kd !== 'w' && kd !== 'c') continue; const dl = -((c * 37) % 23) / 10;
+    am += `<g transform="translate(${E.X[c].toFixed(1)} ${E.Y[c].toFixed(1)})"><polygon points="${hex(0, 0, 16.4)}" fill="${kd === 'w' ? '#CD5E4C' : '#2C6E9C'}"/><g clip-path="url(#hx)">`;
+    if (kd === 'w') am += `<g class="gust" style="animation-delay:${dl}s" fill="none" stroke="#FFF8E8" stroke-width="2.3" stroke-linecap="round"><path style="animation-delay:${dl}s" d="M-17,-4.5 H5 a3.8,3.8 0 1 0 -3.8,-3.8"/><path style="animation-delay:${dl - .3}s" d="M-17,1 H8.5 a3.8,3.8 0 1 1 -3.8,3.8"/><path style="animation-delay:${dl - .6}s" d="M-17,6.5 H-2"/></g>`;
+    else am += `<g class="swell" style="animation-delay:${dl}s" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round">${[-6, 0.5, 7].map((y, j) => `<g transform="translate(0 ${y})"><path class="flow" style="animation-delay:${dl - j * .35}s" d="${wave}"/></g>`).join('')}</g>`;
+    am += '</g></g>'; }
+  for (const [x, y, id, col] of [[164.6, 117, 'bR', '#FF5A4F'], [441.7, 773.5, 'bG', '#35D07F']])
+    am += `<g transform="translate(${x} ${y})"><g class="beam" style="animation-delay:${id === 'bG' ? -4 : 0}s"><path d="M0,0 L148,-26 A150,150 0 0 1 148,26Z" fill="url(#${id})"/></g><circle class="lamp" style="animation-delay:${id === 'bG' ? -4 : 0}s" r="9" fill="${col}"/><circle r="3.2" fill="#fff"/><circle class="lamp" style="animation-delay:${id === 'bG' ? -4 : 0}s" r="3.2" fill="${col}"/></g>`;
+  am += '<text x="91" y="106" text-anchor="middle" font-family="Newsreader, Georgia, serif" font-style="italic" font-weight="500" font-size="15" fill="#203D52">Jezera</text>';
+  $('#amb').innerHTML = am;
+  /* the banner on the Jezera tower moves in the wind and is the one link to the school's own site */
+  { const mark = document.querySelector('.brand svg path'), an = RM ? ['', '', '', ''] : [
+      '<animateTransform attributeName="transform" type="skewX" values="-2.4;2.4;-2.4" dur="2.8s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1"/>',
+      '<animate attributeName="d" dur="1.4s" repeatCount="indefinite" calcMode="spline" keyTimes="0;.5;1" keySplines=".4 0 .6 1;.4 0 .6 1" values="M68.6,39 H82.4 C82.9,46 81.9,53 82.4,61 L75.5,56.6 L68.6,61 C68.1,53 69.1,46 68.6,39Z;M68.6,39 H82.4 C81.8,46 83,53 82.1,60.4 L75.3,57 L68.9,61.4 C69.2,53 68,46 68.6,39Z;M68.6,39 H82.4 C82.9,46 81.9,53 82.4,61 L75.5,56.6 L68.6,61 C68.1,53 69.1,46 68.6,39Z"/>',
+      '<animate attributeName="y" values="48;86" dur="2.2s" repeatCount="indefinite"/>', '<animate attributeName="y" values="48;86" dur="2.2s" begin="-1.1s" repeatCount="indefinite"/>'];
+    const a = document.createElement('a'); a.id = 'anaLink'; a.href = 'https://anasail.com/#:~:text=Our%20Story'; a.target = '_blank'; a.rel = 'noopener'; a.title = 'anasail.com'; a.setAttribute('aria-label', 'About the sailing school behind the game, on anasail.com (opens in a new tab)');
+    a.innerHTML = `<svg viewBox="58 24 36 50" aria-hidden="true"><defs><clipPath id="bnc"><path d="M68.9,39.2 H82.1 V60 L75.5,56.2 L68.9,60Z"/></clipPath></defs>
+      <path d="M66.4,38.6 H84.6" stroke="#8C6F1E" stroke-width="1.4" stroke-linecap="round"/><circle cx="66.4" cy="38.6" r="1.1" fill="#C9A646"/><circle cx="84.6" cy="38.6" r="1.1" fill="#C9A646"/>
+      <g transform="translate(0 38.6)"><g>${an[0]}<g transform="translate(0 -38.6)" class="bn">
+        <path d="M68.6,39 H82.4 C82.9,46 81.9,53 82.4,61 L75.5,56.6 L68.6,61 C68.1,53 69.1,46 68.6,39Z" fill="#203D52" stroke="#C9A646" stroke-width=".7" stroke-linejoin="round">${an[1]}</path>
+        <path transform="translate(71.9 42.2) scale(.0424)" d="${mark ? mark.getAttribute('d') : ''}" fill="#FFFFFF"/>
+        <text x="75.6" y="54.4" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="3.5" letter-spacing=".55" fill="#FFFFFF">ANA</text>
+        <g clip-path="url(#bnc)"><rect x="60" y="48" width="32" height="3" fill="#FFFFFF" opacity=".17" transform="skewY(-12)">${an[2]}</rect><rect x="60" y="48" width="32" height="2.4" fill="#000000" opacity=".14" transform="skewY(-12)">${an[3]}</rect></g></g></g></g></svg>`;
+    $('.boardbox').appendChild(a); }
+  /* chart frame: patches over the printed letters and numbers, minute scales on all four edges, a graticule every half minute */
+  { const F = '#3E4347', fh = (x, y) => `<polygon points="${hex(x, y, 19.4)}" fill="${F}"/>`, T = 'font-family="IBM Plex Mono, monospace" text-anchor="middle"', whole = v => Math.abs(v - Math.round(v)) < 0.01, half = v => Math.abs(v * 2 - Math.round(v * 2)) < 0.01; let g = '';
+    const lab = (x, y, v, deg) => whole(v) ? `<text x="${x}" y="${y + 3.8}" ${T} font-size="11" font-weight="600" fill="#E8C766">${Math.round(v)}′</text>` : `<text x="${x}" y="${y + 3.2}" ${T} font-size="9" font-weight="500" fill="#F6EED8">${v.toFixed(1)}</text>`;
+    for (let h = 0; h < 48; h++){ const x = 43.32 + 17.3205 * h, v = LON0 + 0.1 * h, top = h % 2 === 1;
+      if (whole(v)) g += `<line x1="${x.toFixed(1)}" y1="31" x2="${x.toFixed(1)}" y2="869" stroke="#203D52" stroke-width="0.9" opacity=".22"/>`;
+      g += fh(x, top ? 10 : 880) + lab(x.toFixed(1), top ? 17 : 882, v, LOND); }
+    for (let r = 0; r < 28; r++){ const y = 40 + 30 * r, v = LAT0 - 0.1 * r, left = r % 2 === 1;
+      if (whole(v)) g += `<line x1="31" y1="${y}" x2="869" y2="${y}" stroke="#203D52" stroke-width="0.9" opacity=".22"/>`;
+      g += fh(left ? 26 : 8.68, y) + fh(left ? 892.02 : 874.7, y);   // repaint the frame hexes that carried the printed row numbers
+      g += left ? lab(23.5, y, v, LATD) : lab(878, y, v, LATD);
+      g += `<line x1="${left ? 38 : 31}" y1="${y}" x2="${left ? 42 : 35}" y2="${y}" stroke="#203D52" stroke-width="1" opacity=".0"/>`; }
+    g += `<text x="24" y="14" ${T} font-size="8" font-weight="600" fill="#E8C766">${LATD}°N</text><text x="17" y="890" ${T} font-size="8" font-weight="600" fill="#E8C766">${LOND}°E</text>`;
+    $('#grat').innerHTML = g; }
+  { const box = $('#lessons'), items = [...box.children], cur = () => { let b = 0, bd = 1e9; items.forEach((el, i) => { const d = Math.abs(el.offsetLeft - box.offsetLeft - box.scrollLeft); if (d < bd){ bd = d; b = i; } }); return b; };
+    const go = i => { i = Math.max(0, Math.min(items.length - 1, i)); box.scrollTo({left: items[i].offsetLeft - box.offsetLeft, behavior: RM ? 'auto' : 'smooth'}); };
+    const sync = () => { const i = cur(), end = box.scrollLeft >= box.scrollWidth - box.clientWidth - 2; $('#lessonCount').textContent = (end ? items.length : i + 1) + ' of ' + items.length; $('#lessonPrev').disabled = box.scrollLeft < 2; $('#lessonNext').disabled = end; };
+    $('#lessonPrev').addEventListener('click', () => go(cur() - 1)); $('#lessonNext').addEventListener('click', () => go(cur() + 1));
+    box.addEventListener('keydown', e => { if (e.key === 'ArrowRight'){ e.preventDefault(); go(cur() + 1); } else if (e.key === 'ArrowLeft'){ e.preventDefault(); go(cur() - 1); } });
+    box.addEventListener('scroll', sync, {passive: true}); sync(); }
+  /* full-screen play */
+  { const B = document.body, wins = () => [...document.querySelectorAll('.desk .panel')];
+    const around = () => { const on = innerWidth >= 1080 || (innerWidth >= 640 && innerWidth >= innerHeight * 1.2), pb = $('.desk .play'), he = $('.desk .helmP'), hm = $('#helm'); B.classList.toggle('around', on); { const mw = $('#menuW'); if (mw.parentNode !== $('.opener')) $('.opener').appendChild(mw); }
+      const rb = $('.race').getBoundingClientRect(), bb = $('.boardbox').getBoundingClientRect(), sc = bb.width / 900, ox = bb.left - rb.left, oy = bb.top - rb.top, big = on && bb.width >= 600;
+      B.classList.toggle('smallb', on && !big); pb.classList.toggle('onboard', big); he.classList.toggle('onpen', big);
+      if (!big){ for (const el of [pb, he]) el.style.left = el.style.top = el.style.width = el.style.transform = ''; return; }
+      pb.style.setProperty('--ds', Math.round(31 * sc) + 'px'); pb.style.left = (ox + 653 * sc) + 'px'; pb.style.top = (oy + 228 * sc) + 'px'; pb.style.width = Math.round(193 * sc) + 'px';
+      he.style.transform = ''; const kh = 94 * sc / hm.offsetWidth, hr = hm.getBoundingClientRect(), er = he.getBoundingClientRect(); he.style.transform = 'scale(' + kh.toFixed(3) + ')';
+      he.style.left = (ox + 826 * sc - (hr.left - er.left + hr.width / 2) * kh) + 'px'; he.style.top = (oy + 792 * sc - (hr.top - er.top + hr.height / 2) * kh) + 'px'; };
+    const menuSync = () => { const open = B.classList.contains('more'); $('#menu').hidden = !open; if (!open) document.querySelectorAll('#menu .mi.open').forEach(x => x.classList.remove('open')); };
+    /* a race, on every screen: the map fills the screen from left to right and scrolls up and down. The dice and the direction selector are locked to the bottom of the screen.
+       Everything else is locked to the bands above and below the map, which are made as tall as their content needs, and scrolls with the map */
+    const layout = () => { menuSync(); if (!B.classList.contains('play')){ around(); return; } B.classList.remove('around', 'smallb'); B.classList.add('narrow', 'land'); { const m = $('#menuW'); if (m.parentNode !== $('.race')) $('.race').appendChild(m); }
+      const vw = innerWidth, vh = innerHeight, g = 8, bc = $('.boardcol'), bx = $('.boardbox'), put = (el, x, y, w) => { el.style.width = w ? w + 'px' : ''; el.style.left = x + 'px'; el.style.top = y + 'px'; };
+      const st = $('.desk .status'), cs = $('.desk .stats'), pl = $('.desk .play'), he = $('.desk .helmP'), info = $('#infoP'), mh = $('#menuW').offsetHeight, topw = vw - 3 * g - $('#menuW').offsetWidth, onmap = vw >= 600;
+      pl.classList.remove('onboard'); he.classList.remove('onpen'); he.style.transform = ''; bx.style.width = bx.style.height = ''; B.classList.toggle('onmap', onmap);      // onmap: the board is wide enough to carry the conditions line under the card spots
+      let y = g;      // the band above the map
+      if (!onmap){ put(cs, g, y, topw); y += cs.offsetHeight + g; }
+      if (!st.classList.contains('shut')){ put(st, g, y, onmap ? topw : vw - 2 * g); y += st.offsetHeight + g; }
+      for (const q of ['#lobbyP', '#fleetP']){ const el = $(q); if (el.hidden || !el.offsetHeight) continue; put(el, g, y, Math.min(vw - 2 * g, 420)); y += el.offsetHeight + g; }
+      const padT = Math.max(y, mh + 2 * g);
+      /* the dock: one panel locked to the bottom of the screen. It holds the statistics (dice total, standings), the dice with the hourglass and the main button, and the direction selector */
+      const dock = $('#dock'), has = info.textContent.trim().length > 0, out = S && S.mode === 'online' && S.phase === 'done', short = vh < 520, row = vw >= 700 || short; info.hidden = !has; B.classList.toggle('short', short);      // short: a phone on its side. The dock is one low row there
+      const H = el => Math.ceil(el.getBoundingClientRect().height), HW = short ? 104 : 126, bot = (el, x, w, b) => { el.style.width = w + 'px'; el.style.left = x + 'px'; el.style.top = 'auto'; el.style.bottom = b + 'px'; }; let dh, dl = 0;
+      if (row){ const iw = !has ? 0 : short ? Math.max(150, Math.min(230, vw * .27)) : 290, pw = short ? Math.max(210, Math.min(380, vw - HW - iw - 5 * g)) : 300, W = HW + pw + iw + (has ? 4 : 3) * g; dl = vw - W; bot(he, vw - HW - g, HW, g); if (!out) bot(pl, vw - HW - pw - 2 * g, pw, g); if (has) bot(info, dl + g, iw, g);
+        dh = Math.max(H(he), out ? 0 : H(pl), has ? H(info) : 0) + 2 * g; }
+      else { const lw = vw - HW - 3 * g, ih = has ? H(info) : 0; if (has) bot(info, g, lw, g); if (!out) bot(pl, g, lw, g + ih); bot(he, vw - HW - g, HW, g); dh = Math.max(H(he), (out ? 0 : H(pl)) + ih) + 2 * g; }
+      he.style.bottom = (g + Math.max(0, (dh - 2 * g - H(he)) / 2)) + 'px'; dock.style.left = dl + 'px'; dock.style.height = dh + 'px'; dock.classList.toggle('row', row);
+      bc.style.setProperty('--padT', padT + 'px'); bc.style.setProperty('--padB', (dh + g) + 'px'); };
+    /* the panels in the bands follow the map as it scrolls */
+    const anchor = () => { const on = B.classList.contains('play') && B.classList.contains('land'), y = on ? $('.boardcol').scrollTop : 0;
+      for (const q of ['.desk .status', '.desk .stats', '#lobbyP', '#fleetP']){ const el = $(q); if (el) el.style.transform = y ? 'translateY(' + (-y) + 'px)' : ''; } };
+    $('.boardcol').addEventListener('scroll', anchor, {passive: true});
+    const newRaceBtn = () => { if (!B.classList.contains('play') || !B.classList.contains('narrow') || !S || S.mode !== 'online' || S.phase !== 'done') return;      // online race over: the New race button sits under the Menu
+      const pb = $('.desk .play'), r = $('#menuW').getBoundingClientRect(), w = Math.max(130, Math.round(r.width)); pb.style.width = w + 'px'; pb.style.left = (r.right - w) + 'px'; pb.style.bottom = ''; pb.style.top = (r.bottom + 8) + 'px'; };
+    /* the map follows the game: when it is time to place, or a turn starts, or another boat is selected, the hex in question is scrolled into the clear part of the screen if it is not there already */
+    let focusKey = '';
+    const focus = () => { if (!B.classList.contains('play') || !S || !selected()) return; const b = sel(), c = S.phase === 'place' || (b && b.c < 0) ? C.startC : b && !b.done ? b.c : -1, k = [S.mode, S.phase === 'place' ? 'p' : 't', S.rolls, S.sel, S.turn].join('|');
+      if (k === focusKey || c < 0 || busy) return; focusKey = k; const bc = $('.boardcol'), top = 70, bot = innerHeight - Math.max($('.desk .play').offsetHeight, $('.desk .helmP').offsetHeight) - 50;
+      const off = () => { const bb = $('.boardbox').getBoundingClientRect(), y = bb.top + E.Y[c] * bb.width / 900; return y < top || y > bot ? y - (top + bot) / 2 : 0; }, d = off();
+      if (d){ bc.scrollBy({top: d, behavior: RM ? 'auto' : 'smooth'}); setTimeout(() => { const d2 = off(); if (d2) bc.scrollTop += d2; }, 700); } };      // the second look catches a smooth scroll that a re-layout cut short
+    if (window.ResizeObserver){ let raf = 0; const ro = new ResizeObserver(() => { if (!B.classList.contains('play') || raf) return; raf = requestAnimationFrame(() => { raf = 0; layout(); newRaceBtn(); anchor(); }); }); for (const q of ['.desk .play', '#infoP']) ro.observe($(q)); }      // the dock follows its content (dice, hourglass, standings) as it grows and shrinks
+    window.layoutFloat = () => { layout(); newRaceBtn(); anchor(); tickRun(); focus(); };
+    const setPlay = (on, fromClick) => { if (on === B.classList.contains('play')) return; B.classList.toggle('play', on); B.classList.remove('more'); $('#moreB').setAttribute('aria-expanded', false);
+      if (!on){ B.classList.remove('narrow', 'more', 'land', 'onmap', 'short'); $('#infoP').hidden = true; { const x = $('.boardbox'); x.style.width = x.style.height = x.style.alignSelf = x.style.marginTop = ''; } $('.desk .play').classList.remove('onboard'); for (const el of wins()){ el.style.left = el.style.top = el.style.bottom = el.style.width = el.style.zIndex = el.style.transform = ''; el.classList.remove('onpen'); } }
+      try { if (on && fromClick && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e){}
+      layout(); render(); layout(); if (on) setTimeout(() => { layout(); render(); }, 300); else $('.race').scrollIntoView({block: 'nearest'}); };
+    window.setPlay = setPlay;
+    window.openMenu = () => { if (!B.classList.contains('more')) $('#moreB').click(); if (!B.classList.contains('play')) $('#menuW').scrollIntoView({block: 'nearest'}); };      // after an exit the race types are shown again
+    /* the Menu closes on a click anywhere else, and after any item that acts on the race */
+    document.addEventListener('click', e => { if (!B.classList.contains('more') || (e.target.closest('#go') && !selected())) return; if (!e.target.closest('#menuW') || e.target.closest('#again, #newc')) $('#moreB').click(); });
+    document.querySelectorAll('#menu .mi').forEach(mi => { const openIt = on => { document.querySelectorAll('#menu .mi.open').forEach(x => { if (x !== mi) x.classList.remove('open'); }); mi.classList.toggle('open', on); };
+      let entered = 0;      // a mouse opens the row on the way in, so the click that follows must not shut it again
+      mi.querySelector('.mh').addEventListener('click', () => openIt(Date.now() - entered < 700 ? true : !mi.classList.contains('open')));
+      mi.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && innerWidth >= 620){ entered = Date.now(); openIt(true); } }); });
+    const sndShow = () => { const m = SND.mode, b = $('#sndB'); b.textContent = m === 'all' ? '♫' : '♪'; b.classList.toggle('off', m === 'off'); b.title = m === 'all' ? 'Sound: music and effects' : m === 'fx' ? 'Sound: effects only' : 'Sound: off'; b.setAttribute('aria-label', b.title); };
+    $('#sndB').addEventListener('click', () => { SND.next(); sndShow(); }); sndShow();
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button'); if (b && b.id !== 'sndB' && b.id !== 'go' && !b.closest('#helm') && !b.closest('#dice')) SND.tick(); }, true);
+    $('#moreB').addEventListener('click', () => { const on = B.classList.toggle('more'); $('#moreB').setAttribute('aria-expanded', on); $('#exitAsk').hidden = true; $('#exitB').hidden = false; layout(); });
+    $('#go').addEventListener('click', e => {      // ending a turn with dice left asks "Are you sure?" first
+      const n = liveDice().length;
+      if (S.phase === 'turn' && selected() && !busy && mine() && n && !SURE){ e.stopImmediatePropagation();
+        $('#endTxt').textContent = 'Are you sure? ' + n + (n > 1 ? ' dice' : ' die') + ' unused.'; $('#endAsk').hidden = false; $('#go').hidden = true; $('#endNo').focus(); return; }
+      SURE = false; }, true);
+    const endClose = () => { $('#endAsk').hidden = true; $('#go').hidden = false; };
+    $('#endNo').addEventListener('click', () => { endClose(); $('#go').focus(); });
+    $('#endYes').addEventListener('click', () => { endClose(); SURE = true; $('#go').click(); });
+    window.endNow = () => { endClose(); SURE = true; $('#go').click(); };
+    $('#go').addEventListener('click', () => { if (selected() && !B.classList.contains('play')) setPlay(true, true); }, true);      // a race under way is played in full screen
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && B.classList.contains('play')) setPlay(false); });
+    let hadFs = false; document.addEventListener('fullscreenchange', () => { if (document.fullscreenElement) hadFs = true; else if (hadFs){ hadFs = false; setPlay(false); } setTimeout(layout, 100); });
+    addEventListener('resize', () => { layout(); render(); });
+    $('#stX').addEventListener('click', () => { stShut = $('#msgMain').textContent + '|' + $('#msgSub').textContent; render(); });
+  }
+  const demo = [0,1,2,3,4,0,-1,-2,-1,0]; let di = 0; const dn = document.querySelectorAll('#trackDemo span');
+  const tick = () => { dn.forEach(s => s.classList.toggle('on', +s.dataset.v === demo[di % demo.length])); di++; }; tick(); if (!RM) setInterval(tick, 1100);
+
+  helmEl.addEventListener('click', e => { const x = e.target.closest('button'); if (x && selected()) helm(+x.dataset.h); });
+  $('#dice').addEventListener('click', e => { const x = e.target.closest('button'); if (x) useDie(+x.dataset.i); });
+  $('#fleets').addEventListener('click', e => { const x = e.target.closest('button'); if (x) pick(+x.dataset.boat); });
+  $('#mLevel').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy) return; BEGIN = x.dataset.l === '1'; try { localStorage.setItem('sp-level', BEGIN ? 'beginner' : 'normal'); } catch (er) {} render(); });
+  $('#mTimer').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || selected()) return; TIMER = +x.dataset.t; try { localStorage.setItem('sp-timer', TIMER); } catch (er) {} render(); });
+  $('#mMarks').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || selected()) return; MARKN = +x.dataset.n; try { localStorage.setItem('sp-marks', MARKN); } catch (er) {} idle(); });
+  $('#menu').addEventListener('click', e => { const x = e.target.closest('[data-new],[data-cont]'); if (x && !x.disabled) startGame(x.dataset.new || x.dataset.cont, x.dataset.cont != null); });
+  /* exit asks first, in place: no race is thrown away by one slip of the finger */
+  $('#exitB').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitTxt').textContent = 'Exit?'; $('#exitAsk').hidden = false; $('#exitB').hidden = true; if (window.layoutFloat) window.layoutFloat(); $('#exitNo').focus(); });
+  $('#exitNo').addEventListener('click', () => { $('#exitAsk').hidden = true; $('#exitB').hidden = false; if (window.layoutFloat) window.layoutFloat(); });
+  $('#exitYes').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitAsk').hidden = true; keep(); if (window.setPlay) window.setPlay(false); idle(); if (window.openMenu) window.openMenu(); });
+  $('#ov').addEventListener('click', () => { if (S.mode === 'ghost' && S.phase === 'bot') ghostFast = true; });
+  $('#ov').addEventListener('click', e => { const g = e.target.closest('[data-die],[data-helm],[data-start],[data-boat]'); if (!g || busy || !selected()) return;
+    if (g.dataset.helm != null) helm(+g.dataset.helm);
+    else if (g.dataset.die != null){ const b = sel(); if (g.dataset.h != null && b && b.free && +g.dataset.h !== b.h) b.h = +g.dataset.h; useDie(+g.dataset.die); } else if (g.dataset.start != null) placeAt(+g.dataset.start); else pick(+g.dataset.boat); });
+  $('#go').addEventListener('click', () => { if (busy) return; if (!selected()){ if (window.openMenu) window.openMenu(); return; } if (S.mode === 'online') return onlineGo();
+    if (S.phase === 'ready'){ if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }
+    else if (S.phase === 'turn'){ S.pend = null; if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }      // unused dice are given up
+    else if (S.phase === 'done') newRace(S.mode, S.marks); });
+  $('#choose').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || S.phase !== 'choice' || !mine()) return;
+    const d = +x.dataset.pick; S.choice = null;
+    const note = bump(A(), d, d > 0 ? 'Counted as wind: +1 on your track.' : 'Counted as current: −1 on your track.');
+    S.phase = 'turn'; say('Sailed to ' + LBL(sel().c) + '.', note + (liveDice().length ? ' This boat may turn once for free now. Then use your next die.' : ' Set headings for the next turn, then end your turn.')); render(); });
+  document.addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest('button,input,textarea,summary,a') || (S.phase === 'turn' && liveDice().length)) return; const g = $('#go'); if (!g.disabled && g.getBoundingClientRect().bottom > 0){ e.preventDefault(); g.click(); } });
+  $('#again').addEventListener('click', () => { if (!busy && S.phase !== 'bot' && S.mode !== 'online') newRace(S.mode, S.marks); });
+  $('#newc').addEventListener('click', () => { if (S.mode === 'online') return toLobby(); if (!busy && S.phase !== 'bot') newRace(S.mode); });
+  $('#leave').addEventListener('click', () => { if (S.mode === 'online' && synced && S.phase === 'lobby' && ME >= 0){ S.seats.splice(ME, 1); ME = -1; render(); } });
+}
+function start(data){
+  buildStatic();
+  if (data && data.mode === 'online'){ chosen = true; newRace('solo'); newRace('online'); return; }
+  if (data && data.marks && data.boats && data.P){ try { C = E.buildCourse(data.marks); C.par = data.par || E.par(C); S = data; S.pend = null; S.played = S.played || []; setOcc(); chosen = playing();
+      if (S.phase === 'bot') roll(''); else render(); return; } catch (e) {} }
+  idle();
+}
+window.claude?.hot?.snapshot?.(() => S);
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data ?? {});
+})();
+</script>
+</body>
+</html>
