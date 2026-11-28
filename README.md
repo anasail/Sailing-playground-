@@ -20,7 +20,8 @@ The playable page of the Sailing Playground board game: solo practice, a fleet r
 
 ## What is different from the version inside Claude
 - The online race between players is hidden. It runs on services that only exist inside Claude and needs its own server before it can work here.
-- Saved races, the sound setting and the Ghost race best result are kept in the visitor's own browser.
+- Saved races, the sound setting and the Ghost race best results are kept in the visitor's own browser.
+- The committee voice announcement (files `say/*-b.mp3` on the Claude page) is not included yet; until those files are added, only the radio click plays at the start of a race.
 
 ## Updating
 Replace `index.html` (and the pictures if they changed) and commit. GitHub Pages republishes by itself.

@@ -61,7 +61,7 @@ button{font:inherit; color:inherit; cursor:pointer}
 
 .seat{display:flex; align-items:center; gap:10px; padding:5px 0; font-size:17px}
 .seat i,.fl .who i{display:inline-block; width:12px; height:12px; border-radius:50%; flex:none; border:1.5px solid var(--deck-fg); vertical-align:-1px; margin-right:6px}
-.seat i{margin-right:0}
+.seat i{margin-right:0} .dot{flex:none; width:9px; height:9px; border-radius:50%; background:#7d8a93; margin-left:auto} .dot.on{background:#3FBF6F; box-shadow:0 0 0 2px rgba(63,191,111,.25)} #ladder .dot{margin:0 4px 0 0; width:7px; height:7px; align-self:center}
 .fl{display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px}
 .fl .who{font:500 10px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--deck-soft); width:100%}
 .chip{display:grid; gap:2px; text-align:left; flex:1 1 0; min-width:0; padding:6px 8px; border-radius:6px; border:1.5px solid var(--deck-3); background:transparent; font:700 15px/1 var(--display); letter-spacing:.04em; text-transform:uppercase; color:var(--deck-fg)}
@@ -421,7 +421,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
         <h2>How to play</h2>
         <p>Ten short rules, in the order you need them. Use the buttons or the arrow keys to move through them.</p>
       </div>
-      <div class="lessons" id="lessons" tabindex="0" aria-label="Rules, one at a time"><article class="lesson" id="lesson-1" aria-label="Rule 1 of 10"><p class="label">Rule 1 of 10</p><h3>The aim</h3><p>Each player sails a fleet of boats. Every boat rounds the marks in number order and then sails home across the chequered line.</p><p>The first player with all boats home wins.</p></article><article class="lesson" id="lesson-2" aria-label="Rule 2 of 10"><p class="label">Rule 2 of 10</p><h3>Setting up</h3><p>Players take turns placing one boat at a time, on the chequered line or behind it. Each boat is pointed at one side of its hex.</p><p>The player who placed first takes the last turn.</p></article><article class="lesson" id="lesson-3" aria-label="Rule 3 of 10"><p class="label">Rule 3 of 10</p><h3>Your turn: three dice</h3><p>Roll three dice. Give each die, whole, to one of your boats. One boat may take more than one die and uses them one after another.</p><p>You do not have to use every die: you may end your turn early, and the dice you leave are lost.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figDice"></g></svg></div></article><article class="lesson" id="lesson-4" aria-label="Rule 4 of 10"><p class="label">Rule 4 of 10</p><h3>Sailing</h3><p>A boat sails exactly the number on the die, in a straight line the way it points.</p><p>It cannot pass through land, another boat or the edge of the board. If the full number does not fit, that die cannot be used to sail that boat.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figSail"></g></svg></div></article><article class="lesson" id="lesson-5" aria-label="Rule 5 of 10"><p class="label">Rule 5 of 10</p><h3>Turning</h3><p>After each sail the boat may turn once for free, to face any side of its hex.</p><p>At any other time, turning a boat costs one die. The number on that die does not matter.</p></article><article class="lesson" id="lesson-6" aria-label="Rule 6 of 10"><p class="label">Rule 6 of 10</p><h3>Rounding the marks</h3><p>Marks are rounded in number order. Sail round each mark with a red mark on your left, or a green mark on your right. The faint beam of light, five hexes long, shows the far side of the mark. Eight lines run out from a mark like the points of a compass; the beam is one of them, the other seven are not drawn. The mark counts as rounded once the boat has crossed two different lines the right way round, or three where the course doubles back round the mark. The wrong way round does not count, and nothing has to be undone.</p><p>A mark is solid. Boats cannot sail through its hex.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figMarks"></g></svg></div></article><article class="lesson" id="lesson-7" aria-label="Rule 7 of 10"><p class="label">Rule 7 of 10</p><h3>Wind, current and choice</h3><p>When a die ends a boat&rsquo;s move on one of these hexes, your conditions marker moves. Hexes a boat only passes over do nothing.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#C95E4A"/><path d="M-10,-4 H6 a4,4 0 1 0 -4,-4 M-10,2 H9 a4,4 0 1 1 -4,4 M-10,8 H-1" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round"/></svg><span>Wind · +1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#2D709C"/><path d="M-11,-5 q4,-4 8,0 t8,0 t6,0 M-11,1 q4,-4 8,0 t8,0 t6,0 M-11,7 q4,-4 8,0 t8,0 t6,0" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/></svg><span>Current · −1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#86507A"/><text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#FFF8E8">?</text></svg><span>Choice · ±1</span></div></div></div></article><article class="lesson" id="lesson-8" aria-label="Rule 8 of 10"><p class="label">Rule 8 of 10</p><h3>The conditions track</h3><p>The marker starts at 0 and runs from −4 to +4. Wind moves it up one step, current moves it down one step, and on a choice hex you decide.</p><p>When it reaches either end you take a movement card and the marker returns to 0.</p><div class="fig"><div class="track" id="trackDemo" aria-hidden="true"></div></div></article><article class="lesson" id="lesson-9" aria-label="Rule 9 of 10"><p class="label">Rule 9 of 10</p><h3>Movement cards</h3><p>A movement card shows a number from 1 to 6 and is used like a die of that number.</p><p>You can keep it and play it in any later turn, in addition to your three dice.</p></article><article class="lesson" id="lesson-10" aria-label="Rule 10 of 10"><p class="label">Rule 10 of 10</p><h3>Finishing</h3><p>A boat that has rounded every mark finishes when it reaches the chequered line. It is then taken off the board. The small tag on a boat shows the number of the mark it still needs next. A gold edge on the tag means the boat is halfway round that mark. A chequered tag means only the finish is left.</p><p>The race ends when one player has no boats left on the board.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="3.5" height="3.5" fill="#8F959B"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="#8F959B"/></pattern></defs><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#F7EFDC" stroke="#516B7C" stroke-width="1.2"/><polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="url(#chk)"/></svg><span>Start · Finish</span></div></div></div></article></div>
+      <div class="lessons" id="lessons" tabindex="0" aria-label="Rules, one at a time"><article class="lesson" id="lesson-1" aria-label="Rule 1 of 10"><p class="label">Rule 1 of 10</p><h3>The aim</h3><p>Each player sails a fleet of boats. Every boat rounds the marks in number order and then sails home across the chequered line.</p><p>The first player with all boats home wins.</p></article><article class="lesson" id="lesson-2" aria-label="Rule 2 of 10"><p class="label">Rule 2 of 10</p><h3>Setting up</h3><p>Players take turns placing one boat at a time, on the chequered line or behind it. Each boat is pointed at one side of its hex.</p><p>The player who placed first takes the last turn.</p></article><article class="lesson" id="lesson-3" aria-label="Rule 3 of 10"><p class="label">Rule 3 of 10</p><h3>Your turn: three dice</h3><p>Roll three dice. Give each die, whole, to one of your boats. One boat may take more than one die and uses them one after another.</p><p>You do not have to use every die: you may end your turn early, and the dice you leave are lost.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figDice"></g></svg></div></article><article class="lesson" id="lesson-4" aria-label="Rule 4 of 10"><p class="label">Rule 4 of 10</p><h3>Sailing</h3><p>A boat sails exactly the number on the die, in a straight line the way it points.</p><p>It cannot pass through land, another boat or the edge of the board. If the full number does not fit, that die cannot be used to sail that boat.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figSail"></g></svg></div></article><article class="lesson" id="lesson-5" aria-label="Rule 5 of 10"><p class="label">Rule 5 of 10</p><h3>Turning</h3><p>After each sail the boat may turn once for free, to face any side of its hex.</p><p>At any other time, turning a boat costs one die. The number on that die does not matter.</p></article><article class="lesson" id="lesson-6" aria-label="Rule 6 of 10"><p class="label">Rule 6 of 10</p><h3>Rounding the marks</h3><p>Marks are rounded in number order. Each mark has one line, drawn as a faint beam from the mark to the edge of the board, pointing away from the next mark. A boat rounds the mark by sailing across that line with a red mark on its left, or a green mark on its right. Across it the wrong way does not count, and nothing has to be undone.</p><p>A mark is solid. Boats cannot sail through its hex.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figMarks"></g></svg></div></article><article class="lesson" id="lesson-7" aria-label="Rule 7 of 10"><p class="label">Rule 7 of 10</p><h3>Wind, current and choice</h3><p>When a die ends a boat&rsquo;s move on one of these hexes, your conditions marker moves. Hexes a boat only passes over do nothing.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#C95E4A"/><path d="M-10,-4 H6 a4,4 0 1 0 -4,-4 M-10,2 H9 a4,4 0 1 1 -4,4 M-10,8 H-1" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round"/></svg><span>Wind · +1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#2D709C"/><path d="M-11,-5 q4,-4 8,0 t8,0 t6,0 M-11,1 q4,-4 8,0 t8,0 t6,0 M-11,7 q4,-4 8,0 t8,0 t6,0" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/></svg><span>Current · −1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#86507A"/><text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#FFF8E8">?</text></svg><span>Choice · ±1</span></div></div></div></article><article class="lesson" id="lesson-8" aria-label="Rule 8 of 10"><p class="label">Rule 8 of 10</p><h3>The conditions track</h3><p>The marker starts at 0 and runs from −4 to +4. Wind moves it up one step, current moves it down one step, and on a choice hex you decide.</p><p>When it reaches either end you take a movement card and the marker returns to 0.</p><div class="fig"><div class="track" id="trackDemo" aria-hidden="true"></div></div></article><article class="lesson" id="lesson-9" aria-label="Rule 9 of 10"><p class="label">Rule 9 of 10</p><h3>Movement cards</h3><p>A movement card shows a number from 1 to 6 and is used like a die of that number.</p><p>You can keep it and play it in any later turn, in addition to your three dice.</p></article><article class="lesson" id="lesson-10" aria-label="Rule 10 of 10"><p class="label">Rule 10 of 10</p><h3>Finishing</h3><p>A boat that has rounded every mark finishes when it reaches the chequered line. It is then taken off the board. The small tag on a boat shows the number of the mark it still needs next. A chequered tag means only the finish is left.</p><p>The race ends when one player has no boats left on the board.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="3.5" height="3.5" fill="#8F959B"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="#8F959B"/></pattern></defs><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#F7EFDC" stroke="#516B7C" stroke-width="1.2"/><polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="url(#chk)"/></svg><span>Start · Finish</span></div></div></div></article></div>
       <div class="lessonnav"><button type="button" id="lessonPrev">Previous</button><span id="lessonCount" aria-live="polite">1 of 10</span><button type="button" id="lessonNext">Next</button></div>
     </div>
   </section>
@@ -526,7 +526,6 @@ const ISLETS = [], BUOYS = [];
 const nameOf = c => ISLETS.some(is => is.cells.includes(c)) ? 'islet' : 'buoy';
 
 const GATE = 5 * 34.641;      /* length of a mark's lines: five hexes */
-const POP = new Uint8Array(256); for (let i = 1; i < 256; i++) POP[i] = POP[i >> 1] + (i & 1);      /* how many lines a set holds */
 function buildCourse(marksIn){
   const marks = marksIn.map(m => ({c: m.c, side: m.side, name: nameOf(m.c), x: X[m.c], y: Y[m.c]}));
   const blocked = new Uint8Array(N); for (const m of marks) if (sea(m.c)) blocked[m.c] = 1;
@@ -536,42 +535,36 @@ function buildCourse(marksIn){
   marks.forEach((m, k) => { const P = pts[k], M = pts[k+1], Q = pts[k+2];
     const un = (a, b) => { const dx = b[0]-a[0], dy = b[1]-a[1], l = Math.hypot(dx, dy) || 1; return [dx/l, dy/l]; };
     const vin = un(P, M), vout = un(M, Q);
-    const perp = m.side === 'red' ? v => [-v[1], v[0]] : v => [v[1], -v[0]];   // the side the boat passes on
-    /* Eight lines run out from every mark like a compass rose (N, NE, E, SE, S, SW, W, NW), each GATE long. A boat sailing round the mark the right way
-       (red: mark on its left; green: on its right) crosses them one after another. How many it must cross depends on the turn the course makes at this mark:
-       two as a rule; three where the course doubles back round the mark (five or more of the lines lie between the bearing the boat comes from and the bearing it leaves on).
-       Asking for every line in that arc was tried and made such marks a full loop inside five hexes: bots stalled and courses grew by a third.
-       Which of the eight it crosses does not matter, only that they are different lines crossed the right way. */
-    const TAU = Math.PI * 2, mod = x => ((x % TAU) + TAU) % TAU, aIn = Math.atan2(-vin[1], -vin[0]), aOut = Math.atan2(vout[1], vout[0]), red = m.side === 'red';
-    const sweep = red ? mod(aOut - aIn) : mod(aIn - aOut), angs = [0, 1, 2, 3, 4, 5, 6, 7].map(n => n * Math.PI / 4 + 0.0131 * (1 + n % 3));      /* a hair off true so no line runs exactly through hex centres */
-    const inside = angs.filter(a => (red ? mod(a - aIn) : mod(aIn - a)) < sweep).length; m.need = inside >= 5 ? 3 : 2; m.sweep = sweep;      /* two lines prove a rounding on the right hand; three where the course doubles back round the mark, so that a short brush past it is not enough */
-    { const back = Math.atan2(-vout[1], -vout[0]); let best = 0, bd = 9; angs.forEach((a, n) => { const d = Math.abs(Math.atan2(Math.sin(a - back), Math.cos(a - back))); if (d < bd){ bd = d; best = n; } }); m.ang = angs[best]; m.u = [Math.cos(m.ang), Math.sin(m.ang)]; }      /* the one line that is drawn: the compass line nearest to "away from the next mark" */
-    const t = new Uint8Array(N * 6);      /* per step: which of the eight lines it crosses the right way, one bit each */
+    /* One line per mark (Ante, 26 Nov, after trying gates, three lines, eight lines and the string test): it runs from the mark straight away from the next mark
+       (after the last mark: away from the finish line) to the edge of the board, and it is the line drawn on the board. A boat rounds the mark by sailing across
+       that line with the mark on the correct side: red on its left, green on its right. Crossing it the other way does nothing and needs no unwinding.
+       Courses are only accepted when every mark fits its colour (see fits below), so the natural rounding always crosses the line the right way. */
+    const red = m.side === 'red', u = [-vout[0], -vout[1]]; m.ang = Math.atan2(u[1], u[0]) + 0.0131; m.u = [Math.cos(m.ang), Math.sin(m.ang)];      /* a hair off true so the line never runs exactly through hex centres */
+    const t = new Int8Array(N * 6);      /* per step: 1 when it crosses the line the right way */
     for (let a = 0; a < N; a++){ if (!pass(a)) continue; for (let d = 0; d < 6; d++){ const b = NB[a*6 + d]; if (!pass(b)) continue;
-      angs.forEach((an, n) => { const r0 = Math.cos(an), r1 = Math.sin(an), sa = r0*(Y[a]-m.y) - r1*(X[a]-m.x), sb = r0*(Y[b]-m.y) - r1*(X[b]-m.x);
-        if ((sa > 0) === (sb > 0)) return; const f = sa / (sa - sb);
-        const px = X[a] + (X[b]-X[a])*f - m.x, py = Y[a] + (Y[b]-Y[a])*f - m.y, al = px*r0 + py*r1; if (al <= 0 || al > GATE) return;
-        const anti = sa > 0; if (red ? anti : !anti) t[a*6 + d] |= 1 << n; }); } }
+      const sa = m.u[0]*(Y[a]-m.y) - m.u[1]*(X[a]-m.x), sb = m.u[0]*(Y[b]-m.y) - m.u[1]*(X[b]-m.x); if ((sa > 0) === (sb > 0)) continue; const f = sa / (sa - sb);
+      const px = X[a] + (X[b]-X[a])*f - m.x, py = Y[a] + (Y[b]-Y[a])*f - m.y; if (px*m.u[0] + py*m.u[1] <= 0) continue;
+      if (red ? sa > 0 : sa < 0) t[a*6 + d] = 1; } }
     XT.push(t); });
-  const rem = [], remM = []; const nM = marks.length, need = marks.map(m => m.need);
+  const rem = []; const nM = marks.length;
   const last = new Float64Array(N).fill(BIG); let fr = FIN.slice(); for (const c of fr) last[c] = 0;
   while (fr.length){ const nf = []; for (const c of fr) for (let d = 0; d < 6; d++){ const b = NB[c*6 + d]; if (pass(b) && last[b] === BIG){ last[b] = last[c] + 1; nf.push(b); } } fr = nf; }
-  rem[nM] = last; remM[nM] = [last];
-  for (let k = nM - 1; k >= 0; k--){ const nx = rem[k+1], t = XT[k], nd = need[k], Rm = []; for (let q = 0; q < nd; q++) Rm.push(new Float64Array(N).fill(BIG));      /* hexes still to sail, by the number of lines already crossed at this mark */
-    let ch = true; while (ch){ ch = false; for (let q = nd - 1; q >= 0; q--){ const R = Rm[q]; for (let a = 0; a < N; a++){ if (!pass(a)) continue; for (let d = 0; d < 6; d++){ const b = NB[a*6 + d]; if (!pass(b)) continue; const q2 = q + POP[t[a*6 + d]], v = 1 + (q2 >= nd ? nx[b] : Rm[q2][b]); if (v < R[a]){ R[a] = v; ch = true; } } } } }
-    rem[k] = Rm[0]; remM[k] = Rm; }
-  const C = {marks, blocked, pass, XT, rem, remM, need, nM, memo: new Map(), occ: new Uint8Array(N)};
+  rem[nM] = last;
+  for (let k = nM - 1; k >= 0; k--){ const R = new Float64Array(N).fill(BIG), nx = rem[k+1], t = XT[k];      /* hexes still to sail from each hex, with mark k next */
+    let ch = true; while (ch){ ch = false; for (let a = 0; a < N; a++){ if (!pass(a)) continue; for (let d = 0; d < 6; d++){ const b = NB[a*6 + d]; if (!pass(b)) continue; const v = 1 + (t[a*6 + d] ? nx[b] : R[b]); if (v < R[a]){ R[a] = v; ch = true; } } } }
+    rem[k] = R; }
+  const C = {marks, blocked, pass, XT, rem, nM, memo: new Map(), occ: new Uint8Array(N)};
   C.startC = STARTC; C.length = rem[0][STARTC];
   let bh = 0, bv = Infinity; for (let h = 0; h < 6; h++){ const v = headPot(C, {c: STARTC, h, k: 0, cnt: 0, done: false}, h); if (v < bv){ bv = v; bh = h; } } C.startH = bh;
   return C;
 }
 /* one hex forward. Returns 0 blocked, 1 moved, 2 rounded a mark (through its gate, the right way), 4 finished */
 function step(C, st, h){ const b = NB[st.c*6 + h]; if (!C.pass(b) || C.occ[b]) return 0; let ev = 1;
-  if (st.k < C.nM){ const s = C.XT[st.k][st.c*6 + h]; if (s){ st.cnt = (st.cnt > 0 ? st.cnt & 255 : 0) | s; if (POP[st.cnt] >= C.need[st.k]){ st.k++; st.cnt = 0; ev = 2; } } }      /* st.cnt: the lines of this mark crossed so far, one bit each. Enough of them: rounded. The wrong way does nothing */
+  if (st.k < C.nM && C.XT[st.k][st.c*6 + h]){ st.k++; st.cnt = 0; ev = 2; }      /* across the mark's line the right way: rounded */
   st.c = b; st.h = h; if (st.k >= C.nM && kind[b] === 'f'){ st.done = true; ev = 4; } return ev; }
 function path(C, c, h, n){ const p = []; let x = c; for (let i = 0; i < n; i++){ x = NB[x*6 + h]; if (!C.pass(x) || C.occ[x]) return null; p.push(x); } return p; }
-const R = (C, st) => { if (st.done) return 0; const T = C.remM[st.k], q = st.cnt > 0 ? POP[st.cnt & 255] : 0; return Math.min(T[Math.min(q, T.length - 1)][st.c], BIG); };
-function headPot(C, st, h){ const key = (((st.c*6 + h)*8 + st.k)*256) + (st.cnt > 0 ? st.cnt & 255 : 0);      /* room for up to six marks rounded (k = 0..6) */ let v = C.memo.get(key); if (v !== undefined) return v;
+const R = (C, st) => st.done ? 0 : Math.min(C.rem[st.k][st.c], BIG);
+function headPot(C, st, h){ const key = ((st.c*6 + h)*8) + st.k;      /* room for up to six marks rounded (k = 0..6) */ let v = C.memo.get(key); if (v !== undefined) return v;
   const cur = {c: st.c, h, k: st.k, cnt: st.cnt, done: false}; const base = R(C, st); let s = 0, n = 1;
   for (; n <= 6; n++){ if (!step(C, cur, h)) break; s += R(C, cur); if (cur.done){ n++; break; } }
   s += (7 - n) * (cur.done ? 0 : base + 4); v = s / 6; C.memo.set(key, v); return v; }
@@ -605,22 +598,32 @@ function search(C, st0, free0, vals, track, pref){      // pref (optional): {con
 function par(C){ const st = {c: C.startC, h: C.startH, k: 0, cnt: 0, done: false}; let rolls = 0;
   while (!st.done && rolls < 25){ const p = search(C, st, false, null, 0); Object.assign(st, p.end); if (p.finalH != null && !st.done) st.h = p.finalH; rolls++; }
   return st.done ? rolls : null; }
+/* A mark fits its colour when the course turns round it on the coloured side by at least TURN degrees (previous mark or start, this mark, next mark or finish).
+   bend(): how far the course turns at each mark, in degrees, positive when a red mark is on the inside of the turn, negative for green. Straight on is 0. */
+const TURN = 30;
+function bend(cells){ const pts = [FINMID, ...cells.map(c => [X[c], Y[c]]), FINMID];
+  return cells.map((c, k) => { const P = pts[k], M = pts[k+1], Q = pts[k+2], aIn = Math.atan2(P[1] - M[1], P[0] - M[0]), aOut = Math.atan2(Q[1] - M[1], Q[0] - M[0]);
+    const sw = (((aOut - aIn) * 180 / Math.PI) % 360 + 360) % 360; return sw < 1 ? 180 : 180 - sw; }); }      /* the board's y axis runs downward, so a turn to port shows as sw below 180. Out to a single mark and straight back: a half-turn either way */
+function fits(marks){ const b = bend(marks.map(m => m.c)); return marks.every((m, k) => Math.abs(Math.abs(b[k]) - 180) < 1 || (m.side === 'red' ? b[k] >= TURN : b[k] <= -TURN)); }
+function autoSides(cells){ const b = bend(cells); return cells.map((c, k) => ({c, side: b[k] >= 0 ? 'red' : 'green'})); }      /* the colour that fits each mark; used for fixed courses */
+const TOPMID = c => { const r = (c / NC) | 0, i = c % NC; return r >= 1 && r <= 9 && i >= 8 && i <= 15; };      /* the top third of the board, the middle third of its width */
 function randomCourse(rnd = Math.random, n = 3){      // n marks, 1 to 6
   const isl = ISLETS.map(i => i.c), gapMin = n <= 3 ? 7 : n === 4 ? 6 : 5, pmin = n <= 3 ? n + 2 : n + 1, pmax = Math.max(3 * n, n + 4), lmin = n === 3 ? 50 : n < 3 ? 16 * n : 13 * n,      /* with eight lines a mark costs fewer hexes to round, so long courses are a little shorter than they were */ lmax = n === 3 ? 92 : 31 * n + 20;
   let spare = null;
-  for (let tries = 0; tries < 400; tries++){ const picks = [], want = [];
+  for (let tries = 0, built = 0; tries < 20000 && built < 400; tries++){ const picks = [], want = [];
     for (let k = 0; k < n; k++) want.push(rnd() < (k === 0 ? 0.75 : k === 1 ? 0.4 : k === n - 1 ? 0 : 0.3) ? 'i' : 'b'); want.sort(() => rnd() - 0.5);
-    for (const w of want){ const src = w === 'i' ? isl : BUOYS; let c, g = 0;
+    for (const w of want){ const all = w === 'i' ? isl : BUOYS, src = picks.length ? all : all.filter(TOPMID); let c, g = 0;      /* mark 1 always stands around the middle of the upper part of the map (Ante, 26 Nov), like a windward mark */
       do { c = src[(rnd() * src.length) | 0]; g++; } while (g < 40 && (picks.some(p => dist(p, c) < gapMin || nameOf(p) !== 'buoy' && ISLETS.find(i => i.cells.includes(p)).cells.includes(c)) || dist(c, STARTC) < 6));
       if (g >= 40){ picks.length = 0; break; } picks.push(c); }
     if (picks.length < n) continue;
-    const C = buildCourse(picks.map(c => ({c, side: rnd() < 0.5 ? 'red' : 'green'})));
-    if (C.length < lmin || C.length > lmax){ if (!spare && tries > 60){ C.par = par(C); if (C.par) spare = C; } continue; }
+    const mk = picks.map(c => ({c, side: rnd() < 0.5 ? 'red' : 'green'})); if (!fits(mk)) continue;      /* colours are drawn at random; the course is kept only if every mark fits its colour */
+    built++; const C = buildCourse(mk);
+    if (C.length < lmin || C.length > lmax){ if (!spare && built > 60){ C.par = par(C); if (C.par) spare = C; } continue; }
     C.par = par(C); if (C.par && C.par >= pmin && C.par <= pmax) return C; if (C.par && !spare) spare = C; }
   if (spare) return spare;
-  const C = buildCourse([{c: 16*NC + 5, side: 'red'}, {c: 19*NC + 19, side: 'green'}, {c: 8*NC + 8, side: 'red'}].slice(0, Math.min(n, 3))); C.par = par(C); return C;
+  const C = buildCourse(autoSides([16*NC + 5, 19*NC + 19, 8*NC + 8].slice(0, Math.min(n, 3)))); C.par = par(C); return C;
 }
-return {GATE, POP, N, NC, X, Y, kind, NB, FIN, FINMID, ISLETS, BUOYS, dist, buildCourse, randomCourse, step, path, search, par, sea, headPot, rem: R};
+return {GATE, autoSides, fits, N, NC, X, Y, kind, NB, FIN, FINMID, ISLETS, BUOYS, dist, buildCourse, randomCourse, step, path, search, par, sea, headPot, rem: R};
 })();
 /*ENGINE-END*/
 </script>
@@ -632,7 +635,7 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const rnd = n => 1 + Math.floor(Math.random() * n);
 const HEAD = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'];
-const SIDE = {red: 'red: sail round it with the mark on your left', green: 'green: sail round it with the mark on your right'};
+const SIDE = {red: 'red: cross its line with the mark on your left', green: 'green: cross its line with the mark on your right'};
 const PIPS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
 const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : String(a[0]);
 let S, C, busy = false, fresh = false;
@@ -642,13 +645,21 @@ let chosen = false; const SAVED = {}, SIG = [...E.kind].reduce((h, k) => (h * 31
 let TIMER = 0; try { const v = +localStorage.getItem('sp-timer'); if ([30, 60, 90].includes(v)) TIMER = v; } catch (e) {}      // seconds allowed for a turn in a new race; 0 = no timer
 let BEGIN = false; try { BEGIN = localStorage.getItem('sp-level') === 'beginner'; } catch (e) {}      // beginner level: the board shows where each die would land and heading arrows round the boat
 let MARKN = 3; try { const v = +localStorage.getItem('sp-marks'); if (v >= 1 && v <= 6) MARKN = v; } catch (e) {}      // how many marks a new course has
-/* Ghost race: one boat against six ghosts, always over the same five marks */
-const GHOSTM = [{c: 106, side: 'red'}, {c: 468, side: 'green'}, {c: 172, side: 'green'}, {c: 475, side: 'red'}, {c: 346, side: 'red'}], NGHOST = 6, GHOSTLK = 6;
+/* Ghost race: one boat against six ghosts. The course is new every day, built by the same rules as every other race, and the same for everyone
+   on the same day with the same number of marks (Ante, 28 Nov). The day changes at midnight UTC. */
+const NGHOST = 6, GHOSTLK = 6; let GKEY = '';
 /* each ghost has a preference: speed takes the shortest line and ignores conditions, conditions goes out of its way for wind and current to earn movement cards, balanced weighs both */
 const GPREF = {speed: {cond: 0}, cond: {cond: 3}, bal: {cond: 1}}, GTYPE = ['speed', 'speed', 'cond', 'cond', 'bal', 'bal'], GCOL = {speed: '#8C6F1E', cond: '#86507A', bal: '#203D52'};
 const one = () => S.mode === 'solo' || S.mode === 'ghost';      // race types with a single boat of your own
-function ghostCourse(){ try { const c = E.buildCourse(GHOSTM); c.par = E.par(c); if (c.par) return c; } catch (e) {} let s = 20081988; return E.randomCourse(() => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, 5); }
-function ghostBest(){ try { const d = JSON.parse(localStorage.getItem('sp-ghost-best') || 'null'); return d && d.sig === SIG ? d : null; } catch (e){ return null; } }
+const ghostDay = () => new Date().toISOString().slice(0, 10), ghostKey = (n = MARKN, day = ghostDay()) => day + '/' + n;      /* e.g. 2026-11-28/3 */
+function ghostCourse(key = ghostKey()){ let s = 7; for (const ch of key + '|' + SIG) s = (Math.imul(s, 31) + ch.charCodeAt(0)) >>> 0;      /* the same seed on every screen: same course for everyone */
+  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return E.randomCourse(rnd, +key.split('/')[1] || 5); }
+/* best results: for each day's course, and the best ever for each number of marks */
+function ghostStore(){ try { const d = JSON.parse(localStorage.getItem('sp-ghost-best2') || 'null'); return d && d.sig === SIG ? d : {sig: SIG, day: {}, all: {}}; } catch (e){ return {sig: SIG, day: {}, all: {}}; } }
+function ghostBest(key = ghostKey()){ return ghostStore().day[key] || null; }
+function ghostAll(n = MARKN){ return ghostStore().all[n] || null; }
+const ghostBetter = (r, p, o) => !o || r < o.rolls || (r === o.rolls && p < o.place);
 const ORD = n => n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th');
 try { for (const m of ['solo', 'fleet', 'ghost']){ const v = localStorage.getItem('sp-game-' + m); if (v) SAVED[m] = v; } } catch (e) {}
 function selected(){ return chosen || playing(); }
@@ -657,7 +668,7 @@ function keep(){ if (!S || S.mode === 'online' || busy) return; const k = 'sp-ga
         else if (S.phase === 'done' || !playing()){ delete SAVED[S.mode]; localStorage.removeItem(k); } } catch (e) {} }
 function resume(mode){ try { const d = JSON.parse(SAVED[mode] || 'null'); if (!d || d.sig !== SIG || !d.S || !d.S.marks || !d.S.boats) return false;
     C = E.buildCourse(d.S.marks); C.par = d.S.par || E.par(C); S = d.S; S.pend = null; S.played = S.played || []; ME = 0; setOcc(); return true; } catch (e){ return false; } }
-function startGame(mode, cont){ if (busy || (S && S.phase === 'bot')) return; chosen = true; if (mode === 'online'){ SAVED.online = 1; newRace('online'); } else if (!(cont && resume(mode))) newRace(mode); render(); if (window.setPlay) window.setPlay(true, true); }
+function startGame(mode, cont){ if (busy || (S && S.phase === 'bot')) return; chosen = true; if (mode === 'online'){ SAVED.online = 1; newRace('online'); } else if (!(cont && resume(mode))){ newRace(mode); SND.announce(mode); } render(); if (window.setPlay) window.setPlay(true, true); }
 function idle(){ chosen = false; newRace('solo'); say('Choose a race.', 'Open the Menu, pick a race type, then start a new game or continue your last one.'); render(); }
 let ROOM = null, pollT = null, stShut = null;
 /* chart coordinates are the only way hexes are named, same anchor as the print: the Jezera breakwater light is 43°47.1′N 15°39.1′E */
@@ -670,7 +681,7 @@ const online = () => S.mode === 'online';
 const A = () => online() ? S.turn : 0;                       // the seat that is acting
 const V = () => online() ? (ME >= 0 ? ME : S.turn) : 0;      // the seat whose track and cards this screen shows
 const RO = () => netNote === 'ro' || CANW === false || !MYID;      // this screen cannot save moves to the shared table
-const mine = () => !online() || (synced && ME >= 0 && !RO() && S.turn === ME && S.phase !== 'lobby' && S.phase !== 'done');
+const mine = () => !online() || (synced && ME >= 0 && !RO() && !(S.gone && S.gone.includes(ME)) && S.turn === ME && S.phase !== 'lobby' && S.phase !== 'done');
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[ch]));
 const SEATC = [['#14293A', '#C9A646', '#C9A646'], ['#5B3F87', '#E3D4F5', '#5B3F87'], ['#0F6E73', '#BFEDEA', '#0F6E73'], ['#A8541A', '#FFE1BF', '#A8541A'], ['#4A555D', '#E9E4D8', '#4A555D']];
 const who = i => i === ME ? 'You' : (NAMES[S.seats[i]] || 'Skipper ' + (i + 1));
@@ -695,7 +706,8 @@ function newRace(mode, marks){
   if (mode === 'online') return enterOnline();
   ME = 0;
   const ghost = mode === 'ghost';
-  C = ghost ? ghostCourse() : marks ? E.buildCourse(marks) : E.randomCourse(Math.random, MARKN);
+  if (ghost) GKEY = ghostKey();
+  C = ghost ? ghostCourse(GKEY) : marks ? E.buildCourse(marks) : E.randomCourse(Math.random, MARKN);
   if (C.par == null) C.par = E.par(C);
   const lk0 = dealSpots([], ghost ? GHOSTLK : 3), fleet = mode === 'fleet';      // the Ghost race deals more secret spots: they are the one thing the ghosts do not have
   S = {mode, played: [], marks: C.marks.map(m => ({c: m.c, side: m.side})), sel: 0, rolls: 0, pend: null, choice: null, par: C.par,
@@ -704,7 +716,7 @@ function newRace(mode, marks){
        P: [{track: 0, lk: lk0}, {track: 0, lk: fleet ? dealSpots(lk0) : []}], phase: fleet ? 'place' : 'ready'}; S.timer = TIMER;
   if (ghost){ S.gc = [[]]; S.boats[0] = mkBoat(0, -1, 0); S.phase = 'place';      // the start is the normal one: boats are placed first, and whoever places first sails last
     for (let k = 1; k <= NGHOST; k++){ const g = mkBoat(k, -1, 0); g.ghost = true; g.pref = GTYPE[(k - 1) % GTYPE.length]; S.boats.push(g); S.P[k] = {track: 0, lk: []}; S.gc[k] = []; } }
-  if (ghost){ const gb = ghostBest(); say('Ghost race.', 'One boat, five marks, six ghosts. Tap a chequered hex to place your boat. You place first, so you sail last: the ghosts place after you and sail before you every round, with their own dice. They block like any boat, and so do you. Ghosts 1 and 2 go for speed, 3 and 4 for conditions, 5 and 6 balance the two. You hold ' + S.P[0].lk.length + ' local knowledge spots and they hold none: land on one for a movement card. ' + (gb ? 'Your best: ' + gb.rolls + ' rolls, ' + ORD(gb.place) + ' of ' + (NGHOST + 1) + '.' : 'No best result yet.')); }
+  if (ghost){ S.gkey = GKEY; const gb = ghostBest(GKEY), ga = ghostAll(MARKN), nm = ['', 'one mark', 'two marks', 'three marks', 'four marks', 'five marks', 'six marks'][MARKN] || MARKN + ' marks'; say('Ghost race.', 'Today’s course: the same for everyone today with ' + nm + '. One boat, six ghosts. Tap a chequered hex to place your boat. You place first, so you sail last: the ghosts place after you and sail before you every round, with their own dice. They block like any boat, and so do you. Ghosts 1 and 2 go for speed, 3 and 4 for conditions, 5 and 6 balance the two. You hold ' + S.P[0].lk.length + ' local knowledge spots and they hold none: land on one for a movement card. ' + (gb ? 'Your best today: ' + gb.rolls + ' rolls, ' + ORD(gb.place) + ' of ' + (NGHOST + 1) + '.' : 'No result today yet.') + (ga ? ' Best ever with ' + nm + ': ' + ga.rolls + ' rolls.' : '')); }
   else if (fleet) say('Place your fleet.', 'Tap a chequered hex for each of your three boats. The instructor places a grey boat after each of yours. You place first, so the instructor sails first.');
   else say('Pick your spot on the line.', 'Tap a chequered hex to move your boat, set your heading with the helm, then roll. You hold one movement card and three local knowledge spots. First up: mark 1, ' + SIDE[C.marks[0].side] + '.');
   setOcc(); render();
@@ -810,9 +822,9 @@ function trophy(){ if (!S || S.phase !== 'done' || S.mode === 'solo' || S.winner
 function finish(side){ S.winner = side; (S.mode === 'fleet' && side !== 0 ? SND.lose : S.mode === 'online' && side !== ME ? SND.lose : SND.win)();
   if (S.mode === 'online'){ S.phase = 'done'; S.winner = side; S.dice = []; return render(); }
   S.phase = 'done';
-  if (S.mode === 'ghost'){ const place = 1 + S.boats.filter(g => g.ghost && g.done).length,      /* the ghosts sail first each round, so every ghost already home is ahead */ old = ghostBest(), better = !old || S.rolls < old.rolls || (S.rolls === old.rolls && place < old.place); S.place = place;
-    if (better){ try { localStorage.setItem('sp-ghost-best', JSON.stringify({sig: SIG, rolls: S.rolls, place})); } catch (e) {} }
-    say('Home in ' + S.rolls + ' rolls, ' + ORD(place) + ' of ' + (NGHOST + 1) + '.', (better ? (old ? 'A new best. Before: ' + old.rolls + ' rolls, ' + ORD(old.place) + '.' : 'That is your first result on this course, so it is your best.') : 'Your best stays ' + old.rolls + ' rolls, ' + ORD(old.place) + '.') + ' The course never changes, so race it again to beat it.'); }
+  if (S.mode === 'ghost'){ const place = 1 + S.boats.filter(g => g.ghost && g.done).length,      /* the ghosts sail first each round, so every ghost already home is ahead */ key = S.gkey || ghostKey(), n = +key.split('/')[1] || 5, st = ghostStore(), old = st.day[key] || null, better = ghostBetter(S.rolls, place, old), oldAll = st.all[n] || null, ever = ghostBetter(S.rolls, place, oldAll); S.place = place;
+    if (better || ever){ if (better) st.day[key] = {rolls: S.rolls, place}; if (ever) st.all[n] = {rolls: S.rolls, place, day: key.split('/')[0]}; for (const k of Object.keys(st.day)) if (k.split('/')[0] < ghostDay().slice(0, 8) + '01' && k !== key) delete st.day[k]; try { localStorage.setItem('sp-ghost-best2', JSON.stringify(st)); } catch (e) {} }
+    say('Home in ' + S.rolls + ' rolls, ' + ORD(place) + ' of ' + (NGHOST + 1) + '.', (better ? (old ? 'A new best today. Before: ' + old.rolls + ' rolls, ' + ORD(old.place) + '.' : 'Your first result on today’s course.') : 'Your best today stays ' + old.rolls + ' rolls, ' + ORD(old.place) + '.') + (ever && oldAll ? ' And a new best ever with this many marks (was ' + oldAll.rolls + ').' : '') + ' Today’s course stays until midnight UTC, so race it again to beat it.'); }
   else if (S.mode === 'solo'){ const d = S.rolls - S.par;
     say('Home in ' + S.rolls + (S.rolls === 1 ? ' roll.' : ' rolls.'), 'Par for this course was ' + S.par + '. ' + (d < 0 ? 'You beat the instructor by ' + (-d) + '.' : d === 0 ? 'Level with the instructor.' : d + ' over par. Try it again, or draw a new course.')); }
   else if (side === 0){ const tr = trophy(); say('Your fleet is home first.', (tr ? tr.name + ' trophy, ' + tr.score + '. ' : '') + 'All three boats across the line in ' + S.rolls + ' rolls. The instructor still had ' + active(1).length + ' out.'); }
@@ -848,17 +860,21 @@ function ghostLand(g){ const P = S.P[g.own], kd = E.kind[g.c]; if (kd === 'w') P
   if (Math.abs(P.track) >= 4){ P.track = 0; S.gc[g.own].push(rnd(6)); } }
 /* standings: who is ahead, by boats home and by the hexes the rest still have to sail. The leader's theme is the music */
 function standings(){ if (!S || one() && S.mode !== 'ghost' || S.phase === 'lobby' || S.phase === 'place' || !S.boats.length || S.boats.some(b => b.c < 0 && !b.done)) return [];
-  const sides = S.mode === 'online' ? S.seats.map((x, i) => i) : S.mode === 'fleet' ? [0, 1] : [...new Set(S.boats.map(b => b.own))];
+  const sides = S.mode === 'online' ? S.seats.map((x, i) => i).filter(i => !gone(i)) : S.mode === 'fleet' ? [0, 1] : [...new Set(S.boats.map(b => b.own))];
   const name = i => S.mode === 'online' ? who(i) : i === 0 ? 'You' : S.mode === 'fleet' ? 'Instructor' : 'Ghost ' + i;
-  return sides.map(i => { const bs = S.boats.filter(b => b.own === i); return {side: i, name: name(i), home: bs.filter(b => b.done).length, n: bs.length, togo: bs.reduce((a, b) => a + (b.done ? 0 : Math.min(999, C.rem[b.k][b.c])), 0), fin: S.mode === 'ghost' && bs[0].done ? (bs[0].fin || S.rolls) : 0}; })
+  return sides.map(i => { const bs = S.boats.filter(b => b.own === i); return {side: i, name: name(i), home: bs.filter(b => b.done).length, n: bs.length, togo: bs.reduce((a, b) => a + (b.done ? 0 : Math.min(999, E.rem(C, b))), 0), fin: S.mode === 'ghost' && bs[0].done ? (bs[0].fin || S.rolls) : 0}; })
     .sort((a, b) => (a.togo - b.togo) || (a.fin - b.fin) || (a.side - b.side)); }
 let leadWas = -1;
-function drawLadder(){ const L = standings(), el = $('#ladder'); if (!el) return; if (L.length < 2){ el.textContent = ''; SND.theme(0); leadWas = -1; return; }
-  const lead = L[0].togo === L[1].togo && L.some(x => x.side === leadWas && x.togo === L[0].togo) ? leadWas : L[0].side; leadWas = lead;      // level: the tune stays with whoever led before
+/* music tempo follows your own boats: calm until the first mark is rounded, racing after it, final leg once every mark is rounded */
+function tempoNow(){ if (!S || !C || !selected() || ['lobby', 'place', 'done'].includes(S.phase)) return SND.tempo(0);
+  const bs = S.boats.filter(b => b.own === (S.mode === 'online' ? ME : 0)); if (!bs.length) return SND.tempo(0);
+  const k = Math.max(...bs.map(b => b.done ? C.nM : b.k)); SND.tempo(k >= C.nM ? 2 : k > 0 ? 1 : 0); }
+function drawLadder(){ tempoNow(); const L = standings(), el = $('#ladder'); if (!el) return; if (L.length < 2){ el.textContent = ''; SND.theme(0); leadWas = -1; return; }
+  const lead = L[0].togo === L[1].togo && L.some(x => x.side === leadWas && x.togo === L[0].togo) ? leadWas : L[0].side; if (leadWas >= 0 && leadWas === (S.mode === 'online' ? ME : 0) && lead !== leadWas && S.phase !== 'done') SND.overtaken(); leadWas = lead;      // level: the tune stays with whoever led before
   SND.theme(S.mode === 'online' ? lead : lead === 0 ? 0 : 1 + (lead - 1) % (SND.themes - 1));
   const meS = S.mode === 'online' ? ME : 0, show = L.length > 5 ? L.filter((x, i) => i < 3 || x.side === meS) : L;
-  el.innerHTML = '<p>Standings</p><ol>' + show.map(x => `<li class="${x.side === meS ? 'me' : ''}${x.side === lead ? ' lead' : ''}"><b>${L.indexOf(x) + 1}</b><span>${esc(x.name)}</span><i>${x.n > 1 ? x.home + '/' + x.n + ' · ' : ''}${x.togo ? x.togo + ' to go' : 'home'}</i></li>`).join('') + '</ol>'; }
-function ghostRank(){ const me = S.boats[0], mine_ = C.rem[me.k][me.c]; return 1 + S.boats.filter(g => g.ghost && (g.done || C.rem[g.k][g.c] < mine_)).length; }
+  el.innerHTML = '<p>Standings</p><ol>' + show.map(x => `<li class="${x.side === meS ? 'me' : ''}${x.side === lead ? ' lead' : ''}"><b>${L.indexOf(x) + 1}</b>${S.mode === 'online' ? `<b class="dot ${here(S.seats[x.side]) ? 'on' : ''}"></b>` : ''}<span>${esc(x.name)}</span><i>${x.n > 1 ? x.home + '/' + x.n + ' · ' : ''}${x.togo ? x.togo + ' to go' : 'home'}</i></li>`).join('') + '</ol>'; }
+function ghostRank(){ const me = S.boats[0], mine_ = E.rem(C, me); return 1 + S.boats.filter(g => g.ghost && (g.done || E.rem(C, g) < mine_)).length; }
 let ghostFast = false;
 async function ghostTurn(){
   S.phase = 'bot'; S.pend = null; say('The ghosts are sailing.', 'Six ghosts, each with three dice of its own.'); busy = true; render();
@@ -883,44 +899,117 @@ async function ghostTurn(){
   roll('You are ' + ORD(ghostRank()) + ' of ' + (NGHOST + 1) + (home ? '; ' + home + (home === 1 ? ' ghost is' : ' ghosts are') + ' home.' : '.'));
 }
 
-/* ---------- sound: an original 8-bit style theme and effects, made in the browser (no audio files) ---------- */
+/* ---------- sound: three old songs of the coast in 8-bit, in three tempos (calm, racing, final leg), race effects and the committee announcement ---------- */
 const SND = (() => {
-  let ac = null, out = null, mus = null, mode = 'all', timer = 0, nextT = 0, pos = 0, noiseBuf = null;
+  let ac = null, out = null, mus = null, fxg = null, mode = 'all', timer = 0, noiseBuf = null, pulse = null;
   try { const m = localStorage.getItem('sp-sound'); if (m === 'all' || m === 'fx' || m === 'off') mode = m; } catch (e) {}
-  const N = {C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.51, G6: 1567.98};
+  const MAJ = [0, 2, 4, 5, 7, 9, 11], CH = {I: [0, 4, 7], IV: [5, 9, 0], V: [7, 11, 2, 5]};
+  /* traditional songs, written down from memory rather than from a score. Each note is degree/length: ' an octave up, , an octave down, r a rest; a bar holds 'bar' lengths */
+  const SONGS = [
+   {name: 'Oj more duboko', tonic: 65, unit: .56, bar: 3, chords: 'I I V V I IV V I IV I V I IV I V I',
+    mel: "3/1 3/1 4/1 | 5/2 5/1 | 4/1 4/1 5/1 | 2/2 5,/1 | 3/1 3/1 4/1 | 6/2 6/1 | 5/1 4/1 2/1 | 3/2 5/1 | 6/1 6/1 1'/1 | 5/2 3/1 | 4/1 4/1 2/1 | 3/2 5/1 | 6/1 6/1 1'/1 | 5/2 3/1 | 4/1 5/1 2/1 | 3/2 5,/1"},
+   {name: 'Dalmatinski šajkaš', tonic: 67, unit: .34, bar: 6, chords: 'I I V V V V I I IV IV I I V V I I',
+    mel: "5/2 5/1 3/2 5/1 | 1'/3 5/3 | 4/2 4/1 2/2 4/1 | 5/6 | 5/2 5/1 4/2 2/1 | 4/3 2/3 | 3/2 3/1 5/2 3/1 | 3/6 | 6/2 6/1 6/2 1'/1 | 1'/3 6/3 | 5/2 5/1 5/2 3/1 | 5/6 | 4/2 4/1 4/2 5/1 | 4/3 2/3 | 3/2 5/1 3/2 1/1 | 3/6"},
+   {name: 'Sinoć san ti kod majke bija', tonic: 69, unit: .30, bar: 4, chords: 'I I V V V V I I IV IV I I V V I I',
+    mel: "3/1 3/1 5/1 5/1 | 5/1 4/1 3/2 | 2/1 2/1 4/1 4/1 | 4/1 3/1 2/2 | 2/1 4/1 5/1 4/1 | 2/2 4/2 | 3/1 5/1 5/1 3/1 | 3/3 r/1 | 6/1 6/1 1'/1 6/1 | 6/1 5/1 4/2 | 5/1 5/1 3/1 5/1 | 5/3 r/1 | 4/1 4/1 2/1 4/1 | 5/1 4/1 2/2 | 3/1 5/1 3/1 1/1 | 3/3 r/1"}];
+  const TEMPO = [{k: 1, tr: 0}, {k: .74, tr: 0}, {k: .58, tr: 2}];      // calm sailing, racing (after the first mark), final leg (after the last mark: faster and a tone higher)
+  const pc = n => ((n % 12) + 12) % 12;
+  function build(t){ const ch = t.chords.split(' ').map(c => CH[c]), bars = t.mel.split('|').map(b => b.trim().split(/\s+/)), ev = []; let pos = 0;
+    bars.forEach((tok, bi) => { const c = ch[bi], st = bi * t.bar;
+      for (const x of tok){ const m = /^(r|[1-7])([',]?)\/(\d+)$/.exec(x), d = +m[3];
+        if (m[1] !== 'r'){ const i = +m[1] - 1, n = t.tonic + MAJ[i] + (m[2] === "'" ? 12 : m[2] === ',' ? -12 : 0);
+          let hi = i - 2, ho = 0; if (hi < 0){ hi += 7; ho = -12; } let h = n - MAJ[i] + MAJ[hi] + ho;      // second voice a third below, or the next chord note below
+          if (c.includes(pc(n - t.tonic)) && !c.includes(pc(h - t.tonic))) for (let k = 3; k <= 8; k++) if (c.includes(pc(n - k - t.tonic))){ h = n - k; break; }
+          ev.push({t: pos, d, n, v: 'lead'}, {t: pos, d, n: h, v: 'harm'}); }
+        pos += d; }
+      let a0 = t.tonic - 12 + c[0]; if (c[0] > 7) a0 -= 12; const a1 = a0 + pc(c[1] - c[0]), a2 = a0 + pc(c[2] - c[0]), lo = a0 - 12 < 45 ? a0 : a0 - 12;
+      const P = {6: {S: [0, 3], O: [1, 2, 4, 5], all: [0, 1, 2, 3, 4, 5], arp: [[1, a1], [2, a2], [3, a0 + 12], [4, a2], [5, a1]]},
+                 3: {S: [0], O: [1, 2], all: [0, .5, 1, 1.5, 2, 2.5], arp: [[.5, a1], [1, a2], [1.5, a1], [2, a2], [2.5, a1]]},
+                 4: {S: [0, 2], O: [1, 3], all: [0, 1, 2, 3], arp: [[1, a1], [2, a2], [3, a1]]}}[t.bar];
+      ev.push({t: st, d: t.bar, n: lo, v: 'bass', m: 0}); P.arp.forEach(a => ev.push({t: st + a[0], d: 1, n: a[1], v: 'arp', m: 0}));      // calm: held bass, plucked broken chord
+      P.S.forEach((u, i) => ev.push({t: st + u, d: t.bar / P.S.length * .8, n: i % 2 ? lo + 7 : lo, v: 'bass', m: 1}));                  // racing: bass on the beat, chords and a tick off it
+      P.O.forEach(u => ev.push({t: st + u, d: 1, n: a1, v: 'arp', m: 1}, {t: st + u, d: 1, n: a2, v: 'arp', m: 1}, {t: st + u, v: 'tick', m: 1}));
+      P.all.forEach((u, i) => ev.push({t: st + u, d: (P.all[1] - P.all[0]) * .8, n: i % 2 ? lo + 12 : lo, v: 'bass', m: 2}, {t: st + u, v: 'tick', m: 2}));      // final leg: driving bass and a drum
+      P.S.forEach(u => ev.push({t: st + u, v: 'kick', m: 2})); P.O.forEach(u => ev.push({t: st + u, d: 1, n: a1, v: 'arp', m: 2}, {t: st + u, d: 1, n: a2, v: 'arp', m: 2})); });
+    ev.sort((a, b) => a.t - b.t); return {ev, len: pos}; }
+  SONGS.forEach(t => { t.song = build(t); });
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ctx(){ if (ac) return ac; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
-    ac = new AC(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination); mus = ac.createGain(); mus.gain.value = .32; mus.connect(out);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate * .3, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return ac; }
-  function tone(f, t, len, type, vol, dest, f2){ const o = ac.createOscillator(), g = ac.createGain(); o.type = type || 'square'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + len);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.setValueAtTime(vol, t + len * .7); g.gain.linearRampToValueAtTime(0, t + len); o.connect(g); g.connect(dest || out); o.start(t); o.stop(t + len + .02); }
-  function hiss(t, len, vol, dest){ const n = ac.createBufferSource(), g = ac.createGain(), hp = ac.createBiquadFilter(); n.buffer = noiseBuf; hp.type = 'highpass'; hp.frequency.value = 5000; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); n.connect(hp); hp.connect(g); g.connect(dest || out); n.start(t); n.stop(t + len + .02); }
-  function fx(notes, step, type, vol){ if (mode === 'off' || !ctx() || ac.state !== 'running') return; const t0 = ac.currentTime + .01; notes.forEach((n, i) => { if (n) tone(typeof n === 'number' ? n : N[n], t0 + i * step, step * 1.15, type || 'square', vol || .11); }); }
-  /* five themes of eight bars each, written for this page. The one that plays belongs to whoever leads the race */
-  const TH = [
-   {bpm: 132, tune: ['E5',0,'G5',0,'C6',0,'G5','E5', 'A5',0,'G5',0,'E5',0,0,0, 'F5',0,'A5',0,'C6',0,'A5','F5', 'B5',0,'A5',0,'G5',0,0,0, 'E5',0,'G5',0,'C6',0,'E6',0, 'D6',0,'C6',0,'A5',0,0,0, 'A5',0,'G5',0,'F5',0,'E5',0, 'D5',0,'G5',0,'C5',0,0,0],
-    bass: ['C3','G3','C3','G3', 'A3','E3','A3','E3', 'F3','C4','F3','C4', 'G3','D3','G3','D3', 'C3','G3','C3','G3', 'A3','E3','A3','E3', 'F3','C4','F3','C4', 'G3','D3','C3','G3']},
-   {bpm: 120, tune: ['A4',0,'C5',0,'E5',0,'C5','A4', 'B4',0,'D5',0,'E5',0,0,0, 'F5',0,'E5',0,'D5',0,'C5','D5', 'E5',0,0,'E5','A5',0,0,0, 'A5',0,'G5',0,'E5',0,'C5',0, 'D5',0,'F5',0,'E5',0,0,0, 'C5',0,'B4',0,'A4',0,'B4','C5', 'B4',0,'E4',0,'A4',0,0,0],
-    bass: ['A3','E3','A3','E3', 'G3','D3','G3','D3', 'F3','C4','F3','C4', 'E3','B3','E3','B3', 'A3','E3','A3','E3', 'D3','A3','D3','A3', 'F3','C4','E3','B3', 'E3','B3','A3','E3']},
-   {bpm: 144, tune: ['D5','E5','G5',0,'B5',0,'G5',0, 'A5',0,'G5','E5','D5',0,0,0, 'E5','G5','A5',0,'B5',0,'D6',0, 'B5',0,'A5',0,'G5',0,0,0, 'D6',0,'B5',0,'G5','A5','B5',0, 'A5',0,'E5',0,'G5',0,0,0, 'E5','D5','E5','G5','A5',0,'B5',0, 'A5',0,'G5',0,'G5',0,0,0],
-    bass: ['G3','D3','G3','D3', 'E3','B3','E3','B3', 'C3','G3','C3','G3', 'D3','A3','D3','A3', 'G3','D3','G3','D3', 'E3','B3','E3','B3', 'C3','G3','D3','A3', 'D3','A3','G3','D3']},
-   {bpm: 112, tune: ['D5',0,0,'F5','A5',0,'F5',0, 'G5',0,0,'E5','C5',0,0,0, 'D5',0,0,'F5','A5',0,'C6',0, 'B5',0,'A5',0,'A5',0,0,0, 'C6',0,0,'A5','F5',0,'A5',0, 'G5',0,0,'E5','C5',0,'E5',0, 'F5',0,'E5',0,'D5',0,'C5',0, 'D5',0,0,0,'D5',0,0,0],
-    bass: ['D3','A3','D3','A3', 'C3','G3','C3','G3', 'D3','A3','F3','C4', 'G3','D3','A3','E3', 'F3','C4','F3','C4', 'C3','G3','C3','G3', 'D3','A3','C3','G3', 'D3','A3','D3','A3']},
-   {bpm: 138, tune: ['F5',0,'F5','A5','C6',0,'A5',0, 'G5',0,'G5','A5','F5',0,0,0, 'D5',0,'F5',0,'A5',0,'D6',0, 'C6',0,'A5',0,'G5',0,0,0, 'F5',0,'A5',0,'C6',0,'D6',0, 'C6',0,'A5',0,'F5',0,'D5',0, 'G5',0,'A5',0,'G5',0,'E5',0, 'F5',0,0,0,'F5',0,0,0],
-    bass: ['F3','C4','F3','C4', 'C3','G3','C3','G3', 'D3','A3','D3','A3', 'C3','G3','C3','G3', 'F3','C4','F3','C4', 'D3','A3','D3','A3', 'G3','D3','C3','G3', 'F3','C4','F3','C4']}];
-  let th = 0, want = 0;
-  function pump(){ if (!ac || mode !== 'all' || ac.state !== 'running' || document.hidden) return; if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
-    while (nextT < ac.currentTime + .25){ if (want !== th && pos % 8 === 0){ th = want; pos = 0; }      /* a new leader: the tune changes on the bar line */
-      const T = TH[th], E8 = 30 / T.bpm, i = pos % T.tune.length, n = T.tune[i];
-      if (n) tone(N[n], nextT, E8 * 1.6, 'square', .1, mus); if (i % 2 === 0) tone(N[T.bass[(i / 2) % T.bass.length]], nextT, E8 * 1.6, 'triangle', .26, mus); if (i % 2 === 1) hiss(nextT, .04, .05, mus);
-      nextT += E8; pos++; } }
-  function wake(){ if (mode === 'off' || !ctx()) return; if (ac.state === 'suspended') ac.resume().catch(() => {}); if (!timer) timer = setInterval(pump, 80); }
+    ac = new AC(); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = .3; lp.connect(ac.destination);
+    out = ac.createGain(); out.gain.value = .5; out.connect(lp); mus = ac.createGain(); mus.gain.value = .6; mus.connect(out); fxg = ac.createGain(); fxg.gain.value = .65; fxg.connect(out);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const re = new Float32Array(24), im = new Float32Array(24); for (let k = 1; k < 24; k++) re[k] = 2 / (k * Math.PI) * Math.sin(k * Math.PI * .25); pulse = ac.createPeriodicWave(re, im); return ac; }
+  function sing(dest, type, n, at, dur, g0){ const o = ac.createOscillator(), g = ac.createGain(); if (type === 'pulse') o.setPeriodicWave(pulse); else o.type = type; o.frequency.value = hz(n);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(g0, at + .025); g.gain.linearRampToValueAtTime(g0 * .7, at + Math.max(.04, dur - .08)); g.gain.linearRampToValueAtTime(0, at + dur);
+    o.connect(g); g.connect(dest); o.start(at); o.stop(at + dur + .02);
+    if (dur >= .8){ const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = 5.5; lg.gain.value = g0 * .18; l.connect(lg); lg.connect(g.gain); l.start(at + .25); l.stop(at + dur); } }
+  function pluck(dest, n, at, g0, len){ const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = hz(n);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(g0, at + .006); g.gain.exponentialRampToValueAtTime(.0008, at + len); o.connect(g); g.connect(dest); o.start(at); o.stop(at + len + .02); }
+  function noise(dest, at, dur, g0, type, f0, f1, swell){ const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.setValueAtTime(f0, at);
+    if (f1) f.frequency.exponentialRampToValueAtTime(f1, at + dur);
+    if (swell){ g.gain.setValueAtTime(.0005, at); g.gain.exponentialRampToValueAtTime(g0, at + dur * .85); g.gain.linearRampToValueAtTime(0, at + dur); } else { g.gain.setValueAtTime(g0, at); g.gain.exponentialRampToValueAtTime(.0008, at + dur); }
+    s.connect(f); f.connect(g); g.connect(dest); s.start(at, Math.random()); s.stop(at + dur + .02); return s; }
+  function thump(dest, at, g0, f0){ const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f0 || 130, at); o.frequency.exponentialRampToValueAtTime(45, at + .14);
+    g.gain.setValueAtTime(g0, at); g.gain.exponentialRampToValueAtTime(.001, at + .2); o.connect(g); g.connect(dest); o.start(at); o.stop(at + .22); }
+  /* the music: the song belongs to whoever leads (it changes on a bar line), the tempo follows your own boats round the course */
+  let cur = 0, want = 0, tm = 0, ei = 0, aTime = 0, aT = 0, started = false;
+  const unit = () => SONGS[cur].unit * TEMPO[tm].k;
+  function voice(e, at, u){ const secs = (e.d || 0) * u, n = e.n + TEMPO[tm].tr;
+    if (e.v === 'tick') return noise(mus, at, .04, tm === 2 ? .035 : .022, 'highpass', 6500);
+    if (e.v === 'kick') return thump(mus, at, .3);
+    if (e.v === 'bass') return sing(mus, 'triangle', n, at, secs * .98, tm ? .24 : .2);
+    if (e.v === 'arp') return pluck(mus, n, at, tm ? .06 : .075, tm ? .22 : .5);
+    if (e.v === 'harm') return sing(mus, 'sine', n, at, secs * .96, .1);
+    sing(mus, 'triangle', n, at, secs * .96, .25); if (tm) sing(mus, 'pulse', n, at, secs * .9, tm === 1 ? .035 : .06); if (tm === 2) sing(mus, 'sine', n + 12, at, secs * .9, .05); }
+  function pump(){ if (!ac || mode !== 'all' || ac.state !== 'running' || document.hidden) return;
+    if (!started){ started = true; ei = 0; aT = 0; aTime = ac.currentTime + .1; }
+    for (let g = 0; g < 500; g++){ const s = SONGS[cur].song;
+      if (ei >= s.ev.length){ ei = 0; aTime += (s.len - aT) * unit(); aT = 0; }
+      const e = s.ev[ei]; let at = aTime + (e.t - aT) * unit();
+      if (at < ac.currentTime - .1){ aT = e.t; aTime = at = ac.currentTime + .05; }      // back from a hidden tab: carry on from here
+      if (at > ac.currentTime + .25) break;
+      if (want !== cur && e.t % SONGS[cur].bar === 0 && (ei === 0 || s.ev[ei - 1].t !== e.t)){ cur = want; ei = 0; aT = 0; aTime = at; continue; }
+      if (e.m === undefined || e.m === tm) voice(e, Math.max(at, ac.currentTime), unit());
+      ei++; } }
+  function wake(){ if (mode === 'off' || !ctx()) return; if (ac.state === 'suspended') ac.resume().catch(() => {}); if (!timer) timer = setInterval(pump, 60); }
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, {passive: true}));
-  return { get mode(){ return mode; }, theme(i){ want = ((i % TH.length) + TH.length) % TH.length; }, get themes(){ return TH.length; },
-    next(){ mode = mode === 'all' ? 'fx' : mode === 'fx' ? 'off' : 'all'; try { localStorage.setItem('sp-sound', mode); } catch (e) {} if (mode !== 'off') wake(); if (mode === 'fx' || mode === 'all') fx(['C5', 'G5'], .07); return mode; },
-    tick(){ fx([N.C5 * 2], .03, 'square', .05); }, roll(){ fx(['C5', 'E5', 'D5', 'G5', 'E5', 'C6'], .045, 'square', .08); }, step(){ fx(['G4'], .05, 'triangle', .2); }, turn(){ fx(['E5', 'A5'], .04, 'square', .07); },
-    place(){ fx(['C5', 'E5', 'G5'], .05, 'triangle', .2); }, up(){ fx(['E5', 'G5', 'C6'], .06); }, down(){ fx(['C6', 'G5', 'E5'], .06); }, card(){ fx(['C5', 'E5', 'G5', 'C6', 'E6', 'G6'], .055); },
-    mark(){ fx(['G5', 0, 'G5', 'C6', 0, 'E6'], .075); }, bad(){ fx(['E4', 'C4', 'A3'], .09, 'sawtooth', .09); }, home(){ fx(['C5', 'E5', 'G5', 'C6'], .09); },
-    win(){ fx(['C5', 'C5', 'C5', 'E5', 'G5', 0, 'E5', 'G5', 'C6', 'C6'], .11, 'square', .12); }, lose(){ fx(['G4', 'E4', 'D4', 'C4'], .16, 'triangle', .2); } };
+  const go = () => mode !== 'off' && ctx() && ac.state === 'running';
+  const T = () => ac.currentTime + .03;
+  function duck(secs){ const now = ac.currentTime; mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(.6 * .3, now, .03); mus.gain.setTargetAtTime(.6, now + secs, .2); }
+  const run = (notes, type, g0) => { const t = T(); notes.forEach(x => sing(fxg, type, x[0], t + x[1], x[2], g0)); };
+  const plucks = (ns, step, g0) => { const t = T(); ns.forEach((n, i) => pluck(fxg, n, t + i * step, g0 || .2, .12)); };
+  function drumroll(){ if (!go()) return; duck(1.4); const t = T(); for (let i = 0; i < 16; i++) thump(fxg, t + i * .075, .12 + i * .022, 150);
+    noise(fxg, t, 1.2, .07, 'highpass', 4000, 0, true); noise(fxg, t + 1.2, .7, .12, 'highpass', 5000); thump(fxg, t + 1.2, .6, 120); }
+  /* the committee announcement: a recorded voice (files say/<race>-b.mp3), with a radio click, hiss and end beep round it */
+  const clips = {}; let hissN = null, voiceN = null, sayT = 0;
+  function radioOff(){ clearTimeout(sayT); if (voiceN){ voiceN.onended = null; try { voiceN.stop(); } catch (e) {} voiceN = null; }
+    if (!hissN) return; const now = ac.currentTime; try { hissN.stop(now + .05); } catch (e) {} hissN = null;
+    noise(fxg, now + .05, .06, .2, 'bandpass', 1800); sing(fxg, 'sine', 88, now + .14, .12, .12); mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(.6, now + .3, .2); }
+  function announce(key){ if (mode === 'off' || !ctx()) return;
+    const say = () => { radioOff(); const now = ac.currentTime; noise(fxg, now, .07, .22, 'bandpass', 1800);
+      const h = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(); h.buffer = noiseBuf; h.loop = true; f.type = 'bandpass'; f.frequency.value = 2200; g.gain.value = .025;
+      h.connect(f); f.connect(g); g.connect(fxg); h.start(now + .07); hissN = h; mus.gain.cancelScheduledValues(now); mus.gain.setTargetAtTime(.6 * .2, now, .05); sayT = setTimeout(radioOff, 18000);
+      const play = b => { if (hissN !== h) return; const v = ac.createBufferSource(), vg = ac.createGain(); v.buffer = b; vg.gain.value = 1.1; v.connect(vg); vg.connect(fxg);
+        v.onended = () => { voiceN = null; radioOff(); }; voiceN = v; v.start(ac.currentTime + .15); };
+      if (clips[key]) return play(clips[key]);
+      fetch('say/' + key + '-b.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => ac.decodeAudioData(a, b => { clips[key] = b; play(b); }, () => { if (hissN === h) radioOff(); })).catch(() => { if (hissN === h) radioOff(); }); };
+    if (ac.state === 'running') say(); else ac.resume().then(say).catch(() => {}); }
+  let overT = 0;
+  return { get mode(){ return mode; }, theme(i){ want = ((i % SONGS.length) + SONGS.length) % SONGS.length; }, get themes(){ return SONGS.length; },
+    tempo(m){ if (m === tm) return; if (ac && started){ const s = SONGS[cur].song; if (ei >= s.ev.length){ ei = 0; aTime += (s.len - aT) * unit(); aT = 0; } const e = s.ev[ei]; aTime += (e.t - aT) * unit(); aT = e.t; }
+      const up = m === 2 && tm < 2; tm = m; if (up) drumroll(); },
+    announce,
+    next(){ mode = mode === 'all' ? 'fx' : mode === 'fx' ? 'off' : 'all'; try { localStorage.setItem('sp-sound', mode); } catch (e) {} if (mode === 'off' && ac) radioOff(); if (mode !== 'off') wake(); if (go()) plucks([72, 79], .07); return mode; },
+    tick(){ if (go()) sing(fxg, 'square', 84, T(), .03, .05); }, roll(){ if (go()) plucks([72, 76, 74, 79, 76, 84], .045, .16); }, step(){ if (go()) pluck(fxg, 67, T(), .18, .08); },
+    turn(){ if (go()) plucks([76, 81], .04, .14); }, place(){ if (go()) plucks([72, 76, 79], .05); }, up(){ if (go()) plucks([76, 79, 84], .06); }, down(){ if (go()) plucks([84, 79, 76], .06); },
+    card(){ if (!go()) return; duck(.8); run([[84, 0, .07], [88, .06, .07], [91, .12, .07], [96, .18, .07], [100, .24, .35]], 'sine', .22); run([[72, .24, .35]], 'triangle', .15); },
+    mark(){ if (!go()) return; duck(.6); run([[72, 0, .09], [76, .08, .09], [79, .16, .09], [84, .24, .3]], 'triangle', .3); },
+    bad(){ if (!go()) return; duck(.5); const t = T(); noise(fxg, t, .18, .2, 'lowpass', 900); thump(fxg, t, .5, 110); run([[45, .02, .22], [46, .02, .22]], 'triangle', .2); },
+    overtaken(){ if (!go() || Date.now() - overT < 5000) return; overT = Date.now(); duck(1); run([[70, 0, .2], [67, .2, .2], [63, .4, .5]], 'triangle', .28); run([[51, .4, .5]], 'triangle', .2); noise(fxg, T(), .9, .05, 'bandpass', 1800, 300); },
+    home(){ if (go()) run([[72, 0, .1], [76, .09, .1], [79, .18, .1], [84, .27, .3]], 'triangle', .26); },
+    win(){ if (!go()) return; duck(2.6); const m = [[72, 0, .14], [72, .16, .14], [72, .32, .14], [76, .48, .3], [74, .8, .14], [76, .96, .14], [79, 1.12, 1.2]]; run(m, 'pulse', .11); run(m, 'triangle', .2);
+      run([[64, 1.12, 1.2], [67, 1.12, 1.2], [48, 1.12, 1.2]], 'triangle', .16); noise(fxg, ac.currentTime + 1.15, .9, .07, 'highpass', 5000); },
+    lose(){ if (!go()) return; duck(2.4); run([[67, 0, .4], [65, .4, .4], [63, .8, .4], [60, 1.2, 1]], 'triangle', .28); run([[63, 0, .4], [62, .4, .4], [60, .8, .4], [56, 1.2, 1], [48, 1.2, 1]], 'sine', .14); } };
 })();
 /* ---------- online race: one shared table, its state kept in the page's database ---------- */
 const ZONE = (() => { const z = E.FIN.slice(); for (let c = 0; c < E.N; c++){ const r = (c / E.NC) | 0, fr = (E.FIN[0] / E.NC) | 0; if ((r === fr + 1 || r === fr + 2) && E.kind[c] === 's' && E.FIN.some(f => E.dist(f, c) <= 2)) z.push(c); } return z; })();
@@ -962,6 +1051,7 @@ async function applyRemote(g){
     applying = true; const b = old.boats[L.bi]; b.h = L.h;
     for (const c of L.path){ b.c = c; b.t.push(c); if (b.t.length > 12) b.t.shift(); render(); await sleep(280); }
     applying = false; if (S !== old || S.mode !== 'online') return; }
+  if (synced && old.phase === 'lobby' && G.phase === 'place') SND.announce('online');      // the race has just been started on another screen
   S = G; ME = MYID ? S.seats.indexOf(MYID) : -1; synced = true; lastSync = wire(); setOcc(); render();
   if (pendingG !== null){ const p = pendingG; pendingG = null; onRemote(p || null); }
 }
@@ -982,19 +1072,19 @@ async function enterOnline(){
   const fetchNow = () => { if (docRef) docRef.get().then(sn => { if (sn.exists) onRemote(sn.data()); }).catch(() => {}); };
   if (!got) docRef.get().then(sn => { if (!got){ latest = sn.exists ? sn.data() : null; got = true; onRemote(latest); } }).catch(() => {});
   if (!ROOM && cl && cl.use) cl.use('room').then(r => { if (!r || ROOM) return; ROOM = r;
-    r.on('state', m => { if (m.sameTab || !m.data || S.mode !== 'online') return; if (typeof m.data.s === 'string'){ try { onRemote(JSON.parse(m.data.s)); } catch (e){ fetchNow(); } } else fetchNow(); }, () => { ROOM = null; }); }).catch(() => {});
+    r.on('state', m => { if (m.sameTab || !m.data) return; if (m.data.hb){ HERE[m.data.hb] = Date.now(); return; } if (S.mode !== 'online') return; if (typeof m.data.s === 'string'){ try { onRemote(JSON.parse(m.data.s)); } catch (e){ fetchNow(); } } else fetchNow(); }, () => { ROOM = null; }); }).catch(() => {});
   if (!pollT) pollT = setInterval(() => { if (retryBody && !writing && S.mode === 'online'){ if (retryBody === lastSync){ wantWrite = retryBody; retryBody = null; flush(); } else retryBody = null; }
     if (S.mode === 'online' && synced && !mine() && !writing && !applying && document.visibilityState === 'visible') fetchNow(); }, 4000);
 }
 function refreshNames(){ if (!USER || !S.seats || !S.seats.length) return;
-  USER.profiles(S.seats).then(ps => { let ch = false; for (const id of S.seats){ const nm = ps && ps[id] && ps[id].name; if (nm && NAMES[id] !== nm){ NAMES[id] = nm; ch = true; } }
+  const seats = S.seats.slice(); USER.profiles(seats).then(ps => { let ch = false; for (const id of seats){ const nm = ps && ps[id] && ps[id].name; if (nm && NAMES[id] !== nm){ NAMES[id] = nm; ch = true; } }
     if (ch && S.mode === 'online' && !busy && !applying) render(); }); }
 function startOnline(){
   const seats = S.seats.slice(), n = seats.length, per = n <= 4 ? 3 : 2, q = S.seq; C = E.randomCourse(Math.random, MARKN);
   const taken = [], P = [], boats = [];
   for (let i = 0; i < n; i++){ const lk = dealSpots(taken); taken.push(...lk); P.push({track: 0, lk, cards: [rnd(6)]}); for (let j = 0; j < per; j++) boats.push(mkBoat(i, -1, 0)); }
   S = {mode: 'online', phase: 'place', seats, rid: Math.random().toString(36).slice(2), marks: C.marks.map(m => ({c: m.c, side: m.side})), boats, P, dice: [], played: [], sel: 0, turn: 0, rolls: 0, par: C.par, choice: null, last: null, pl: null, timer: TIMER, seq: q};
-  setOcc(); render();
+  setOcc(); render(); SND.announce('online');
 }
 function placeOnline(c){
   if (S.phase !== 'place' || !mine() || busy || !ZONE.includes(c) || S.boats.some(x => x.c === c)) return;
@@ -1005,9 +1095,35 @@ function placeOnline(c){
 function placeDone(){
   if (S.phase !== 'place' || !mine() || busy || S.pl == null) return; S.pl = null; const n = S.seats.length;
   if (S.boats.some(x => x.c < 0)){ let t = S.turn; do { t = (t + 1) % n; } while (!S.boats.some(x => x.own === t && x.c < 0)); S.turn = t; }
-  else { S.turn = n - 1; S.phase = 'ready'; }
+  else { S.turn = prevSeat(0); S.phase = 'ready'; }
   S.sel = Math.max(0, S.boats.findIndex(x => x.own === S.turn && x.c >= 0)); setOcc(); render();
 }
+/* leaving an online race (Ante, 26 Nov): the leaver's boats come off the board and the others race on; one skipper left wins. The seat is kept for the next race at the table */
+const gone = i => !!(S && S.gone && S.gone.includes(i));
+const prevSeat = t => { const n = S.seats.length; for (let k = 0; k < n; k++){ t = (t - 1 + n) % n; if (!gone(t)) return t; } return t; };
+function canLeave(){ return S && S.mode === 'online' && synced && ME >= 0 && !RO() && !gone(ME) && !busy && ['place', 'ready', 'turn', 'choice'].includes(S.phase); }
+function leaveRace(){ return canLeave() && dropSeat(ME); }
+function dropSeat(me){ const n = S.seats.length, mineNow = S.turn === me, placing = S.pl != null ? S.boats[S.pl] : null;
+  S.gone = (S.gone || []).concat(me); S.boats = S.boats.filter(b => b.own !== me); S.last = null; S.pl = placing && placing.own !== me ? S.boats.indexOf(placing) : null; S.pend = null;
+  const left = S.seats.map((x, i) => i).filter(i => !gone(i));
+  if (left.length < 2){ S.phase = 'done'; S.winner = left.length ? left[0] : null; S.dice = []; S.turn = left.length ? left[0] : 0; }
+  else if (S.phase === 'place'){
+    if (!S.boats.some(x => x.c < 0)){ S.turn = prevSeat(0); S.phase = 'ready'; }      /* everyone still racing has placed: the last seat sails first, as at a normal start */
+    else if (mineNow){ let t = me; do { t = (t + 1) % n; } while (!S.boats.some(x => x.own === t && x.c < 0)); S.turn = t; } }
+  else if (mineNow){ S.dice = []; S.choice = null; S.turn = prevSeat(me); S.phase = 'ready'; }
+  S.sel = Math.max(0, S.boats.findIndex(b => b.own === S.turn && !b.done && (S.phase === 'place' ? true : b.c >= 0))); S.main = S.sub = undefined; setOcc(); render(); return true; }
+/* presence (Ante, 28 Nov): every screen at the online table says "here" every 10 s on the room channel. A skipper not heard from for 30 s is absent.
+   At the table an absent skipper's seat is removed; in a race an absent skipper is treated as having left (dropSeat). The first present skipper in seat
+   order carries it out, so it works even when the absent skipper's page is closed. A screen opened less than 30 s ago counts everyone as present. */
+const HERE = {}, OPENED = Date.now(), ABSENT = 30000; let hereSig = '';
+const here = id => id === MYID || Date.now() - OPENED < ABSENT || (HERE[id] != null && Date.now() - HERE[id] < ABSENT);
+function beat(){ if (ROOM && MYID && S && S.mode === 'online'){ try { ROOM.emit('state', {hb: MYID}).catch(() => {}); } catch (e){} } }
+function sweep(){ if (!S || S.mode !== 'online' || !synced || ME < 0 || RO() || busy || writing || applying) return;
+  const sig = S.seats.map(id => here(id) ? 1 : 0).join(''); if (sig !== hereSig){ hereSig = sig; drawDesk(); }
+  const live = S.seats.map((id, i) => i).filter(i => !gone(i) && here(S.seats[i])); if (live[0] !== ME) return;
+  if (S.phase === 'lobby'){ const keepS = S.seats.filter(id => here(id)); if (keepS.length !== S.seats.length){ S.seats = keepS; ME = S.seats.indexOf(MYID); render(); } return; }
+  if (['place', 'ready', 'turn', 'choice'].includes(S.phase)){ const away = S.seats.map((id, i) => i).find(i => !gone(i) && !here(S.seats[i])); if (away != null) dropSeat(away); } }
+setInterval(beat, 10000); setInterval(sweep, 5000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ beat(); } });
 function toLobby(){ if (busy || ME < 0 || !synced || RO()) return; const q = S.seq, seats = S.seats.slice(); C = E.randomCourse(Math.random, MARKN); S = lobby(seats); S.seq = q; setOcc(); render(); }
 function onlineGo(){
   if (busy || !synced) return;
@@ -1020,7 +1136,7 @@ function onlineGo(){
   if (S.phase === 'place') return placeDone();
   if (S.phase === 'ready') return roll('');
   if (S.phase === 'turn'){ const t = S.turn, n = S.seats.length;
-    S.P[t].cards = S.dice.filter(d => d.card && !d.used).map(d => d.v); S.dice = []; S.turn = (t - 1 + n) % n; S.phase = 'ready';
+    S.P[t].cards = S.dice.filter(d => d.card && !d.used).map(d => d.v); S.dice = []; S.turn = prevSeat(t); S.phase = 'ready';
     S.sel = Math.max(0, S.boats.findIndex(b => b.own === S.turn && !b.done)); S.main = S.sub = undefined; S.pend = null; render(); }
 }
 function onlineText(){
@@ -1029,7 +1145,9 @@ function onlineText(){
   const n = S.seats.length, t = S.turn, ro = netNote === 'ro' || CANW === false || !MYID;
   const roNote = ro ? ' You can watch. To race, the owner has to give you edit access to this page.' : '';
   if (ro && ME >= 0 && S.phase !== 'lobby' && S.phase !== 'done') return ['Your moves cannot be saved.', 'You have a seat, but this screen has only view access to the page, so the other skippers do not see what you do. Ask the owner for edit access, then reload.'];
+  if (gone(ME) && S.phase !== 'lobby' && S.phase !== 'done') return ['You left this race.', 'Your boats are off the board. You can watch; your seat is kept for the next race.'];
   if (S.phase === 'lobby') return ['The race table.', (n ? n + (n === 1 ? ' skipper is' : ' skippers are') + ' seated.' : 'Nobody is seated yet.') + ' Two to five can race, with ' + (n <= 4 ? 'three' : 'two') + ' boats each.' + (ME < 0 && !ro ? ' Take a seat to join.' : '') + roNote];
+  if (S.phase === 'done' && S.boats.some(b => b.own === S.winner && !b.done)) return [S.winner === ME ? 'You win: the other skippers left.' : who(S.winner) + ' wins: the other skippers left.', 'Any seated skipper can open the table for the next race.'];
   if (S.phase === 'done') return [S.winner === ME ? 'Your fleet is home first.' : who(S.winner) + '’s fleet is home first.', (trophy() ? trophy().name + ' trophy, ' + trophy().score + '. ' : '') + 'Race over after ' + S.rolls + ' rolls. Any seated skipper can open the table for the next race.'];
   if (S.phase === 'place') return mine() ? (S.pl != null ? ['Boat placed.', 'Turn it with the helm, or tap another ringed hex to move it. Press Done to pass the turn.'] : ['Place a boat.', 'Tap a ringed hex, on the chequered line or just behind it. One boat each turn. Whoever places first sails last.']) : [who(t) + ' is placing a boat.', ME >= 0 ? 'Your turn comes round in seat order.' : 'You are watching this race.' + roNote];
   if (mine()) return S.phase === 'ready' ? ['Your turn.', 'Roll the dice. Before its first sail, each of your boats can be turned for free.'] : [S.main || 'Your turn.', S.sub || ''];
@@ -1050,7 +1168,7 @@ function goOnline(go, left){
 }
 function drawOnline(){
   refreshNames();
-  $('#seats').innerHTML = S.seats.length ? S.seats.map((id, i) => `<div class="seat"><i style="background:${SEATC[i % 5][0]}"></i><span>${esc(who(i))}</span></div>`).join('') : '<div class="seat"><span>No skippers yet</span></div>';
+  $('#seats').innerHTML = S.seats.length ? S.seats.map((id, i) => `<div class="seat"><i style="background:${SEATC[i % 5][0]}"></i><span>${esc(who(i))}</span><b class="dot ${here(id) ? 'on' : ''}" title="${here(id) ? 'Here' : 'Away'}"></b></div>`).join('') : '<div class="seat"><span>No skippers yet</span></div>';
   $('#leave').hidden = ME < 0;
   const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let f = '';
   if (S.phase !== 'lobby') S.seats.forEach((id, s) => { const P = S.P[s] || {track: 0, cards: [], lk: []}, tr = P.track > 0 ? '+' + P.track : P.track < 0 ? '−' + (-P.track) : '0'; let k = 0;
@@ -1074,7 +1192,7 @@ function drawBoard(){
   S.boats.forEach((x, i) => { if ((!on && x.own !== 0) || x.t.length < 2 || x.done || x.c < 0) return; const tcol = on ? SEATC[x.own % 5][2] : '#C9A646'; const tail = x.t.slice(-11), n = tail.length - 1, w = i === S.sel ? 4 : 2.6;
     for (let j = 0; j < n; j++) o += `<line x1="${E.X[tail[j]].toFixed(1)}" y1="${E.Y[tail[j]].toFixed(1)}" x2="${E.X[tail[j + 1]].toFixed(1)}" y2="${E.Y[tail[j + 1]].toFixed(1)}" stroke="${tcol}" stroke-width="${w}" stroke-linecap="round" opacity="${(0.85 * Math.pow((j + 1) / n, 1.6)).toFixed(2)}"/>`; });
   C.marks.forEach((m, k) => { const col = m.side === 'red' ? '#B3262E' : '#1E7B4F', done = !fleet && k < b.k, now = live && k === b.k && S.phase !== 'done' && S.phase !== 'place';
-    if (!done && S.phase !== 'done'){ const L = E.GATE, hw = .075, q = a => (m.x + L*Math.cos(m.ang + a)).toFixed(1) + ',' + (m.y + L*Math.sin(m.ang + a)).toFixed(1);
+    if (!done && S.phase !== 'done'){ const L = 1500, hw = .02,      /* the mark's line runs to the edge of the board */ q = a => (m.x + L*Math.cos(m.ang + a)).toFixed(1) + ',' + (m.y + L*Math.sin(m.ang + a)).toFixed(1);
       o += `<path d="M${m.x},${m.y} L${q(-hw)} A${L},${L} 0 0 1 ${q(hw)}Z" fill="${m.side === 'red' ? '#FF5A4F' : '#35D07F'}" opacity="${now ? .3 : .13}" style="pointer-events:none"/><path d="M${m.x},${m.y} L${q(0)}" stroke="${col}" stroke-width=".8" stroke-dasharray="3 4" opacity="${now ? .55 : .25}" style="pointer-events:none"/>`; }
     if (now){ const R0 = 27, sw = m.side === 'red' ? 0 : 1, s = m.side === 'red' ? 1 : -1, a0 = m.ang + s*2.1, a1 = m.ang - s*2.1;
       const p0 = [m.x + R0*Math.cos(a0), m.y + R0*Math.sin(a0)], p1 = [m.x + R0*Math.cos(a1), m.y + R0*Math.sin(a1)];
@@ -1109,7 +1227,7 @@ function drawBoard(){
          : meB ? '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#14293A" stroke="#F6EED8" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#C9A646"/><circle cx="-1" r="1.6" fill="#14293A"/>'
              : '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#E9E4D8" stroke="#3A4650" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#6B7780"/><circle cx="-1" r="1.6" fill="#E9E4D8"/>')
       + '</g>' + (S.phase === 'place' || S.phase === 'lobby' ? '' : (() => { const nx = x.k < C.nM ? C.marks[x.k] : null;      // a tag on every boat: the number of the mark it rounds next, in that mark's colour, or a chequered tag once only the finish is left
-          return `<g pointer-events="none" transform="translate(12 -13)"><circle r="6.4" fill="${nx ? (nx.side === 'red' ? '#B3262E' : '#1E7B4F') : '#14293A'}" stroke="${nx && x.cnt > 0 ? '#E8C766' : '#FFF8E8'}" stroke-width="${nx && x.cnt > 0 ? 2.2 : 1.2}"/>` + (nx ? `<text y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="8.6" fill="#FFF8E8">${x.k + 1}</text>` : '<path d="M-3.4,-3.4h3.4v3.4h-3.4zM0,0h3.4v3.4h-3.4z" fill="#FFF8E8"/>') + '</g>'; })())
+          return `<g pointer-events="none" transform="translate(12 -13)"><circle r="6.4" fill="${nx ? (nx.side === 'red' ? '#B3262E' : '#1E7B4F') : '#14293A'}" stroke="${'#FFF8E8'}" stroke-width="${1.2}"/>` + (nx ? `<text y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="8.6" fill="#FFF8E8">${x.k + 1}</text>` : '<path d="M-3.4,-3.4h3.4v3.4h-3.4zM0,0h3.4v3.4h-3.4z" fill="#FFF8E8"/>') + '</g>'; })())
       + '</g>'; });
   if (BEGIN && S.phase === 'turn' && !busy && S.pend == null && live && my){ const seen = new Set();      // landing rings: beginner level only
     S.dice.forEach((d, i) => { if (d.used || seen.has(d.v)) return; seen.add(d.v);
@@ -1135,11 +1253,11 @@ function drawDesk(){
   const tx = on ? onlineText() : [S.main, S.sub]; $('#msgMain').textContent = tx[0]; $('#msgSub').textContent = tx[1]; tickSet(tx[0], tx[1]); $('.desk .status').classList.toggle('shut', stShut === tx[0] + '|' + tx[1]); $('#choose').hidden = S.phase !== 'choice' || !my;
   { const sl = selected(); $('#mSel').hidden = sl; $('#mGame').hidden = !sl; if (!sl) $('#exitAsk').hidden = true; $('#exitB').hidden = !$('#exitAsk').hidden; $('#exitB').disabled = $('#exitYes').disabled = busy || S.phase === 'bot';
     document.querySelectorAll('#menu [data-cont]').forEach(x => { x.disabled = !SAVED[x.dataset.cont]; }); document.querySelectorAll('#mMarks button').forEach(x => x.classList.toggle('on', +x.dataset.n === MARKN)); document.querySelectorAll('#mTimer button').forEach(x => x.classList.toggle('on', +x.dataset.t === TIMER)); document.querySelectorAll('#mLevel button').forEach(x => x.classList.toggle('on', (x.dataset.l === '1') === BEGIN));
-    const gb = ghostBest(); $('#ghostBest').textContent = gb ? 'best ' + gb.rolls : ''; }
+    const gb = ghostBest(); $('#ghostBest').textContent = gb ? 'today ' + gb.rolls : ''; }
   drawLadder();
   $('#rollsLbl').textContent = S.rolls ? 'roll ' + S.rolls : '';
   { const T = i => (S.P[i] && S.P[i].tot) || 0, gs = S.boats.filter(b => b.ghost), any = S.P.some(p => p && p.tot);
-    $('#diceTot').textContent = !any ? '' : 'Dice total: ' + (S.mode === 'online' ? S.seats.map((x, i) => who(i) + ' ' + T(i)).join(' · ') : S.mode === 'fleet' ? 'You ' + T(0) + ' · Instructor ' + T(1)
+    $('#diceTot').textContent = !any ? '' : 'Dice total: ' + (S.mode === 'online' ? S.seats.map((x, i) => gone(i) ? null : who(i) + ' ' + T(i)).filter(Boolean).join(' · ') : S.mode === 'fleet' ? 'You ' + T(0) + ' · Instructor ' + T(1)
       : S.mode === 'ghost' ? 'You ' + T(0) + ' · Ghosts ' + Math.round(gs.reduce((a, g) => a + T(g.own), 0) / (gs.length || 1)) + ' on average' : 'You ' + T(0)); $('#diceTot2').textContent = $('#diceTot').textContent.replace('Dice total: ', 'Dice: ').replace(' on average', ' avg'); }
   $('#fleetP').hidden = !fleet && !(on && S.phase !== 'lobby'); $('#lobbyP').hidden = !(on && synced && S.phase === 'lobby'); if (on) drawOnline();
   if (fleet){ const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let n = 0, f = '<div class="fl"><span class="who">Your fleet · first fleet home wins</span>';
@@ -1331,9 +1449,9 @@ function buildStatic(){
   $('#mMarks').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || selected()) return; MARKN = +x.dataset.n; try { localStorage.setItem('sp-marks', MARKN); } catch (er) {} idle(); });
   $('#menu').addEventListener('click', e => { const x = e.target.closest('[data-new],[data-cont]'); if (x && !x.disabled) startGame(x.dataset.new || x.dataset.cont, x.dataset.cont != null); });
   /* exit asks first, in place: no race is thrown away by one slip of the finger */
-  $('#exitB').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitTxt').textContent = 'Exit?'; $('#exitAsk').hidden = false; $('#exitB').hidden = true; if (window.layoutFloat) window.layoutFloat(); $('#exitNo').focus(); });
+  $('#exitB').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitTxt').textContent = canLeave() ? 'Leave the race?' : 'Exit?'; $('#exitAsk').hidden = false; $('#exitB').hidden = true; if (window.layoutFloat) window.layoutFloat(); $('#exitNo').focus(); });
   $('#exitNo').addEventListener('click', () => { $('#exitAsk').hidden = true; $('#exitB').hidden = false; if (window.layoutFloat) window.layoutFloat(); });
-  $('#exitYes').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitAsk').hidden = true; keep(); if (window.setPlay) window.setPlay(false); idle(); if (window.openMenu) window.openMenu(); });
+  $('#exitYes').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitAsk').hidden = true; leaveRace(); keep(); if (window.setPlay) window.setPlay(false); idle(); if (window.openMenu) window.openMenu(); });
   $('#ov').addEventListener('click', () => { if (S.mode === 'ghost' && S.phase === 'bot') ghostFast = true; });
   $('#ov').addEventListener('click', e => { const g = e.target.closest('[data-die],[data-helm],[data-start],[data-boat]'); if (!g || busy || !selected()) return;
     if (g.dataset.helm != null) helm(+g.dataset.helm);
