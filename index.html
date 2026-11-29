@@ -437,6 +437,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
         <li>The boat with right of way must hold its path. Turning into the other boat's path is open to protest in the same way.</li>
         <li>Four penalties: miss a turn. Penalties over four are carried on.</li>
         <li>Wind and current hexes move the conditions scale as before. Reaching either end pays a movement card, and the marker goes back to 0. A card is played instead of a move: the boat sails that many hexes straight ahead, all of them or none.</li>
+        <li>Circumstance cards: a boat that ends its move on a “?” hex draws one and does what it says. There are twelve: a mark that moves, wind shifts, gust, lull, favourable and foul current, clean and dirty air, a lenient jury, a torn sail and a local tip.</li>
         <li>Every boat holds three local knowledge spots of its own. Landing on one pays a movement card.</li>
         <li>The instructors sail by the same rules as you: they may take a penalty to change course or to push through, they miss a turn at four penalties, and every boat that is wronged protests.</li>
         <li>In the Menu you choose the number of marks, the course length, the rounds before the start, the number of instructor boats and the turn timer.</li>
@@ -1223,8 +1224,10 @@ function tickRun(){ const t = $('#tick'), box = t.parentNode.clientWidth; if (!b
   tickAn = t.animate([{transform: 'translateX(0)', offset: 0}, {transform: 'translateX(0)', offset: hold / dur}, {transform: `translateX(${-W}px)`, offset: (hold + out) / dur}, {transform: `translateX(${box}px)`, offset: (hold + out) / dur + .0001}, {transform: 'translateX(0)', offset: 1}], {duration: dur, iterations: Infinity}); }
 function tickSet(a, b){ const k = a + '|' + b; if (k !== tickTxt){ tickTxt = k; const t = $('#tick'); t.textContent = ''; const m = document.createElement('b'); m.textContent = a; t.append(m, b || ''); tickW = 0; } tickRun(); }
 /* ---------- Lay Line race: wind from the top of the board, one boat each, one hex a round, five rounds before the start ---------- */
-const PEN = 4, LDIRS = [[5, 0, 1], [4, 3, 2]], TK = h => (h === 2 || h === 3 || h === 4) ? 1 : 0, TKN = ['port', 'starboard'];      /* port tack: wind over the left side, so the boat heads to the east side; starboard tack: to the west side */
-const POINT = h => h === 4 || h === 5 ? 'close-hauled' : h === 0 || h === 3 ? 'on a beam reach' : 'on a broad reach';
+const PEN = 4, LDIRS = [[5, 0, 1], [4, 3, 2]], TK0 = h => (h === 2 || h === 3 || h === 4) ? 1 : 0, TKN = ['port', 'starboard'];
+const WND = () => (S && S.wind) || 0, TK = h => TK0(((h - WND()) % 6 + 6) % 6), LD = t => LDIRS[t].map(d => ((d + WND()) % 6 + 6) % 6);      /* a circumstance card can swing the wind one hex side to the right (+1) or left (-1) for a round; the tacks follow it */      /* port tack: wind over the left side, so the boat heads to the east side; starboard tack: to the west side */
+const POINT = h0 => { const h = ((h0 - WND()) % 6 + 6) % 6; return h === 4 || h === 5 ? 'close-hauled' : h === 0 || h === 3 ? 'on a beam reach' : 'on a broad reach'; };
+const upw = c => { const a = (270 + 60 * WND()) * Math.PI / 180; return E.X[c] * Math.cos(a) + E.Y[c] * Math.sin(a); };      /* how far upwind a hex lies */
 const lay = () => !!S && S.mode === 'lay';
 const rowOf = c => (c / E.NC) | 0;
 let LLEN = 1, LPRE = 5, LBOT = 3; try { const a = localStorage.getItem('ll-len'), b = localStorage.getItem('ll-pre'), c = +localStorage.getItem('ll-bots'); if (a != null && [0, 1, 2].includes(+a)) LLEN = +a; if (b != null && [0, 3, 5].includes(+b)) LPRE = +b; if (c >= 1 && c <= 5) LBOT = c; } catch (e) {}      /* the player's choices for a new Lay Line race: course length, rounds before the start, instructor boats */
@@ -1232,7 +1235,7 @@ const LINE = () => S.line.cells, FR = () => S.line.row;      /* the start line: 
 const layR = () => S.rolls - S.pre - 1;      /* round number: -5 to -1 before the start, 0 is the start */
 const layPath = b => b.done || b.c < 0 || b.wait ? -1 : E.NB[b.c * 6 + b.h];      /* a boat's path: the hex its bow points at. A boat that is changing tack has none */
 const layName = b => b.own === 0 ? 'You' : 'Instructor ' + b.own;
-const layRow = (x, y) => TK(x.h) !== TK(y.h) ? TK(x.h) === 1 : rowOf(x.c) > rowOf(y.c);      /* x has right of way over y: starboard over port; on the same tack the leeward boat (further from the wind) over the windward one */
+const layRow = (x, y) => TK(x.h) !== TK(y.h) ? TK(x.h) === 1 : upw(x.c) < upw(y.c) - 1;      /* x has right of way over y: starboard over port; on the same tack the leeward boat (further from the wind) over the windward one */
 function layFoul(x, T){ for (const y of S.boats){ if (y === x || y.own === x.own || layPath(y) !== T) continue; if (layRow(y, x)) return {y, rule: TK(x.h) !== TK(y.h) ? '2a' : '2b'}; } return null; }
 function layZone(){ const z = [], a = S.line.pin % E.NC - 1, b = S.line.cb % E.NC + 1; for (let c = (FR() + 1) * E.NC; c < Math.min(E.N, (FR() + 3) * E.NC); c++) if (C.pass(c) && c % E.NC >= a && c % E.NC <= b) z.push(c); return z; }
 /* rounds still needed from each hex on each tack, with mark k next: a move is one round, a change of tack is one more. LS: the same for a boat that has not started yet and must go up through the line */
@@ -1244,8 +1247,8 @@ function layD(){ if (C.LD) return C.LD; const N = E.N, nM = C.nM, D = [];
   const L = new Float64Array(N * 2).fill(999); C.LS = relax(L, (c, d, n, s) => rowOf(c) <= FR() ? 999 : rowOf(n) > FR() ? 1 + L[n * 2 + s] : LINE().includes(n) ? 1 + D[0][n * 2 + s] : 999);
   return C.LD = D; }
 function layCost(g, d){ const n = E.NB[g.c * 6 + d], D = layD(); if (!C.pass(n)) return 1e4;
-  if (!g.st) return rowOf(n) > FR() ? 1 + C.LS[n * 2 + TK(d)] : LINE().includes(n) && rowOf(g.c) > FR() ? 1 + D[0][n * 2 + TK(d)] : 1e4;
-  const k2 = g.k < C.nM && C.XT[g.k][g.c * 6 + d] ? g.k + 1 : g.k; return k2 >= C.nM && LINE().includes(n) ? 1 : 1 + D[k2][n * 2 + TK(d)]; }
+  if (!g.st) return rowOf(n) > FR() ? 1 + C.LS[n * 2 + TK0(d)] : LINE().includes(n) && rowOf(g.c) > FR() ? 1 + D[0][n * 2 + TK0(d)] : 1e4;
+  const k2 = g.k < C.nM && C.XT[g.k][g.c * 6 + d] ? g.k + 1 : g.k; return k2 >= C.nM && LINE().includes(n) ? 1 : 1 + D[k2][n * 2 + TK0(d)]; }
 function layBuild(marks, line){ const n = line.cells.length, mid = [line.cells.reduce((a, c) => a + E.X[c], 0) / n, E.Y[line.cells[0]]], Cx = E.withLine(mid, line.cells, () => E.buildCourse(marks));
   Cx.blocked[line.pin] = 1; Cx.blocked[line.cb] = 1; Cx.startC = line.cells[n >> 1]; Cx.par = 1; return Cx; }
 /* a new course: the line somewhere in the middle of the board, mark 1 ahead of it (upwind), the rest anywhere, and a length near the one the player chose */
@@ -1275,12 +1278,37 @@ function layAim(g, noTack){ const t = TK(g.h), nz = [.2, .7, 1.2][(g.own + 2) % 
     if (S.boats.some(y => y !== g && !y.done && y.c === n)) v += 2;
     for (const y of S.boats){ if (y === g || layPath(y) !== n) continue; const me = {h: d, c: g.c}; if (layRow(y, me)) v += 4; else if (d !== held || tack) v += layRow(me, y) ? 6 : 1; }
     v += Math.random() * nz; if (!best || v < best.v) best = {v, d, tack}; };
-  for (const d of LDIRS[t]) tryD(d, 0, false); if (!noTack) for (const d of LDIRS[1 - t]) tryD(d, 1, true);
+  for (const d of LD(t)) tryD(d, 0, false); if (!noTack) for (const d of LD(1 - t)) tryD(d, 1, true);
   if (best){ g.h = best.d; g.wait = best.tack ? 1 : 0; } }
 /* wind and current move the conditions scale; either end pays a movement card. Returns the card's value, or 0 */
-function layLand(b){ const P = S.P[b.own], kd = E.kind[b.c], d = kd === 'w' ? 1 : kd === 'c' ? -1 : kd === 'q' ? (P.track < 0 ? -1 : 1) : 0; if (!d) return 0;
+function layLand(b){ const P = S.P[b.own], kd = E.kind[b.c], d = kd === 'w' ? 1 : kd === 'c' ? -1 : 0; if (!d) return 0;
   P.track += d; if (b.own === 0) (d > 0 ? SND.up : SND.down)(); if (Math.abs(P.track) < 4) return 0; P.track = 0; const v = rnd(6);
   if (b.own === 0) S.dice.push({v, used: false, card: true}); else (P.cards = P.cards || []).push(v); return v; }
+/* circumstance cards: a boat that ends its move on a "?" hex draws the top card, does what it says, and the card goes to the bottom of the deck */
+const CIRC = ['Mark moves', 'Wind shift right', 'Wind shift left', 'Gust', 'Lull', 'Favourable current', 'Foul current', 'Clean air', 'Dirty air', 'Lenient jury', 'Torn sail', 'Local tip'];
+function layGive(side, v){ if (side === 0) S.dice.push({v, used: false, card: true}); else (S.P[side].cards = S.P[side].cards || []).push(v); }
+function layTake(side){ if (side === 0){ const cs = S.dice.filter(d => d.card && !d.used); if (!cs.length) return 0; const d = cs.reduce((a, b) => b.v < a.v ? b : a); S.dice = S.dice.filter(x => x !== d); S.played.push(d.v); return d.v; }
+  const cs = S.P[side].cards || []; if (!cs.length) return 0; const v = Math.min(...cs); cs.splice(cs.indexOf(v), 1); S.played.push(v); return v; }
+function layMarkMove(){ const live = S.boats.filter(b => !b.done), k = Math.max(...live.map(b => b.k)); if (k >= C.nM) return ' Every mark is already rounded by someone, so nothing happens.'; const m = S.marks[k]; if (E.kind[m.c] !== 's') return ' Mark ' + (k + 1) + ' stands on an islet and cannot move.';
+  const line = [S.line.pin, S.line.cb, ...S.line.cells], mid = [line.slice(2).reduce((a, c) => a + E.X[c], 0) / (line.length - 2), E.Y[S.line.cells[0]]];
+  for (const d of [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5)){ const n = E.NB[m.c * 6 + d]; if (n < 0 || E.kind[n] !== 's' || S.boats.some(b => !b.done && b.c === n) || line.some(c => E.dist(c, n) < 3) || S.marks.some((x, j) => j !== k && E.dist(x.c, n) < 3)) continue;
+    let land = false; for (let e = 0; e < 6; e++){ const q = E.NB[n * 6 + e]; if (q < 0 || !E.sea(q)) land = true; } if (land) continue;
+    const mk = S.marks.map((x, j) => ({c: j === k ? n : x.c, side: x.side})); if (!E.withLine(mid, S.line.cells, () => E.fits(mk))) continue;
+    S.marks = mk; C = layBuild(mk, S.line); setOcc(); return ' Mark ' + (k + 1) + ' moves one hex, to ' + LBL(n) + '.'; }
+  return ' Mark ' + (k + 1) + ' has no room to move.'; }
+function layCirc(b){ const side = b.own, P = S.P[side], me = side === 0, You = me ? 'You' : 'It', deck = S.deck || (S.deck = CIRC.map((x, i) => i).sort(() => Math.random() - .5)), id = deck.shift(); deck.push(id); let t;
+  if (id === 0) t = layMarkMove();
+  else if (id === 1 || id === 2){ S.wind = id === 1 ? 1 : -1; S.windEnd = S.rolls + 1; t = ' The wind swings to the top-' + (id === 1 ? 'right' : 'left') + ' until the end of the next round. Tacks and right of way follow it.'; }
+  else if (id === 3){ setOcc(b); const T = E.NB[b.c * 6 + b.h]; if (layBar(b, T)) t = ' No room ahead, so nothing happens.'; else { const k0 = b.k; layStep(b, b.h); if (me){ b.t.push(b.c); if (b.t.length > 12) b.t.shift(); } else b.t = [b.c]; t = ' ' + You + (me ? ' sail' : ' sails') + ' one more hex straight ahead.' + (b.k > k0 ? ' Mark ' + b.k + ' rounded.' : ''); } setOcc(); }
+  else if (id === 4){ P.skip = (P.skip || 0) + 1; t = ' ' + You + (me ? ' miss your' : ' misses its') + ' next turn.'; }
+  else if (id === 5){ const v = rnd(6); layGive(side, v); t = ' ' + You + (me ? ' draw a movement card, a ' + v + '.' : ' draws a movement card.'); }
+  else if (id === 6){ const v = layTake(side); t = v ? ' ' + You + (me ? ' give' : ' gives') + ' up a movement card, a ' + v + '.' : ' No movement card in hand, so nothing happens.'; }
+  else if (id === 7){ P.track += P.track < 0 ? -2 : 2; t = ' Two steps on the conditions scale.'; if (Math.abs(P.track) >= 4){ P.track = 0; const v = rnd(6); layGive(side, v); t += ' That reaches the end: ' + (me ? 'you draw a movement card, a ' + v + '.' : 'it draws a movement card.'); } }
+  else if (id === 8){ P.track = 0; t = ' The conditions marker goes back to 0.'; }
+  else if (id === 9){ const n = Math.min(2, P.pen); P.pen -= n; t = n ? ' ' + n + (n === 1 ? ' penalty is' : ' penalties are') + ' removed.' : ' No penalties to remove.'; }
+  else if (id === 10) t = ' One penalty.' + layPen(side, 1);
+  else { const u = P.lk.find(x => x.used); if (!u) t = ' No used local knowledge spot, so nothing happens.'; else { const sp = dealSpots(S.P.flatMap(p => p.lk), 1)[0]; if (sp){ u.c = sp.c; u.used = false; t = ' One used local knowledge spot is live again' + (me ? ', at ' + LBL(sp.c) + '.' : '.'); } else t = ' Nothing happens.'; } }
+  if (me) SND.card(); return ' Circumstance card' + (me ? '' : ' for Instructor ' + side) + ': ' + CIRC[id] + '.' + t; }
 function layPen(side, n){ const P = S.P[side]; P.pen += n; if (P.pen >= PEN){ P.pen -= PEN; P.skip = (P.skip || 0) + 1; return side === 0 ? ' Four penalties: you miss your next turn.' : ' Four penalties: it misses its next turn.'; } return ''; }
 /* a protest is settled without dice: the offender gives up a movement card (the lowest held), or takes four penalties */
 function layProtest(side = 0){ if (side){ const cs = S.P[side].cards || (S.P[side].cards = []); if (cs.length){ const v = Math.min(...cs); cs.splice(cs.indexOf(v), 1); S.played.push(v); return {ok: true, text: ' It gave up a movement card, a ' + v + '.'}; } return {ok: false, text: ' It holds no movement card and takes four penalties.' + layPen(side, PEN)}; }
@@ -1309,7 +1337,7 @@ function layPlace(c){ const zone = layZone(); if (S.phase !== 'place' || !zone.i
   S.phase = 'ready'; S.sel = 0; say('Boats behind the line.', 'You placed first, so you sail last in every round. Set your first heading with the helm, ' + (S.pre ? 'then begin the countdown: ' + S.pre + ' rounds to the start. Until the start no boat may be on the line or above it.' : 'then start the race.') + ' The line runs from the red mark to the committee boat, and mark 1 is ahead of it.'); setOcc(); render(); }
 let layNote = '';
 const layRoundName = () => { const r = layR(); return r < 0 ? (-r) + (r === -1 ? ' round' : ' rounds') + ' to the start.' : r === 0 ? 'Round 0: the start.' : 'Round ' + r + '.'; };
-async function layRound(){ S.phase = 'bot'; S.aim = false; S.warn = -1; S.rolls++; busy = true; const wait = ms => RM ? null : sleep(ms), D = layD();
+async function layRound(){ S.phase = 'bot'; S.aim = false; S.warn = -1; S.rolls++; busy = true; const wait = ms => RM ? null : sleep(ms); if (S.wind && S.rolls > S.windEnd){ S.wind = 0; layNote += ' The wind is back from the top.'; }
   say(layRoundName() + ' The instructors are sailing.', layR() < 0 ? 'They hold behind the line until the start.' : 'They sail before you, one hex each, into the path they showed.'); render(); await wait(150);
   for (const g of S.boats.filter(b => b.own > 0 && !b.done).sort((a, b) => b.own - a.own)){ const P = S.P[g.own];
     if (P.skip) P.skip--;
@@ -1317,12 +1345,12 @@ async function layRound(){ S.phase = 'bot'; S.aim = false; S.warn = -1; S.rolls+
     else { setOcc(g); let n = 1; const cards = P.cards || [];
       if (g.st && cards.length){ const v = cards[0], x = {own: g.own, c: g.c, h: g.h, k: g.k, st: true, done: false}; let ok = true;      /* a movement card: that many hexes straight on, if the way is clear and it pays */
         for (let i = 0; i < v && ok && !x.done; i++){ const T = E.NB[x.c * 6 + x.h]; if (layBar(x, T) || layFoul(x, T)) ok = false; else layStep(x, x.h); }
-        if (ok && (x.done || D[x.k][x.c * 2 + TK(x.h)] <= D[g.k][g.c * 2 + TK(g.h)] - Math.max(2, v - 1))){ n = v; cards.shift(); S.played.push(v); layNote += ' Instructor ' + g.own + ' played a movement card, a ' + v + '.'; } }
+        const D = layD(); if (ok && (x.done || D[x.k][x.c * 2 + TK0(x.h)] <= D[g.k][g.c * 2 + TK0(g.h)] - Math.max(2, v - 1))){ n = v; cards.shift(); S.played.push(v); layNote += ' Instructor ' + g.own + ' played a movement card, a ' + v + '.'; } }
       let did = 'moved';
       if (n > 1){ for (let i = 0; i < n && !g.done; i++){ layStep(g, g.h); g.t = [g.c]; SND.step(); render(); await wait(140); } } else did = layDare(g);
       if (g.done){ g.fin = S.rolls; layNote += ' Instructor ' + g.own + ' is home.'; }
-      else { if (did === 'moved'){ const sp = P.lk.find(x => !x.used && x.c === g.c); if (sp){ sp.used = true; (P.cards = P.cards || []).push(rnd(6)); layNote += ' Instructor ' + g.own + ' revealed a local knowledge spot and drew a card.'; } layLand(g); }
-        const held = g.h; layAim(g, did === 'turn'); layHold(g, held); } }
+      else { if (did === 'moved'){ const sp = P.lk.find(x => !x.used && x.c === g.c); if (sp){ sp.used = true; (P.cards = P.cards || []).push(rnd(6)); layNote += ' Instructor ' + g.own + ' revealed a local knowledge spot and drew a card.'; } layLand(g); if (E.kind[g.c] === 'q') layNote += layCirc(g); }
+        if (g.done){ g.fin = S.rolls; layNote += ' Instructor ' + g.own + ' is home.'; } else { const held = g.h; layAim(g, did === 'turn'); layHold(g, held); } } }
     setOcc(); render(); await wait(170); }
   busy = false; layMine(); }
 function layHint(){ const b = S.boats[0], T = E.NB[b.c * 6 + b.h]; setOcc(b); const bar = layBar(b, T), f = !bar ? layFoul(b, T) : null; setOcc();
@@ -1354,7 +1382,8 @@ async function laySail(stay, ci){ const b = S.boats[0]; if (busy || S.phase !== 
     if (b.k > k0){ SND.mark(); main = 'Mark ' + b.k + ' rounded.'; notes += ' ' + nextMarkText(b); }
     { const spot = S.P[0].lk.find(x => !x.used && x.c === b.c); if (spot){ spot.used = true; const lv = rnd(6); S.dice.push({v: lv, used: false, card: true}); SND.card(); notes += ' Local knowledge at ' + LBL(b.c) + ': your secret spot is revealed and you draw a movement card, a ' + lv + '.'; } }
     const v = layLand(b); if (v){ notes += ' Your conditions marker reached the end of the scale: you draw a movement card, a ' + v + '. Play it on a later turn to sail ' + v + ' hexes straight instead of one.'; SND.card(); }
-    else if (E.kind[b.c] === 'w') notes += ' Wind: +1 on your conditions scale.'; else if (E.kind[b.c] === 'c') notes += ' Current: −1 on your conditions scale.'; }
+    else if (E.kind[b.c] === 'w') notes += ' Wind: +1 on your conditions scale.'; else if (E.kind[b.c] === 'c') notes += ' Current: −1 on your conditions scale.';
+    if (E.kind[b.c] === 'q'){ notes += layCirc(b); if (b.done){ render(); return layFinish(); } } }
   S.aim = true; S.held = b.h; say(main, notes.trim() + (notes ? ' ' : '') + 'Now set your path for the next round with the helm, then end your turn. A heading on the other tack costs your next round.'); render(); fresh = false; }
 function layEnd(){ const b = S.boats[0], P = S.P[0], r = layR(); if (busy || S.phase !== 'turn' || !S.aim) return;
   if (!b.wait && b.h !== S.held){ const T = layPath(b), y = S.boats.find(y => y !== b && layPath(y) === T && layRow(b, y));      /* the boat with right of way must hold its path */
@@ -1386,7 +1415,7 @@ function layDraw(){ layD(); let o = ''; const bc = document.body.classList, y0 =
     for (let v = 0; v <= PEN; v++){ const x = 652.6 + v * 21.6; o += `<rect x="${x}" y="${y0}" width="20.4" height="17" rx="2.4" fill="${v === PEN ? '#7A1F26' : '#3A4650'}" ${v === P.pen ? 'stroke="#E8C766" stroke-width="2.6"' : ''}/><text x="${x + 10.2}" y="${y0 + 12.2}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#FFF8E8">${v}</text>`; }
     o += `<text x="${652.6 + (PEN + 1) * 21.6 + 4}" y="${y0 + 12.2}" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="9.5" letter-spacing="1" fill="#14293A">PENALTIES</text>`; }
   const r = layR(), cd = S.rolls && r < 0 && S.phase !== 'done' ? '  ' + (-r) + ' TO START' : '';
-  o += `<g pointer-events="none" transform="translate(450 16)"><rect x="${-44 - cd.length * 3.6}" y="-12" width="${88 + cd.length * 7.2}" height="24" rx="12" fill="#14293A" opacity=".88"/><text x="${-34 - cd.length * 3.6}" y="4" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" letter-spacing="1.5" fill="#FFF8E8">WIND</text><path transform="translate(${-cd.length * 3.6 + 2} 0)" d="M24,-8 V5 M18.5,0 L24,7 L29.5,0" fill="none" stroke="#E8C766" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="${-cd.length * 3.6 + 36}" y="4" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" letter-spacing="1" fill="#E8C766">${cd.trim()}</text></g>`;
+  o += `<g pointer-events="none" transform="translate(450 16)"><rect x="${-44 - cd.length * 3.6}" y="-12" width="${88 + cd.length * 7.2}" height="24" rx="12" fill="#14293A" opacity=".88"/><text x="${-34 - cd.length * 3.6}" y="4" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" letter-spacing="1.5" fill="#FFF8E8">WIND</text><path transform="translate(${-cd.length * 3.6 + 26} 0) rotate(${60 * WND()})" d="M0,-8 V5 M-5.5,0 L0,7 L5.5,0" fill="none" stroke="#E8C766" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><text x="${-cd.length * 3.6 + 36}" y="4" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="11" letter-spacing="1" fill="#E8C766">${cd.trim()}</text></g>`;
   if (S.phase === 'place' || S.phase === 'done') return o;
   setOcc(me); const myT = layPath(me), myBad = S.phase === 'turn' && !S.aim && myT >= 0 && (layBar(me, myT) || layFoul(me, myT)); setOcc();
   for (const b of S.boats){ if (b.done || b.c < 0) continue; const x = E.X[b.c], y = E.Y[b.c], col = TK(b.h) ? '#1E7B4F' : '#B3262E', mine_ = b === me;      /* each boat's path, green on starboard tack and red on port */
