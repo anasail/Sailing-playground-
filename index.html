@@ -269,7 +269,7 @@ body.play #anaLink{transform-origin:50% 100%; transition:transform .7s ease} bod
 .helmnote{font-size:13px; color:var(--deck-soft); text-align:center; margin-top:4px; line-height:1.25; max-width:132px}
 #extras{display:contents}
 #ladder:empty{display:none} #ladder{margin-top:8px; padding-top:7px; border-top:1px solid var(--deck-3); font:500 11.5px/1.3 var(--mono); color:var(--deck-fg)} #ladder p::after{content:' · boats home · hexes to go'; letter-spacing:.02em; text-transform:none; color:var(--deck-soft)} #ladder p{margin:0 0 4px; font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--gold)} #ladder ol{list-style:none; margin:0; padding:0; display:grid; gap:2px}
-#ladder li{display:flex; gap:6px; align-items:baseline} #ladder li b{width:12px; color:var(--gold)} #ladder li span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #ladder li i{font-style:normal; color:var(--deck-soft); white-space:nowrap} #ladder li.me span{font-weight:700} #ladder li.lead span::after{content:' ♪'; color:var(--gold)}
+#ladder li{display:flex; gap:6px; align-items:baseline} #ladder li b{width:12px; color:var(--gold)} #ladder li span{flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis} #ladder li i{font-style:normal; color:var(--deck-soft); white-space:nowrap} #ladder li.me span{font-weight:700} .cdot{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; border:1px solid #F6EED8; flex:none; align-self:center} #ladder li.lead span::after{content:' ♪'; color:var(--gold)}
 body.play.narrow #ladder{margin-top:6px; padding-top:5px; font-size:10.5px} body.play.narrow #ladder p{display:none} body.play.narrow #ladder li i{font-size:9.5px}
 #glass{display:flex; align-items:center; gap:6px; margin:0 0 7px; color:var(--gold)} #glass[hidden]{display:none} #glass svg{width:17px; height:22px} #glass b{font:700 15px/1 var(--mono); letter-spacing:.03em} #glass.low{color:#E8705A} #glass.low svg{animation:gshake .5s infinite}
 @keyframes gshake{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}} #gFall{animation:gfall .5s linear infinite} @keyframes gfall{to{stroke-dashoffset:-2.8}}
@@ -684,6 +684,8 @@ let MARKN = 3; try { const v = +localStorage.getItem('sp-marks'); if (v >= 1 && 
 const NGHOST = 6, GHOSTLK = 6; let GKEY = '';
 /* each ghost has a preference: speed takes the shortest line and ignores conditions, conditions goes out of its way for wind and current to earn movement cards, balanced weighs both */
 const GPREF = {speed: {cond: 0}, cond: {cond: 3}, bal: {cond: 1}}, GTYPE = ['speed', 'speed', 'cond', 'cond', 'bal', 'bal'], GCOL = {speed: '#8C6F1E', cond: '#86507A', bal: '#203D52'};
+/* every rival sails in a colour of its own (Ante, 7 Dec 2026): six for the ghosts, one for the instructor's fleet. None of them is a mark, wind, current or choice colour */
+const GHOSTC = ['#E07B1A', '#0F8C8C', '#7A4FB5', '#D2478A', '#6E8F1C', '#8A5A2B'], BOTC = '#0F8C8C', ghostCol = x => GHOSTC[(x.own - 1) % GHOSTC.length];
 const one = () => S.mode === 'solo' || S.mode === 'ghost';      // race types with a single boat of your own
 const ghostDay = () => new Date().toISOString().slice(0, 10), ghostKey = (n = MARKN, day = ghostDay()) => day + '/' + n;      /* e.g. 2026-11-28/3 */
 function ghostCourse(key = ghostKey()){ let s = 7; for (const ch of key + '|' + SIG) s = (Math.imul(s, 31) + ch.charCodeAt(0)) >>> 0;      /* the same seed on every screen: same course for everyone */
@@ -751,7 +753,7 @@ function newRace(mode, marks){
   if (ghost){ S.gc = [[]]; S.boats[0] = mkBoat(0, -1, 0); S.phase = 'place';      // the start is the normal one: boats are placed first, and whoever places first sails last
     for (let k = 1; k <= NGHOST; k++){ const g = mkBoat(k, -1, 0); g.ghost = true; g.pref = GTYPE[(k - 1) % GTYPE.length]; S.boats.push(g); S.P[k] = {track: 0, lk: []}; S.gc[k] = []; } }
   if (ghost){ S.gkey = GKEY; const gb = ghostBest(GKEY), ga = ghostAll(MARKN), nm = ['', 'one mark', 'two marks', 'three marks', 'four marks', 'five marks', 'six marks'][MARKN] || MARKN + ' marks'; say('Ghost race.', 'Today’s course: the same for everyone today with ' + nm + '. One boat, six ghosts. Tap a chequered hex to place your boat. You place first, so you sail last: the ghosts place after you and sail before you every round, with their own dice. They block like any boat, and so do you. Ghosts 1 and 2 go for speed, 3 and 4 for conditions, 5 and 6 balance the two. You hold ' + S.P[0].lk.length + ' local knowledge spots and they hold none: land on one for a movement card. ' + (gb ? 'Your best today: ' + gb.rolls + ' rolls, ' + ORD(gb.place) + ' of ' + (NGHOST + 1) + '.' : 'No result today yet.') + (ga ? ' Best ever with ' + nm + ': ' + ga.rolls + ' rolls.' : '')); }
-  else if (fleet) say('Place your fleet.', 'Tap a chequered hex for each of your three boats. The instructor places a grey boat after each of yours. You place first, so the instructor sails first.');
+  else if (fleet) say('Place your fleet.', 'Tap a chequered hex for each of your three boats. The instructor places a teal boat after each of yours. You place first, so the instructor sails first.');
   else say('Pick your spot on the line.', 'Tap a chequered hex to move your boat, set your heading with the helm, then roll. You hold one movement card and three local knowledge spots. First up: mark 1, ' + SIDE[C.marks[0].side] + '.');
   setOcc(); render();
 }
@@ -905,7 +907,7 @@ function land(b, side){ const P = S.P[side], kd = E.kind[b.c], spot = P.lk.find(
   if (kd === 'w') return {note: bump(side, 1, side === A() ? 'Landed on wind: +1 on your track.' : '')};
   if (kd === 'c') return {note: bump(side, -1, side === A() ? 'Landed on current: −1 on your track.' : '')};
   return {note: ''}; }
-async function moveBoat(b, h, n, through){ setOcc(b); b.h = h; const evs = [], steps = []; busy = true;      // through: with Cross ahead, the one rival boat this move may pass
+async function moveBoat(b, h, n, through){ setOcc(b); b.h = h; const evs = [], steps = []; busy = true; glideMs = 280;      // through: with Cross ahead, the one rival boat this move may pass
   for (let s = 0; s < n; s++){ if (through) C.occ[through.c] = 0; const ev = E.step(C, b, h); if (!ev) break; b.t.push(b.c); steps.push(b.c); if (b.t.length > 12) b.t.shift(); if (ev > 1) evs.push(ev); SND.step(); render(); if (!RM) await sleep(280); if (b.done) break; }
   if (S.mode === 'online') S.last = {n: ((S.last && S.last.n) || 0) + 1, bi: S.boats.indexOf(b), h, path: steps};
   busy = false; setOcc(); evs.steps = steps; return evs; }
@@ -925,7 +927,7 @@ function arrived(b, evs, n, extra){
 async function sailWith(i, heading, o){ o = o || {};
   const b = sel(), d = S.dice[i], n = o.n || d.v; d.used = true; if (d.card) S.played.push(d.v);
   const evs = await moveBoat(b, heading == null ? b.h : heading, n, o.through); b.free = true; let extra = '';
-  if (o.tac === 'cross'){ if (evs.steps.includes(o.through.c)){ o.through.skip = 'next'; spendTac(A(), 'cross'); extra = 'Cross ahead: you sailed through ' + (online() ? 'a boat of ' + who(o.through.own) : o.through.ghost ? 'Ghost ' + o.through.own : 'a grey boat') + ', and it waits a round.'; } else S.arm = null; }
+  if (o.tac === 'cross'){ if (evs.steps.includes(o.through.c)){ o.through.skip = 'next'; spendTac(A(), 'cross'); extra = 'Cross ahead: you sailed through ' + (online() ? 'a boat of ' + who(o.through.own) : o.through.ghost ? 'Ghost ' + o.through.own : 'one of the instructor’s boats') + ', and it waits a round.'; } else S.arm = null; }
   else if (o.tac){ spendTac(A(), o.tac); extra = o.tac === 'duck' ? 'Duck astern: your ' + d.v + ' stopped one hex short.' : 'Bear away: your ' + d.v + ' counted as ' + n + '.'; }
   arrived(b, evs, n, extra);
 }
@@ -985,10 +987,10 @@ function allocate(side, vals){
 }
 async function botTurn(){
   S.phase = 'bot'; S.pend = null; S.arm = null; holdStep(1); const shown = [rnd(6), rnd(6), rnd(6)], vals = shown.slice(); S.P[1].tot = (S.P[1].tot || 0) + shown[0] + shown[1] + shown[2]; if (S.botCards.length){ vals.push(S.botCards.shift()); S.played.push(vals[3]); }
-  say('The instructor rolled ' + list(shown) + '.', vals.length > 3 ? 'And plays a movement card, a ' + vals[3] + '.' : 'Watch the grey boats.'); render(); if (!RM) await sleep(1200);
+  say('The instructor rolled ' + list(shown) + '.', vals.length > 3 ? 'And plays a movement card, a ' + vals[3] + '.' : 'Watch the teal boats.'); render(); if (!RM) await sleep(1200);
   let notes = '';
   for (const g of allocate(1, vals)){ const b = g.b; if (b.done) continue; const pl = planBoat(b, g.vals, 1), p = pl.p, lastSail = p.acts.filter(a => a.t === 'sail').pop(); let blown = false;
-    if (pl.tac){ spendTac(1, pl.tac); if (pl.through) pl.through.skip = 'next'; notes += ' The instructor played ' + TAC[pl.tac] + (pl.through ? ': a grey boat sailed through one of yours, and your boat waits a round.' : '.');
+    if (pl.tac){ spendTac(1, pl.tac); if (pl.through) pl.through.skip = 'next'; notes += ' The instructor played ' + TAC[pl.tac] + (pl.through ? ': a teal boat sailed through one of yours, and your boat waits a round.' : '.');
       say('The instructor plays ' + TAC[pl.tac] + '.', TACHELP[pl.tac]); render(); if (!RM) await sleep(1100); }
     for (const a of p.acts){
       if (a.t === 'turn'){ b.h = a.h; render(); if (!RM) await sleep(600); }
@@ -1024,7 +1026,7 @@ function drawLadder(){ tempoNow(); const L = standings(), el = $('#ladder'); if 
   const lead = L[0].togo === L[1].togo && L.some(x => x.side === leadWas && x.togo === L[0].togo) ? leadWas : L[0].side; if (leadWas >= 0 && leadWas === (S.mode === 'online' ? ME : 0) && lead !== leadWas && S.phase !== 'done') SND.overtaken(); leadWas = lead;      // level: the tune stays with whoever led before
   SND.theme(S.mode === 'online' ? lead : lead === 0 ? 0 : 1 + (lead - 1) % (SND.themes - 1));
   const meS = S.mode === 'online' ? ME : 0, show = L.length > 5 ? L.filter((x, i) => i < 3 || x.side === meS) : L;
-  el.innerHTML = '<p>Standings</p><ol>' + show.map(x => `<li class="${x.side === meS ? 'me' : ''}${x.side === lead ? ' lead' : ''}"><b>${L.indexOf(x) + 1}</b>${S.mode === 'online' ? `<b class="dot ${here(S.seats[x.side]) ? 'on' : ''}"></b>` : ''}<span>${esc(x.name)}</span><i>${x.n > 1 ? x.home + '/' + x.n + ' · ' : ''}${x.togo ? x.togo + ' to go' : 'home'}</i></li>`).join('') + '</ol>'; }
+  el.innerHTML = '<p>Standings</p><ol>' + show.map(x => `<li class="${x.side === meS ? 'me' : ''}${x.side === lead ? ' lead' : ''}"><b>${L.indexOf(x) + 1}</b>${S.mode === 'online' ? `<b class="dot ${here(S.seats[x.side]) ? 'on' : ''}"></b>` : ''}${S.mode === 'online' ? '' : `<i class="cdot" style="background:${x.side === 0 ? '#C9A646' : S.mode === 'ghost' ? GHOSTC[(x.side - 1) % GHOSTC.length] : BOTC}"></i>`}<span>${esc(x.name)}</span><i>${x.n > 1 ? x.home + '/' + x.n + ' · ' : ''}${x.togo ? x.togo + ' to go' : 'home'}</i></li>`).join('') + '</ol>'; }
 function ghostRank(){ const me = S.boats[0], mine_ = E.rem(C, me); return 1 + S.boats.filter(g => g.ghost && (g.done || E.rem(C, g) < mine_)).length; }
 let ghostFast = false;
 async function ghostTurn(){
@@ -1048,7 +1050,7 @@ async function ghostTurn(){
   render(); ghostFast = false; const wait = ms => RM || ghostFast ? null : sleep(ms), STYLE = {speed: 'It sails the shortest line.', cond: 'It hunts wind and current for cards.', bal: 'It weighs the line against the conditions.'};
   for (const pl of plans){      // one ghost at a time, at walking pace, with its dice in the message row; a tap on the board runs the rest of the round through
     say('Ghost ' + pl.g.own + (pl.held ? ' is held this round.' : ' rolled ' + list(pl.vals) + (pl.card ? ', and plays a card: ' + pl.card : '') + '.'), pl.held ? 'It takes no die.' : (pl.tac ? 'It plays ' + TAC[pl.tac] + (pl.through ? (pl.through.own === 0 ? ': it sails through your boat, and your boat waits a round. ' : ': it sails through Ghost ' + pl.through.own + '. ') : '. ') : '') + (STYLE[pl.g.pref] || '')); S.sel = S.boats.indexOf(pl.g); render(); await wait(pl.tac ? 1100 : 650);
-    for (const f of pl.frames){ const turn = f.c === pl.g.c; Object.assign(pl.g, f); if (!ghostFast && !turn) SND.step(); render(); await wait(turn ? 320 : 210); }
+    glideMs = 215; for (const f of pl.frames){ const turn = f.c === pl.g.c; Object.assign(pl.g, f); if (!ghostFast && !turn) SND.step(); render(); await wait(turn ? 320 : 210); }
     if (pl.drew && !pl.end.done){ say('Ghost ' + pl.g.own + ' drew ' + CIRC[pl.drew] + '.', pl.drew === 'calm' ? 'Everyone rolls once the ghosts have sailed.' : ''); render(); await wait(700); }
     if (pl.end.done){ say('Ghost ' + pl.g.own + ' is home.', ''); render(); await wait(500); } await wait(280); }
   S.sel = 0;
@@ -1442,14 +1444,14 @@ function drawBoard(){
   if (inPlay || bc.contains('around')){ const tr = S.P[V()] ? S.P[V()].track : 0;
     for (let v = -4; v <= 4; v++){ const x = 652.6 + (v + 4) * 21.6; o += `<rect x="${x}" y="${y0}" width="20.4" height="17" rx="2.4" fill="${v < 0 ? '#2D709C' : v > 0 ? '#C95E4A' : '#14293A'}" ${v === tr ? 'stroke="#E8C766" stroke-width="2.6"' : ''}/><text x="${x + 10.2}" y="${y0 + 12.2}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#FFF8E8">${v > 0 ? '+' + v : v < 0 ? '−' + (-v) : '0'}</text>`; } } }
   S.boats.forEach(x => { if (!x.ghost || x.c < 0 || x.done) return;      // ghosts: white with a dashed outline in the colour of their preference
-    o += `<g transform="translate(${E.X[x.c]} ${E.Y[x.c]}) rotate(${x.h * 60})" pointer-events="none"><path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#FFFFFF" fill-opacity=".86" stroke="${GCOL[x.pref] || '#203D52'}" stroke-width="1.7" stroke-dasharray="3.2 2"/><text x="-1" y="3.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="9.5" fill="${GCOL[x.pref] || '#203D52'}" transform="rotate(${-x.h * 60} -1 0)">${x.own}</text></g>`; });
+    o += `<g data-g="${S.boats.indexOf(x)}" transform="translate(${E.X[x.c]} ${E.Y[x.c]})" pointer-events="none"><g transform="rotate(${x.h * 60})"><ellipse cx="1" cy="2.5" rx="15" ry="6.5" fill="rgba(0,0,0,.22)"/><path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="${ghostCol(x)}" stroke="#FFF8E8" stroke-width="1.4"/><text x="-1" y="3.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="9.5" fill="#FFFFFF" transform="rotate(${-x.h * 60} -1 0)">${x.own}</text></g></g>`; });
   S.boats.forEach((x, i) => { if (x.ghost || x.c < 0 || x.done) return; const meB = on ? (my && x.own === S.turn && S.phase !== 'place') : x.own === 0, sc = on ? SEATC[x.own % 5] : null;
-    o += `<g ${meB ? `data-boat="${i}" style="cursor:pointer"` : ''} transform="translate(${E.X[x.c]} ${E.Y[x.c]})">`
+    o += `<g data-g="${i}" ${meB ? `data-boat="${i}" style="cursor:pointer"` : ''} transform="translate(${E.X[x.c]} ${E.Y[x.c]})">`
       + (fleet && (meB || (on && x.own === S.turn && S.phase === 'turn')) && i === S.sel && S.phase !== 'done' ? '<circle r="18" fill="rgba(201,166,70,.22)" stroke="#C9A646" stroke-width="2.2"/>' : '<circle r="17" fill="transparent"/>')
       + `<g transform="rotate(${x.h * 60})"><ellipse cx="1" cy="2.5" rx="15" ry="6.5" fill="rgba(0,0,0,.25)"/>`
       + (sc ? `<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="${sc[0]}" stroke="${x.own === ME ? '#FFFFFF' : '#F6EED8'}" stroke-width="${x.own === ME ? 2.2 : 1.3}"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="${sc[1]}"/><circle cx="-1" r="1.6" fill="${sc[0]}"/>`
          : meB ? '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#14293A" stroke="#F6EED8" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#C9A646"/><circle cx="-1" r="1.6" fill="#14293A"/>'
-             : '<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="#E9E4D8" stroke="#3A4650" stroke-width="1.5"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#6B7780"/><circle cx="-1" r="1.6" fill="#E9E4D8"/>')
+             : `<path d="M-13,-6 Q3,-8.5 16,0 Q3,8.5 -13,6 Q-15,0 -13,-6Z" fill="${BOTC}" stroke="#F6EED8" stroke-width="1.4"/><path d="M-9,-2.6 Q2,-4 9,0 Q2,4 -9,2.6Z" fill="#BFEDEA"/><circle cx="-1" r="1.6" fill="${BOTC}"/>`)
       + '</g>' + (S.phase === 'place' || S.phase === 'lobby' ? '' : (() => { const nx = x.k < C.nM ? C.marks[x.k] : null;      // a tag on every boat: the number of the mark it rounds next, in that mark's colour, or a chequered tag once only the finish is left
           return `<g pointer-events="none" transform="translate(12 -13)"><circle r="6.4" fill="${nx ? (nx.side === 'red' ? '#B3262E' : '#1E7B4F') : '#14293A'}" stroke="${'#FFF8E8'}" stroke-width="${1.2}"/>` + (nx ? `<text y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="8.6" fill="#FFF8E8">${x.k + 1}</text>` : '<path d="M-3.4,-3.4h3.4v3.4h-3.4zM0,0h3.4v3.4h-3.4z" fill="#FFF8E8"/>') + '</g>'; })())
       + '</g>'; });
@@ -1472,7 +1474,7 @@ function drawBoard(){
         <path d="M-26,-86 C-28,-58 -22,-34 -8,-18" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity=".45"/>
         <text y="100" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="40" fill="#FFF8E8">${tr.big || tr.mine + ' : ' + tr.other}</text>
         <text y="128" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="1.5" fill="#B9C6CF">${tr.sub || esc(whoWon) + ' · home first'}</text></g>`; } }
-  $('#ov').innerHTML = o;
+  $('#ov').innerHTML = o; glide($('#ov'));
 }
 function drawDesk(){
   const b = sel(), fleet = S.mode === 'fleet', on = online(), my = mine(), live = b && b.c >= 0 && !b.done;
@@ -1496,7 +1498,7 @@ function drawDesk(){
   if (fleet){ const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let n = 0, f = '<div class="fl"><span class="who">Your fleet · first fleet home wins</span>';
     S.boats.forEach((x, i) => { if (x.own === 0) f += `<button type="button" class="chip${i === S.sel ? ' on' : ''}${x.done ? ' home' : ''}" data-boat="${i}" ${x.done || x.c < 0 ? 'disabled' : ''}>Boat ${++n}<small>${st(x)}</small></button>`; });
     f += '</div><div class="fl"><span class="who">Instructor · track ' + (S.P[1].track > 0 ? '+' + S.P[1].track : S.P[1].track < 0 ? '−' + (-S.P[1].track) : '0') + ' · ' + (S.botCards.length + tacOf(1).length) + (S.botCards.length + tacOf(1).length === 1 ? ' card' : ' cards') + ' · ' + S.P[1].lk.filter(s => !s.used).length + ' spots</span>'; n = 0;
-    S.boats.forEach(x => { if (x.own === 1) f += `<span class="chip bot${x.done ? ' home' : ''}">Grey ${++n}<small>${st(x)}</small></span>`; });
+    S.boats.forEach(x => { if (x.own === 1) f += `<span class="chip bot${x.done ? ' home' : ''}"><i class="cdot" style="background:${BOTC}"></i>Teal ${++n}<small>${st(x)}</small></span>`; });
     f += '</div>';
     $('#fleets').innerHTML = f; }
   const dice = $('#dice'); dice.innerHTML = '';
@@ -1529,19 +1531,28 @@ function drawDesk(){
 }
 /* the standing figures of the leaning view (Ante, 7 Dec 2026). Each is a small upright picture hinged at its foot: a sail stands along its boat's heading, flags and lighthouses face the viewer */
 let figWas = '';
+/* boats glide from hex to hex instead of jumping (Ante, 7 Dec 2026). The board is redrawn on every step, so each redraw starts the new picture of a boat where the old one was and lets it run to its hex */
+const GL = {}; let glideMs = 280;
+function glideOf(key, x, y){ const now = performance.now(), g = GL[key]; let cx = x, cy = y;
+  if (g){ const k = Math.min(1, (now - g.t0) / g.d); cx = g.x0 + (g.x1 - g.x0) * k; cy = g.y0 + (g.y1 - g.y0) * k; }
+  if (!g || g.x1 !== x || g.y1 !== y) GL[key] = !g || Math.hypot(x - cx, y - cy) > 78 ? {x0: x, y0: y, x1: x, y1: y, t0: now, d: 1} : {x0: cx, y0: cy, x1: x, y1: y, t0: now, d: glideMs};      // further than two hexes is a placing or a new race, not a sail
+  const a = GL[key], k = Math.min(1, (now - a.t0) / a.d); return k >= 1 ? null : {dx: a.x0 + (a.x1 - a.x0) * k - x, dy: a.y0 + (a.y1 - a.y0) * k - y, rest: a.d * (1 - k)}; }
+function glide(root){ if (RM || !root || !S) return; for (const el of root.querySelectorAll('[data-g]')){ const b = S.boats[+el.dataset.g]; if (!b || b.c < 0 || !el.animate) continue;
+    const g = glideOf(el.dataset.g, E.X[b.c], E.Y[b.c]); if (!g) continue;
+    try { el.animate([{translate: g.dx.toFixed(2) + 'px ' + g.dy.toFixed(2) + 'px'}, {translate: '0px 0px'}], {duration: Math.max(16, g.rest), easing: 'linear'}); } catch (e) {} } }
 function drawFigs(){ const el = $('#fig'); if (!el) return;
   if (!document.body.classList.contains('play') || !S || !selected()){ if (figWas){ figWas = ''; el.innerHTML = ''; } return; }
   el.style.setProperty('--fk', ($('.boardbox').clientWidth / 900).toFixed(4));
-  const on = online(), fleet = S.mode === 'fleet', fg = (x, y, w, hh, rz, svg) => `<div class="fg" style="left:${(x - w / 2).toFixed(1)}px; top:${(y - hh).toFixed(1)}px; width:${w}px; height:${hh}px; --rz:${rz}deg">${svg}</div>`;
+  const on = online(), fleet = S.mode === 'fleet', fg = (x, y, w, hh, rz, svg, gi) => `<div class="fg" ${gi != null ? 'data-g="' + gi + '"' : ''} style="left:${(x - w / 2).toFixed(1)}px; top:${(y - hh).toFixed(1)}px; width:${w}px; height:${hh}px; --rz:${rz}deg">${svg}</div>`;
   const sail = (fill, line, dash) => `<svg viewBox="0 0 34 56"><path d="M16.6,56 V2" stroke="#14293A" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3,4 L15.3,47 L1.5,47Z" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="3.4 2.2"' : ''}/><path d="M18,11 L18,47 L32.5,47Z" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="3.4 2.2"' : ''}/></svg>`;
   const flag = (col, n) => `<svg viewBox="0 0 28 46"><path d="M4,46 V3" stroke="#14293A" stroke-width="2" stroke-linecap="round"/><path d="M5,3.5 L26,11 L5,18.5Z" fill="${col}" stroke="#14293A" stroke-width="1.1" stroke-linejoin="round"/><text x="11.5" y="14.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="9.5" fill="#fff">${n}</text></svg>`;
   const light = col => `<svg viewBox="0 0 16 46"><path d="M4,46 L5.6,12 H10.4 L12,46Z" fill="#FBF4E3" stroke="#14293A" stroke-width="1.1" stroke-linejoin="round"/><path d="M5,26 H11 M4.6,35 H11.4" stroke="#B3262E" stroke-width="2.6"/><rect x="4.6" y="6" width="6.8" height="6" fill="${col}" stroke="#14293A" stroke-width="1"/><path d="M3.4,6 L8,1.2 L12.6,6Z" fill="#14293A"/></svg>`;
   let h = fg(164.6, 117, 19, 55, 0, light('#FF5A4F')) + fg(441.7, 773.5, 19, 55, 0, light('#35D07F'));
   if (S.phase !== 'lobby') C.marks.forEach((m, k) => { const done = one() && S.boats[0] && k < S.boats[0].k; if (!done) h += fg(m.x + 12.2, m.y, 34, 56, 0, flag(m.side === 'red' ? '#B3262E' : '#1E7B4F', k + 1)); });
   for (const x of S.boats){ if (x.c < 0 || x.done) continue; const mineB = on ? x.own === ME : x.own === 0;
-    const col = x.ghost ? ['#FFFFFF', GCOL[x.pref] || '#203D52'] : on ? [SEATC[x.own % 5][1], SEATC[x.own % 5][0]] : mineB ? ['#F3D77A', '#14293A'] : ['#E9E4D8', '#3A4650'];
-    h += fg(E.X[x.c], E.Y[x.c], 34, 56, x.h * 60, sail(col[0], col[1], !!x.ghost)); }
-  if (h !== figWas){ figWas = h; el.innerHTML = h; } }
+    const col = x.ghost ? [ghostCol(x), '#14293A'] : on ? [SEATC[x.own % 5][1], SEATC[x.own % 5][0]] : mineB ? ['#F3D77A', '#14293A'] : [BOTC, '#14293A'];
+    h += fg(E.X[x.c], E.Y[x.c], 34, 56, x.h * 60, sail(col[0], col[1], false), S.boats.indexOf(x)); }
+  if (h !== figWas){ figWas = h; el.innerHTML = h; glide(el); } }
 function fitDice(){      // more than four dice and cards: shrink the row so it stays on one line
   const d = $('#dice'); if (!d) return; d.style.zoom = ''; d.style.flexWrap = ''; const k = [...d.children], n = k.length; if (n < 4) return;
   const gap = parseFloat(getComputedStyle(d).columnGap) || 0, w = k[0].offsetWidth, have = d.clientWidth, row = m => m * w + gap * (m - 1);
