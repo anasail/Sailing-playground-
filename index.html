@@ -214,7 +214,13 @@ body.play.narrow #stX{top:50%; transform:translateY(-50%)}
 .status .sub{color:var(--deck-soft); font-size:14.5px; margin-top:5px; line-height:1.32}
 .choose{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
 .choose button{border:0; border-radius:6px; padding:10px 14px; font:600 13px var(--mono); color:#fff}
-.choose .w{background:#C95E4A} .choose .c{background:#2D709C}
+.choose .w{background:#C95E4A} .choose .c{background:#2D709C} .choose .k{background:#86507A}
+#tacs{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px} #tacs[hidden]{display:none}
+.tac{border:1.5px solid #C9A646; border-radius:5px; padding:7px 9px; background:#FBF4E3; color:#203D52; font:600 11.5px/1.1 var(--mono)}
+.tac.on{background:#C9A646; color:#14293A; box-shadow:0 0 0 2px #F6EED8} .tac:disabled{opacity:.55; cursor:default}
+body.play.short .desk .play{flex-wrap:wrap} body.play.short .desk .play #tacs{flex:1 1 100%; margin:0}
+/* while the other boats sail, the board leans back a little, as seen from the shore; for your own move it lies flat again */
+body.play .boardbox{transition:transform .7s ease; transform-origin:50% 100%} body.play.watch .boardbox{transform:perspective(100vw) rotateX(24deg)}
 .dice{display:flex; gap:10px; flex-wrap:wrap; min-height:76px; align-items:flex-start}
 .diebtn{background:none; border:0; padding:0; display:grid; gap:6px; justify-items:center; width:58px}
 .die{width:54px; height:54px; border-radius:10px; background:linear-gradient(145deg,#2c2f33,#131416); box-shadow:inset 0 2px 0 rgba(255,255,255,.14), 0 5px 0 #08090a; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:9px}
@@ -387,6 +393,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
         <div class="panel play">
           <div class="choose" id="choose" hidden><button type="button" class="w" data-pick="1">Count it as wind · +1</button><button type="button" class="c" data-pick="-1">Count it as current · −1</button></div>
           <div class="dice" id="dice"></div>
+          <div id="tacs" hidden></div>
           <div id="extras"><div id="glass" hidden><svg viewBox="0 0 20 26" aria-hidden="true"><path d="M3 1.5h14M3 24.5h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.5 2.5c0 6 5.5 7 5.5 10.500s-5.500 4.500-5.500 10.500h11c0-6-5.500-7-5.500-10.500s5.500-4.500 5.500-10.500z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path id="gTop" fill="currentColor"/><path id="gBot" fill="currentColor"/><path id="gFall" d="M10 12.5v9" stroke="currentColor" stroke-width=".9" stroke-dasharray="1.2 1.6"/></svg><b id="glassT"></b></div><button type="button" class="go" id="go">Roll the dice</button><div id="endAsk" hidden><p id="endTxt"></p><button type="button" id="endYes">Yes</button><button type="button" id="endNo">No</button></div></div>
         </div>
 
@@ -421,7 +428,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
         <h2>How to play</h2>
         <p>Ten short rules, in the order you need them. Use the buttons or the arrow keys to move through them.</p>
       </div>
-      <div class="lessons" id="lessons" tabindex="0" aria-label="Rules, one at a time"><article class="lesson" id="lesson-1" aria-label="Rule 1 of 10"><p class="label">Rule 1 of 10</p><h3>The aim</h3><p>Each player sails a fleet of boats. Every boat rounds the marks in number order and then sails home across the chequered line.</p><p>The first player with all boats home wins.</p></article><article class="lesson" id="lesson-2" aria-label="Rule 2 of 10"><p class="label">Rule 2 of 10</p><h3>Setting up</h3><p>Players take turns placing one boat at a time, on the chequered line or behind it. Each boat is pointed at one side of its hex.</p><p>The player who placed first takes the last turn.</p></article><article class="lesson" id="lesson-3" aria-label="Rule 3 of 10"><p class="label">Rule 3 of 10</p><h3>Your turn: three dice</h3><p>Roll three dice. Give each die, whole, to one of your boats. One boat may take more than one die and uses them one after another.</p><p>You do not have to use every die: you may end your turn early, and the dice you leave are lost.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figDice"></g></svg></div></article><article class="lesson" id="lesson-4" aria-label="Rule 4 of 10"><p class="label">Rule 4 of 10</p><h3>Sailing</h3><p>A boat sails exactly the number on the die, in a straight line the way it points.</p><p>It cannot pass through land, another boat or the edge of the board. If the full number does not fit, that die cannot be used to sail that boat.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figSail"></g></svg></div></article><article class="lesson" id="lesson-5" aria-label="Rule 5 of 10"><p class="label">Rule 5 of 10</p><h3>Turning</h3><p>After each sail the boat may turn once for free, to face any side of its hex.</p><p>At any other time, turning a boat costs one die. The number on that die does not matter.</p></article><article class="lesson" id="lesson-6" aria-label="Rule 6 of 10"><p class="label">Rule 6 of 10</p><h3>Rounding the marks</h3><p>Marks are rounded in number order. Each mark has one line, drawn as a faint beam from the mark to the edge of the board, pointing away from the next mark. A boat rounds the mark by sailing across that line with a red mark on its left, or a green mark on its right. Across it the wrong way does not count, and nothing has to be undone.</p><p>A mark is solid. Boats cannot sail through its hex.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figMarks"></g></svg></div></article><article class="lesson" id="lesson-7" aria-label="Rule 7 of 10"><p class="label">Rule 7 of 10</p><h3>Wind, current and choice</h3><p>When a die ends a boat&rsquo;s move on one of these hexes, your conditions marker moves. Hexes a boat only passes over do nothing.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#C95E4A"/><path d="M-10,-4 H6 a4,4 0 1 0 -4,-4 M-10,2 H9 a4,4 0 1 1 -4,4 M-10,8 H-1" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round"/></svg><span>Wind · +1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#2D709C"/><path d="M-11,-5 q4,-4 8,0 t8,0 t6,0 M-11,1 q4,-4 8,0 t8,0 t6,0 M-11,7 q4,-4 8,0 t8,0 t6,0" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/></svg><span>Current · −1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#86507A"/><text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#FFF8E8">?</text></svg><span>Choice · ±1</span></div></div></div></article><article class="lesson" id="lesson-8" aria-label="Rule 8 of 10"><p class="label">Rule 8 of 10</p><h3>The conditions track</h3><p>The marker starts at 0 and runs from −4 to +4. Wind moves it up one step, current moves it down one step, and on a choice hex you decide.</p><p>When it reaches either end you take a movement card and the marker returns to 0.</p><div class="fig"><div class="track" id="trackDemo" aria-hidden="true"></div></div></article><article class="lesson" id="lesson-9" aria-label="Rule 9 of 10"><p class="label">Rule 9 of 10</p><h3>Movement cards</h3><p>A movement card shows a number from 1 to 6 and is used like a die of that number.</p><p>You can keep it and play it in any later turn, in addition to your three dice.</p></article><article class="lesson" id="lesson-10" aria-label="Rule 10 of 10"><p class="label">Rule 10 of 10</p><h3>Finishing</h3><p>A boat that has rounded every mark finishes when it reaches the chequered line. It is then taken off the board. The small tag on a boat shows the number of the mark it still needs next. A chequered tag means only the finish is left.</p><p>The race ends when one player has no boats left on the board.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="3.5" height="3.5" fill="#8F959B"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="#8F959B"/></pattern></defs><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#F7EFDC" stroke="#516B7C" stroke-width="1.2"/><polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="url(#chk)"/></svg><span>Start · Finish</span></div></div></div></article></div>
+      <div class="lessons" id="lessons" tabindex="0" aria-label="Rules, one at a time"><article class="lesson" id="lesson-1" aria-label="Rule 1 of 10"><p class="label">Rule 1 of 10</p><h3>The aim</h3><p>Each player sails a fleet of boats. Every boat rounds the marks in number order and then sails home across the chequered line.</p><p>The first player with all boats home wins.</p></article><article class="lesson" id="lesson-2" aria-label="Rule 2 of 10"><p class="label">Rule 2 of 10</p><h3>Setting up</h3><p>Players take turns placing one boat at a time, on the chequered line or behind it. Each boat is pointed at one side of its hex.</p><p>The player who placed first takes the last turn.</p></article><article class="lesson" id="lesson-3" aria-label="Rule 3 of 10"><p class="label">Rule 3 of 10</p><h3>Your turn: three dice</h3><p>Roll three dice. Give each die, whole, to one of your boats. One boat may take more than one die and uses them one after another.</p><p>You do not have to use every die: you may end your turn early, and the dice you leave are lost.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figDice"></g></svg></div></article><article class="lesson" id="lesson-4" aria-label="Rule 4 of 10"><p class="label">Rule 4 of 10</p><h3>Sailing</h3><p>A boat sails exactly the number on the die, in a straight line the way it points.</p><p>It cannot pass through land, another boat or the edge of the board. If the full number does not fit, that die cannot be used to sail that boat.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figSail"></g></svg></div></article><article class="lesson" id="lesson-5" aria-label="Rule 5 of 10"><p class="label">Rule 5 of 10</p><h3>Turning</h3><p>After each sail the boat may turn once for free, to face any side of its hex.</p><p>At any other time, turning a boat costs one die. The number on that die does not matter.</p></article><article class="lesson" id="lesson-6" aria-label="Rule 6 of 10"><p class="label">Rule 6 of 10</p><h3>Rounding the marks</h3><p>Marks are rounded in number order. Each mark has one line, drawn as a faint beam from the mark to the edge of the board, pointing away from the next mark. A boat rounds the mark by sailing across that line with a red mark on its left, or a green mark on its right. Across it the wrong way does not count, and nothing has to be undone.</p><p>A mark is solid. Boats cannot sail through its hex.</p><div class="fig"><svg viewBox="0 0 300 110" aria-hidden="true"><g id="figMarks"></g></svg></div></article><article class="lesson" id="lesson-7" aria-label="Rule 7 of 10"><p class="label">Rule 7 of 10</p><h3>Wind, current and choice</h3><p>When a die ends a boat&rsquo;s move on one of these hexes, your conditions marker moves. Hexes a boat only passes over do nothing.</p><p>On a choice hex you may draw a circumstance card instead. Squall drives the boat up to two hexes on. Good coaching gives a tactics card. Calm: everyone rolls one die and the highest sails one boat that far. Gear failure holds the boat for a round, unless you give up a card.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#C95E4A"/><path d="M-10,-4 H6 a4,4 0 1 0 -4,-4 M-10,2 H9 a4,4 0 1 1 -4,4 M-10,8 H-1" fill="none" stroke="#FFF8E8" stroke-width="2.2" stroke-linecap="round"/></svg><span>Wind · +1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#2D709C"/><path d="M-11,-5 q4,-4 8,0 t8,0 t6,0 M-11,1 q4,-4 8,0 t8,0 t6,0 M-11,7 q4,-4 8,0 t8,0 t6,0" fill="none" stroke="#FFF8E8" stroke-width="2" stroke-linecap="round"/></svg><span>Current · −1</span></div><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#86507A"/><text x="0" y="8" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="22" fill="#FFF8E8">?</text></svg><span>Choice · ±1</span></div></div></div></article><article class="lesson" id="lesson-8" aria-label="Rule 8 of 10"><p class="label">Rule 8 of 10</p><h3>The conditions track</h3><p>The marker starts at 0 and runs from −4 to +4. Wind moves it up one step, current moves it down one step, and on a choice hex you decide.</p><p>When it reaches either end you take a card, a movement card or a tactics card, and the marker returns to 0.</p><div class="fig"><div class="track" id="trackDemo" aria-hidden="true"></div></div></article><article class="lesson" id="lesson-9" aria-label="Rule 9 of 10"><p class="label">Rule 9 of 10</p><h3>Cards</h3><p>A movement card shows a number from 1 to 6 and is used like a die of that number. You can keep it and play it in any later turn, in addition to your three dice.</p><p>A tactics card is played in your own turn. Cross ahead: sail through one rival boat, which then waits a round. Duck astern: stop one hex short of what blocks you. Quick manoeuvre: turn without spending a die. Bear away: a die counts one more or one less.</p></article><article class="lesson" id="lesson-10" aria-label="Rule 10 of 10"><p class="label">Rule 10 of 10</p><h3>Finishing</h3><p>A boat that has rounded every mark finishes when it reaches the chequered line. It is then taken off the board. The small tag on a boat shows the number of the mark it still needs next. A chequered tag means only the finish is left.</p><p>The race ends when one player has no boats left on the board.</p><div class="fig"><div class="minitiles"><div><svg viewBox="-24 -24 48 48" aria-hidden="true"><defs><pattern id="chk" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="3.5" height="3.5" fill="#8F959B"/><rect x="3.5" y="3.5" width="3.5" height="3.5" fill="#8F959B"/></pattern></defs><polygon points="0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5" fill="#F7EFDC" stroke="#516B7C" stroke-width="1.2"/><polygon points="0,-20 17.3,-10 17.3,10 0,20 -17.3,10 -17.3,-10" fill="url(#chk)"/></svg><span>Start · Finish</span></div></div></div></article></div>
       <div class="lessonnav"><button type="button" id="lessonPrev">Previous</button><span id="lessonCount" aria-live="polite">1 of 10</span><button type="button" id="lessonNext">Next</button></div>
     </div>
   </section>
@@ -746,63 +753,163 @@ setInterval(() => { const g = $('#glass'); if (!g) return;
   g.hidden = false; g.classList.toggle('low', sec <= 10); $('#glassT').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
   $('#gTop').setAttribute('d', f > .01 ? `M${10 - w} ${ys}L${10 + w} ${ys}L10.4 12.3L9.6 12.3Z` : ''); $('#gBot').setAttribute('d', hb > .2 ? `M5.4 23.6L14.6 23.6L10 ${23.6 - hb}Z` : ''); $('#gFall').style.display = left > 0 ? '' : 'none';
   if (sec <= 5 && sec > 0 && sec !== tLast){ tLast = sec; SND.tick(); }
-  if (left <= 0 && !busy){ if (S.phase === 'choice'){ const up = S.P[A()].track >= 0 ? 1 : -1, x = document.querySelector('#choose [data-pick="' + up + '"]'); if (x) x.click(); return; }      // the boat did arrive on the choice hex, so it is still rewarded: the step goes the way the marker already leans
+  if (left <= 0 && !busy){ if (S.phase === 'choice'){ const up = S.P[A()].track >= 0 ? 1 : -1, x = document.querySelector('#choose [data-pick="' + (S.choice === 'gear' ? 'wait' : up) + '"]'); if (x) x.click(); return; }      // the boat did arrive on the choice hex, so it is still rewarded: the step goes the way the marker already leans
     tEnd = 0; SND.bad(); if (window.endNow) window.endNow(); } }, 200);
+/* ---------- cards taken over from Lay Line (Ante, 7 Dec 2026): four tactics cards held in the hand, and four circumstance cards drawn on a choice hex ---------- */
+const TAC = {cross: 'Cross ahead', duck: 'Duck astern', quick: 'Quick manoeuvre', bear: 'Bear away'};
+const TACHELP = {cross: 'Played with a die: the boat may sail through one rival boat in its way, and that boat then waits a round.', duck: 'Played with a die that is blocked: the boat stops one hex short of what is in its way.', quick: 'Turns one of your boats without spending a die.', bear: 'Played with a die: the die counts one more or one less. A 6 may become a 7.'};
+const CIRC = {squall: 'Squall', coach: 'Good coaching', calm: 'Calm', gear: 'Gear failure'};
+let chooseWas = '';
+const tacOf = side => { const P = S.P[side]; return P ? (P.tac || (P.tac = [])) : []; };
+const rndTac = () => Object.keys(TAC)[Math.floor(Math.random() * 4)];
+const drawCirc = () => { const d = ['squall', 'coach', 'gear']; if (S.mode !== 'solo') d.push('calm'); return d[Math.floor(Math.random() * d.length)]; };      // alone on the water Calm would only ever be a gift, so the solo deck leaves it out
+const spendTac = (side, name) => { const t = tacOf(side), i = t.indexOf(name); if (i >= 0) t.splice(i, 1); if (side === 0) S.arm = null; };
+const botName = side => S.mode === 'ghost' ? 'Ghost ' + side : 'The instructor';
+/* a reward card: mostly a movement card, sometimes a tactics card */
+function award(side){ if (!online() && Math.random() < 0.4){ const t = rndTac(); tacOf(side).push(t); return {tac: t}; }
+  const v = rnd(6); if (side === A()) S.dice.push({v, used: false, card: true}); else if (S.mode === 'ghost') S.gc[side].push(v); else S.botCards.push(v); return {v}; }
+const awardText = a => a.tac ? 'a tactics card, ' + TAC[a.tac] + '. ' + TACHELP[a.tac] : 'a movement card, a ' + a.v + '. Play it like a die in any turn.';
+/* a held boat (crossed by Cross ahead, or with a gear failure) takes no die in its owner's next turn */
+function holdStep(side){ for (const b of S.boats) if (b.own === side){ if (b.skip === 'now') delete b.skip; else if (b.skip === 'next') b.skip = 'now'; } }
+function hand(){ const out = [], seen = new Set(); S.dice.forEach((d, i) => { if (d.card && !d.used && !seen.has(d.v)){ seen.add(d.v); out.push({key: 'm:' + i, label: 'movement card ' + d.v}); } });
+  for (const t of new Set(tacOf(0))) out.push({key: 't:' + t, label: TAC[t]}); return out; }
+/* Cross ahead: the way may lead through one rival boat, but may not end on it. Returns that boat, or null */
+function crossPath(b, h, n){ setOcc(b); let x = b.c, hit = null;
+  for (let i = 0; i < n; i++){ x = E.NB[x*6 + h]; if (x < 0 || !C.pass(x)) return null; if (C.occ[x]){ const o = S.boats.find(q => q !== b && q.c === x && !q.done); if (!o || o.own === b.own || hit || i === n - 1) return null; hit = o; } } return hit; }
+function runLen(b, h, n){ setOcc(b); let x = b.c, k = 0; for (let i = 0; i < n; i++){ x = E.NB[x*6 + h]; if (x < 0 || !C.pass(x) || C.occ[x]) return k; k++; } return -1; }      // hexes free before the first thing in the way; -1 when nothing is in the way
+function armTac(name){ S.pend = null;
+  if (name === 'bear') S.arm = S.arm === 'bear+' ? 'bear-' : S.arm === 'bear-' ? null : 'bear+'; else S.arm = S.arm === name ? null : name;
+  if (!S.arm) say('Card put back.', nextMarkText());
+  else if (name === 'bear') say('Bear away: ' + (S.arm === 'bear+' ? 'one more.' : 'one less.'), 'Tap a die: it counts ' + (S.arm === 'bear+' ? 'one more, and a 6 may become a 7' : 'one less') + '. Tap the card again for ' + (S.arm === 'bear+' ? 'one less.' : 'putting it back.'));
+  else say(TAC[name] + ' is ready.', TACHELP[name] + (name === 'quick' ? ' Pick the new heading on the helm.' : ' Tap the die.') + ' Tap the card again to put it back.');
+  render(); }
+const wantsDraw = (side, pref) => pref === 'cond' ? false : pref === 'speed' ? true : Math.abs(S.P[side].track) < 3 && Math.random() < 0.6;      // a computer skipper one step from a card takes the sure step
+/* a computer skipper plans one boat with its dice, and plays one tactics card when that clearly pays */
+function planBoat(b, vals, side, pref){ const tr = S.P[side].track, T = online() ? [] : tacOf(side), run = (vs, free) => E.search(C, b, free, vs, tr, pref);
+  const walk = (p, each) => { const st = {c: b.c, h: b.h, k: b.k, cnt: b.cnt, done: false}; for (const a of p.acts){ if (a.t !== 'sail'){ st.h = a.h; continue; } for (let q = 0; q < a.n && !st.done; q++){ if (!E.step(C, st, a.h)) return false; if (each(st, a, q) === false) return false; } if (st.done) break; } return true; };
+  setOcc(b); let best = {p: run(vals, false), vals}; const base = best.p.score, take = (c, need) => { if (c.p.score <= base - need && c.p.score < best.p.score) best = c; };
+  if (!T.length) return best;
+  if (T.includes('bear')) for (let i = 0; i < vals.length; i++) for (const dv of [1, -1]){ const v = vals[i] + dv; if (v < 1 || v > 7) continue; const vs = vals.slice(); vs[i] = v; take({p: run(vs, false), vals: vs, tac: 'bear'}, 1.5); }
+  if (T.includes('quick')) take({p: run(vals, true), vals, tac: 'quick'}, 1.2);
+  if (T.includes('duck')){ const seen = new Set(); for (let i = 0; i < vals.length; i++) for (let k = 1; k < vals[i]; k++){ if (seen.has(vals[i] * 8 + k)) continue; seen.add(vals[i] * 8 + k); const vs = vals.slice(); vs[i] = k; const p = run(vs, false); let ok = false;
+      walk(p, (st, a, q) => { if (a.n === k && q === k - 1 && !st.done){ const nx = E.NB[st.c*6 + a.h]; if (nx < 0 || !C.pass(nx) || C.occ[nx]) ok = true; } });      // legal only where the shortened sail stops right before something in its way
+      if (ok) take({p, vals: vs, tac: 'duck'}, 2); } }
+  if (T.includes('cross')) for (const o of S.boats){ if (o === b || o.done || o.c < 0 || o.own === side) continue; setOcc(b); C.occ[o.c] = 0; C.memo.clear(); const p = run(vals, false); let through = 0;
+      const ok = walk(p, (st, a, q) => { if (st.c === o.c){ if (q === a.n - 1) return false; through++; } });      // legal only when the line leads through that boat once and no sail ends on it
+      if (ok && through === 1) take({p, vals, tac: 'cross', through: o}, 3); }
+  setOcc(b); return best; }
+/* Calm: everyone still racing rolls one die, and the highest sails one boat that far. Level: all of them sail, in playing order (the computer boats sail before you every round) */
+async function calmEvent(by){ const fleet = S.mode === 'fleet', sides = (fleet ? [1, 0] : S.boats.filter(g => g.ghost).map(g => g.own).concat(0)).filter(q => active(q).length);
+  const r = {}; let max = 0; for (const q of sides){ r[q] = rnd(6); if (r[q] > max) max = r[q]; }
+  const win = sides.filter(q => r[q] === max), nm = q => q === 0 ? 'you' : fleet ? 'the instructor' : 'Ghost ' + q, was = S.phase;
+  let txt = 'Everyone rolls one die: ' + sides.map(q => nm(q) + ' ' + r[q]).join(', ') + '. The highest sails one boat ' + max + (win.length > 1 ? ': ' + list(win.map(nm)) + ' share it, so each of them sails, in playing order.' : ': ' + nm(win[0]) + '.');
+  S.phase = 'bot'; say('Calm.', txt); render(); if (!RM) await sleep(1800);
+  for (const q of win) if (q !== 0){ await calmMove(q, max); if (fleet && !active(1).length){ finish(1); return txt; } }
+  S.phase = was;
+  if (win.includes(0)){ if (by === 0){ S.dice.push({v: max, used: false, card: false}); txt += ' You have an extra die, a ' + max + '.'; } else { const P = S.P[0]; (P.bonus = P.bonus || []).push(max); txt += ' Your ' + max + ' comes with your next roll.'; } }
+  return txt; }
+async function calmMove(side, v){ const g0 = S.boats.find(x => x.own === side), pref = g0 && g0.ghost ? GPREF[g0.pref] : undefined; let best = null;
+  for (const b of active(side)){ if (b.skip === 'now') continue; setOcc(b); const p = E.search(C, b, false, [v], S.P[side].track, pref), gain = E.rem(C, b) - E.rem(C, p.end); if (p.acts.some(a => a.t === 'sail') && (!best || gain > best.gain)) best = {b, p, gain}; }
+  setOcc(); if (!best) return; const b = best.b;
+  for (const a of best.p.acts){ if (a.t === 'turn'){ b.h = a.h; render(); continue; } await moveBoat(b, a.h, a.n);
+    if (b.done){ if (b.ghost) b.fin = S.rolls; break; }
+    if (b.ghost) ghostLand(b); else { const r = land(b, side); if (r.q) bump(side, r.q, ''); } }
+  if (!b.done && best.p.finalH != null) b.h = best.p.finalH; if (b.ghost) b.t = [b.c]; render(); }
+/* the instructor draws a circumstance card */
+async function botCirc(b, side){ const card = drawCirc(), nm = botName(side); let n = ' ' + nm + ' drew a circumstance card: ' + CIRC[card] + '.';
+  say(nm + ' draws ' + CIRC[card] + '.', ''); render(); if (!RM) await sleep(900);
+  if (card === 'coach') tacOf(side).push(rndTac());
+  else if (card === 'gear'){ if (S.botCards.length){ S.botCards.sort((x, y) => x - y); S.botCards.shift(); n += ' A movement card paid for the repair.'; } else if (tacOf(side).length){ tacOf(side).pop(); n += ' A tactics card paid for the repair.'; } else { b.skip = 'next'; n += ' That boat waits a round.'; } }
+  else if (card === 'squall'){ const c0 = b.c; await moveBoat(b, b.h, 2); if (b.c !== c0 && !b.done){ const r = land(b, side); if (r.q) bump(side, r.q, ''); } }
+  else if (card === 'calm') n += ' ' + await calmEvent(side);
+  return n; }
+/* your own answer on a choice hex, or to a gear failure */
+async function choosePick(k){ const tail = () => liveDice().length ? ' Then use your next die.' : ' End your turn when you are ready.';
+  if (S.choice === 'gear'){ const b = S.boats[S.choiceB] || sel(); S.choice = null; S.phase = 'turn';
+    if (k === 'wait'){ b.skip = 'next'; say('Gear failure.', 'This boat is in for repairs: it takes no die in your next turn.' + tail()); }
+    else if (k.startsWith('m:')){ const d = S.dice[+k.slice(2)]; if (!d || !d.card || d.used){ S.choice = 'gear'; S.phase = 'choice'; return render(); } S.dice.splice(+k.slice(2), 1); say('Repaired.', 'You gave up movement card ' + d.v + ', so the boat sails on as normal.' + tail()); }
+    else { spendTac(0, k.slice(2)); say('Repaired.', 'You gave up ' + TAC[k.slice(2)] + ', so the boat sails on as normal.' + tail()); }
+    return render(); }
+  if (k === '1' || k === '-1'){ const d = +k; S.choice = null;
+    const note = bump(A(), d, d > 0 ? 'Counted as wind: +1 on your track.' : 'Counted as current: −1 on your track.');
+    S.phase = 'turn'; say('Sailed to ' + LBL(sel().c) + '.', note + (liveDice().length ? ' This boat may turn once for free now. Then use your next die.' : ' Set headings for the next turn, then end your turn.')); return render(); }
+  if (k !== 'draw' || online()) return;
+  const b = sel(), card = drawCirc(); S.choice = null; S.phase = 'turn'; SND.card();
+  if (card === 'coach'){ const t = rndTac(); tacOf(0).push(t); say('Good coaching.', 'You draw a tactics card: ' + TAC[t] + '. ' + TACHELP[t] + tail()); return render(); }
+  if (card === 'gear'){ if (hand().length){ S.phase = 'choice'; S.choice = 'gear'; S.choiceB = S.sel; say('Gear failure.', 'This boat must wait a round for repairs, unless you give up one card from your hand.'); }
+    else { b.skip = 'next'; say('Gear failure.', 'This boat is in for repairs: it takes no die in your next turn.' + tail()); } return render(); }
+  if (card === 'squall'){ say('Squall!', 'The squall drives this boat up to two hexes straight on.'); render(); if (!RM) await sleep(700); const c0 = b.c, evs = await moveBoat(b, b.h, 2);
+    if (b.c === c0){ say('Squall.', 'There was no room ahead, so the boat stayed where it was.' + tail()); return render(); } return arrived(b, evs, evs.steps.length, 'A squall drove this boat on.'); }
+  const txt = await calmEvent(0); if (S.phase === 'done') return; say('Calm.', txt + tail()); render(); }
 function roll(note){
   tEnd = S.timer ? Date.now() + S.timer * 1000 : 0; tLast = 0;
-  SND.roll(); S.rolls++; S.pend = null; S.boats.forEach(b => { if (b.own === A() && !(online() && b.t.length < 2)) b.free = false; });
+  SND.roll(); S.rolls++; S.pend = null; S.arm = null; if (!online()) holdStep(A()); S.boats.forEach(b => { if (b.own === A() && !(online() && b.t.length < 2)) b.free = false; });
   if (online()){ S.dice = S.P[A()].cards.map(v => ({v, used: false, card: true})); S.P[A()].cards = []; }
   if (!sel() || sel().done || sel().own !== A()) S.sel = S.boats.findIndex(b => b.own === A() && !b.done);
+  if (sel() && sel().skip === 'now'){ const j = S.boats.findIndex(b => b.own === A() && !b.done && b.skip !== 'now'); if (j >= 0) S.sel = j; }
   let vals;
   if (S.mode === 'solo'){ setOcc(sel()); const p = E.search(C, sel(), false, null, S.P[0].track); vals = p.acts.map(a => a.t === 'sail' ? a.n : rnd(3)); while (vals.length < 3) vals.push(rnd(6)); vals.sort(() => Math.random() - 0.5); }
   else vals = [rnd(6), rnd(6), rnd(6)];
   { const P = S.P[A()]; if (P) P.tot = (P.tot || 0) + vals.reduce((a, v) => a + v, 0); }      // dice counter: the total of every die this player has rolled
   S.dice = vals.map(v => ({v, used: false, card: false})).concat(S.dice.filter(d => d.card && !d.used));   // dice first: a movement card is the last thing a ring or tap reaches for
+  { const P = S.P[A()]; if (!online() && P && P.bonus && P.bonus.length){ for (const v of P.bonus) S.dice.push({v, used: false, card: false}); note = (note ? note + ' ' : '') + 'The calm left you an extra die: a ' + list(P.bonus) + '.'; P.bonus = []; } }
+  if (!online() && S.boats.some(b => b.own === A() && b.skip === 'now' && !b.done)) note = (note ? note + ' ' : '') + (one() ? 'Your boat is held this round: it takes no die.' : 'One of your boats is held this round: it takes no die.');
   S.phase = 'turn'; fresh = true;
   const intro = one() ? 'Tap a die to sail that many hexes straight ahead. Turning with the helm costs a die, but after each sail one turn is free.' : 'Tap one of your boats to select it, then tap a die to sail it. Turning with the helm costs a die, but after each sail that boat turns once for free.';
   say('You rolled ' + list(vals) + '.', (note ? note + ' ' : '') + (S.rolls === 1 ? intro : nextMarkText()));
   setOcc(); render(); fresh = false;
 }
 function bump(side, delta, note){ const P = S.P[side]; P.track += delta; if (side === A()) (delta > 0 ? SND.up : SND.down)();
-  if (Math.abs(P.track) >= 4){ const v = rnd(6); P.track = 0; if (side === A()) setTimeout(SND.card, 260);
-    if (side === A()){ S.dice.push({v, used: false, card: true}); note += ' Your marker reached the end of the track: you draw a movement card, a ' + v + '. Play it like a die in any turn.'; }
-    else { S.botCards.push(v); note += ' The instructor drew a movement card.'; } }
+  if (Math.abs(P.track) >= 4){ P.track = 0; const a = award(side);
+    if (side === A()){ setTimeout(SND.card, 260); note += ' Your marker reached the end of the track: you draw ' + awardText(a); }
+    else note += ' ' + botName(side) + ' drew a ' + (a.tac ? 'tactics' : 'movement') + ' card.'; }
   return note; }
 /* what the hex a boat has just landed on does */
 function land(b, side){ const P = S.P[side], kd = E.kind[b.c], spot = P.lk.find(s => !s.used && s.c === b.c), up = P.track >= 0 ? 1 : -1;
-  if (spot){ spot.used = true; const v = rnd(6);      /* Local knowledge: the card is revealed and pays a movement card straight away. The conditions track is not touched. */
-    if (side === A()){ SND.card(); S.dice.push({v, used: false, card: true}); return {note: 'Local knowledge at ' + LBL(b.c) + ': your secret spot is revealed and you draw a movement card, a ' + v + '. Play it like a die in any turn.'}; }
-    S.botCards.push(v); return {note: 'The instructor revealed a secret spot at ' + LBL(b.c) + ' and drew a movement card.'}; }
-  if (kd === 'q'){ if (side === A()) return {choice: 'q'}; return {note: bump(1, up, '')}; }
+  if (spot){ spot.used = true; const a = award(side);      /* Local knowledge: the card is revealed and pays a card straight away. The conditions track is not touched. */
+    if (side === A()){ SND.card(); return {note: 'Local knowledge at ' + LBL(b.c) + ': your secret spot is revealed and you draw ' + awardText(a)}; }
+    return {note: 'The instructor revealed a secret spot at ' + LBL(b.c) + ' and drew a card.'}; }
+  if (kd === 'q'){ if (side === A()) return {choice: 'q'}; return {q: up}; }      /* a computer skipper: the caller decides between the sure step (q, the way its marker leans) and a circumstance card */
   if (kd === 'w') return {note: bump(side, 1, side === A() ? 'Landed on wind: +1 on your track.' : '')};
   if (kd === 'c') return {note: bump(side, -1, side === A() ? 'Landed on current: −1 on your track.' : '')};
   return {note: ''}; }
-async function moveBoat(b, h, n){ setOcc(b); b.h = h; const evs = [], steps = []; busy = true;
-  for (let s = 0; s < n; s++){ const ev = E.step(C, b, h); if (!ev) break; b.t.push(b.c); steps.push(b.c); if (b.t.length > 12) b.t.shift(); if (ev > 1) evs.push(ev); SND.step(); render(); if (!RM) await sleep(280); if (b.done) break; }
+async function moveBoat(b, h, n, through){ setOcc(b); b.h = h; const evs = [], steps = []; busy = true;      // through: with Cross ahead, the one rival boat this move may pass
+  for (let s = 0; s < n; s++){ if (through) C.occ[through.c] = 0; const ev = E.step(C, b, h); if (!ev) break; b.t.push(b.c); steps.push(b.c); if (b.t.length > 12) b.t.shift(); if (ev > 1) evs.push(ev); SND.step(); render(); if (!RM) await sleep(280); if (b.done) break; }
   if (S.mode === 'online') S.last = {n: ((S.last && S.last.n) || 0) + 1, bi: S.boats.indexOf(b), h, path: steps};
-  busy = false; setOcc(); return evs; }
-async function sailWith(i, heading){
-  const b = sel(), d = S.dice[i]; d.used = true; if (d.card) S.played.push(d.v);
-  const evs = await moveBoat(b, heading == null ? b.h : heading, d.v); b.free = true;
+  busy = false; setOcc(); evs.steps = steps; return evs; }
+function arrived(b, evs, n, extra){
   const more = liveDice().length ? 'This boat may turn once for free now. Then use your next die.' : 'Set headings for the next turn (free for a boat that just sailed), then end your turn.';
   if (b.done){ if (one()) return finish(0); const left = active(A()).length; if (!left) return finish(A());
     SND.home(); S.sel = S.boats.findIndex(x => x.own === A() && !x.done); say('One boat home. ' + left + ' to go.', more); return render(); }
   if (evs.includes(2)){ SND.mark(); say('Mark ' + b.k + ' rounded.', nextMarkText(b)); }
   else if (E.kind[b.c] === 'f' && b.k < C.nM){ SND.bad(); say('Not finished: mark ' + (b.k + 1) + ' first.', 'This boat is on the line but has not rounded mark ' + (b.k + 1) + '. It is ' + SIDE[C.marks[b.k].side] + '. The tag on each boat shows the mark it needs next.'); }
-  else say('Sailed ' + d.v + ' to ' + LBL(b.c) + '.', more);
+  else say('Sailed ' + n + ' to ' + LBL(b.c) + '.', more);
   const r = land(b, A());
-  if (r.choice === 'q'){ S.phase = 'choice'; S.choice = 'q'; say('A choice hex.', 'Your ' + d.v + ' ended on a choice hex. Which way should it count on your conditions track?'); }
+  if (r.choice === 'q'){ S.phase = 'choice'; S.choice = 'q'; say('A choice hex.', online() ? 'This move ended on a choice hex. Which way should it count on your conditions track?' : 'Count it as wind, count it as current, or draw a circumstance card. Squall and Good coaching help; Calm and Gear failure may not.'); }
   else if (r.note) S.sub = r.note + ' ' + S.sub;
+  if (extra) S.sub = extra + ' ' + S.sub;
   render();
+}
+async function sailWith(i, heading, o){ o = o || {};
+  const b = sel(), d = S.dice[i], n = o.n || d.v; d.used = true; if (d.card) S.played.push(d.v);
+  const evs = await moveBoat(b, heading == null ? b.h : heading, n, o.through); b.free = true; let extra = '';
+  if (o.tac === 'cross'){ if (evs.steps.includes(o.through.c)){ o.through.skip = 'next'; spendTac(0, 'cross'); extra = 'Cross ahead: you sailed through ' + (o.through.ghost ? 'Ghost ' + o.through.own : 'a grey boat') + ', and it waits a round.'; } else S.arm = null; }
+  else if (o.tac){ spendTac(0, o.tac); extra = o.tac === 'duck' ? 'Duck astern: your ' + d.v + ' stopped one hex short.' : 'Bear away: your ' + d.v + ' counted as ' + n + '.'; }
+  arrived(b, evs, n, extra);
 }
 function useDie(i){
   if (busy || S.phase !== 'turn' || !mine()) return; const d = S.dice[i], b = sel(); if (!d || d.used || !b || b.done) return;
   if (S.pend != null){ d.used = true; if (d.card) S.played.push(d.v); b.h = S.pend; S.pend = null; b.free = false; say('Turned to face ' + HEAD[b.h] + '.', 'That cost your ' + d.v + '.' + (liveDice().length ? '' : ' End your turn when you are ready.')); return render(); }
-  if (pathFor(b, b.h, d.v)) return sailWith(i);
+  if (b.skip === 'now'){ say('This boat is held this round.', 'It takes no die this turn.' + (one() ? ' End your turn; it sails again next round.' : ' Give the die to another boat.')); return render(); }
+  const arm = online() ? null : S.arm; let n = d.v;
+  if (arm === 'bear+' || arm === 'bear-'){ n = d.v + (arm === 'bear+' ? 1 : -1); if (n < 1 || n > 7){ say('Bear away does not work here.', 'A 1 cannot count one less. Tap the card to change it, or pick another die.'); return render(); } }
+  if (arm === 'cross'){ const o = crossPath(b, b.h, n); if (o) return sailWith(i, null, {through: o, tac: 'cross'}); }
+  if (pathFor(b, b.h, n)) return sailWith(i, null, n !== d.v ? {n, tac: 'bear'} : null);
+  if (arm === 'duck'){ const k = runLen(b, b.h, n); if (k >= 1) return sailWith(i, null, {n: k, tac: 'duck'}); }
   if (b.free){
-    if (![0,1,2,3,4,5].some(h => pathFor(b, h, d.v)) && one()){ d.used = true; say('No room for a ' + d.v + '.', 'From here a ' + d.v + ' is blocked in every direction, so that die is spent.'); return render(); }
-    say('A ' + d.v + ' is blocked on this heading.', 'This boat\'s turn of the helm is free right now. Pick another heading and try again' + (!one() ? ', or give the die to another boat.' : '.'));
-  } else say('A ' + d.v + ' is blocked on this heading.', (!one() ? 'Give it to another boat, use another die, ' : 'Use another die, ') + 'or turn with the helm, which costs a die.');
+    if (![0,1,2,3,4,5].some(h => pathFor(b, h, n)) && one() && !tacOf(0).length){ d.used = true; say('No room for a ' + n + '.', 'From here a ' + n + ' is blocked in every direction, so that die is spent.'); return render(); }
+    say('A ' + n + ' is blocked on this heading.', 'This boat\'s turn of the helm is free right now. Pick another heading and try again' + (!one() ? ', or give the die to another boat.' : '.'));
+  } else say('A ' + n + ' is blocked on this heading.', (!one() ? 'Give it to another boat, use another die, ' : 'Use another die, ') + 'or turn with the helm, which costs a die.');
   render();
 }
 function helm(h){ SND.turn();
@@ -810,6 +917,7 @@ function helm(h){ SND.turn();
   const b = sel(); if (busy || !b || b.c < 0 || b.done || S.phase === 'done' || S.phase === 'choice' || S.phase === 'bot') return;
   if (S.phase !== 'turn' || b.free){ b.h = h; S.pend = null; return render(); }
   if (h === b.h){ S.pend = null; return render(); }
+  if (!online() && S.arm === 'quick'){ b.h = h; S.pend = null; spendTac(0, 'quick'); say('Quick manoeuvre.', 'Turned to face ' + HEAD[h] + ' without spending a die.'); return render(); }
   if (!S.dice.some(d => !d.used)){ say('No dice left.', 'A turn of the helm costs a die unless that boat has just sailed. End your turn.'); return render(); }
   S.pend = h; say('Turn to face ' + HEAD[h] + '?', 'Tap the die you want to spend on the turn. Tap the current heading to cancel.'); render();
 }
@@ -833,7 +941,7 @@ function finish(side){ S.winner = side; (S.mode === 'fleet' && side !== 0 ? SND.
 }
 /* share a set of dice among one side's boats: try every split, plan each boat, prefer bringing the last boat along */
 function allocate(side, vals){
-  const boats = active(side); if (!boats.length) return [];
+  const boats = active(side).filter(b => b.skip !== 'now'); if (!boats.length) return [];
   const cache = new Map(), n = vals.length, nb = boats.length; let best = null;
   const plan = (bi, vs) => { const key = bi + ':' + vs.slice().sort().join(''); let p = cache.get(key);
     if (!p){ const b = boats[bi]; setOcc(b); p = E.search(C, b, side === A() && b.free, vs, S.P[side].track); cache.set(key, p); } return p; };
@@ -844,20 +952,31 @@ function allocate(side, vals){
   setOcc(); return best.groups.map((g, bi) => ({b: boats[bi], vals: g})).filter(g => g.vals.length);
 }
 async function botTurn(){
-  S.phase = 'bot'; S.pend = null; const shown = [rnd(6), rnd(6), rnd(6)], vals = shown.slice(); S.P[1].tot = (S.P[1].tot || 0) + shown[0] + shown[1] + shown[2]; if (S.botCards.length){ vals.push(S.botCards.shift()); S.played.push(vals[3]); }
+  S.phase = 'bot'; S.pend = null; S.arm = null; holdStep(1); const shown = [rnd(6), rnd(6), rnd(6)], vals = shown.slice(); S.P[1].tot = (S.P[1].tot || 0) + shown[0] + shown[1] + shown[2]; if (S.botCards.length){ vals.push(S.botCards.shift()); S.played.push(vals[3]); }
   say('The instructor rolled ' + list(shown) + '.', vals.length > 3 ? 'And plays a movement card, a ' + vals[3] + '.' : 'Watch the grey boats.'); render(); if (!RM) await sleep(1200);
   let notes = '';
-  for (const g of allocate(1, vals)){ const b = g.b; if (b.done) continue; setOcc(b); const p = E.search(C, b, false, g.vals, S.P[1].track);
+  for (const g of allocate(1, vals)){ const b = g.b; if (b.done) continue; const pl = planBoat(b, g.vals, 1), p = pl.p, lastSail = p.acts.filter(a => a.t === 'sail').pop(); let blown = false;
+    if (pl.tac){ spendTac(1, pl.tac); if (pl.through) pl.through.skip = 'next'; notes += ' The instructor played ' + TAC[pl.tac] + (pl.through ? ': a grey boat sailed through one of yours, and your boat waits a round.' : '.');
+      say('The instructor plays ' + TAC[pl.tac] + '.', TACHELP[pl.tac]); render(); if (!RM) await sleep(1100); }
     for (const a of p.acts){
       if (a.t === 'turn'){ b.h = a.h; render(); if (!RM) await sleep(600); }
-      else { await moveBoat(b, a.h, a.n); if (b.done) break; const r = land(b, 1); if (r.note) notes += ' ' + r.note; if (!RM) await sleep(600); } }
-    if (!b.done && p.finalH != null) b.h = p.finalH; render();
+      else { await moveBoat(b, a.h, a.n, pl.through); if (b.done) break; const r = land(b, 1);
+        if (r.q){ if (a === lastSail && wantsDraw(1)){ const c0 = b.c; notes += await botCirc(b, 1); if (S.phase === 'done') return; blown = b.c !== c0; } else notes += bump(1, r.q, ''); }      // the instructor only gambles on a card with a boat's last die, so a squall cannot upset the rest of its plan
+        else if (r.note) notes += ' ' + r.note; if (!RM) await sleep(600); } }
+    if (!b.done && p.finalH != null && !blown) b.h = p.finalH; render();
     if (!active(1).length) return finish(1); }
   roll('The instructor rolled ' + list(shown) + (vals.length > 3 ? ' and played a ' + vals[3] + ' card.' : '.') + notes);
 }
 /* the six ghosts sail before you each round. Each rolls three dice of its own, plays a card if it holds one, and takes the best line it can find past the other boats; ghosts block and are blocked like any boat. They are planned one after another and shown moving together. */
-function ghostLand(g){ const P = S.P[g.own], kd = E.kind[g.c]; if (kd === 'w') P.track++; else if (kd === 'c') P.track--; else if (kd === 'q') P.track += P.track >= 0 ? 1 : -1; else return;
-  if (Math.abs(P.track) >= 4){ P.track = 0; S.gc[g.own].push(rnd(6)); } }
+function ghostLand(g, last, frames, snap){ const P = S.P[g.own], kd = E.kind[g.c]; if (kd === 'w') P.track++; else if (kd === 'c') P.track--;
+  else if (kd === 'q'){ if (last && frames && wantsDraw(g.own, g.pref)) return ghostCirc(g, frames, snap); P.track += P.track >= 0 ? 1 : -1; } else return;
+  if (Math.abs(P.track) >= 4){ P.track = 0; award(g.own); } }
+/* a ghost draws a circumstance card with its last die. It is worked out with the ghost's plan; a Calm is played once all the ghosts have sailed */
+function ghostCirc(g, frames, snap){ const card = drawCirc(); g.drew = card;
+  if (card === 'coach') tacOf(g.own).push(rndTac());
+  else if (card === 'gear'){ if (S.gc[g.own].length) S.gc[g.own].shift(); else if (tacOf(g.own).length) tacOf(g.own).pop(); else g.skip = 'next'; }
+  else if (card === 'squall'){ for (let q = 0; q < 2; q++){ if (!E.step(C, g, g.h)) break; frames.push(snap(g)); if (g.done) break; } if (!g.done) ghostLand(g); }
+  else if (card === 'calm') S.calmQ = (S.calmQ || 0) + 1; }
 /* standings: who is ahead, by boats home and by the hexes the rest still have to sail. The leader's theme is the music */
 function standings(){ if (!S || one() && S.mode !== 'ghost' || S.phase === 'lobby' || S.phase === 'place' || !S.boats.length || S.boats.some(b => b.c < 0 && !b.done)) return [];
   const sides = S.mode === 'online' ? S.seats.map((x, i) => i).filter(i => !gone(i)) : S.mode === 'fleet' ? [0, 1] : [...new Set(S.boats.map(b => b.own))];
@@ -879,24 +998,33 @@ let ghostFast = false;
 async function ghostTurn(){
   S.phase = 'bot'; S.pend = null; say('The ghosts are sailing.', 'Six ghosts, each with three dice of its own.'); busy = true; render();
   const round = S.rolls + 1, plans = [], snap = g => ({c: g.c, h: g.h, k: g.k, cnt: g.cnt, done: g.done});
-  for (const g of S.boats){ if (!g.ghost || g.done) continue; const vals = [rnd(6), rnd(6), rnd(6)]; S.P[g.own].tot = (S.P[g.own].tot || 0) + vals[0] + vals[1] + vals[2]; if (S.gc[g.own].length) vals.push(S.gc[g.own].shift());
-    setOcc(g); const p = E.search(C, g, false, vals, S.P[g.own].track, GPREF[g.pref]), start = snap(g), frames = [];
+  S.arm = null;
+  for (const g of S.boats){ if (!g.ghost || g.done) continue; holdStep(g.own); const vals = [rnd(6), rnd(6), rnd(6)]; S.P[g.own].tot = (S.P[g.own].tot || 0) + vals[0] + vals[1] + vals[2];
+    if (g.skip === 'now'){ plans.push({g, start: snap(g), frames: [], end: snap(g), vals, held: true}); continue; }      // a held ghost takes no die this round
+    if (S.gc[g.own].length) vals.push(S.gc[g.own].shift());
+    const pl = planBoat(g, vals, g.own, GPREF[g.pref]), p = pl.p, start = snap(g), frames = [], lastSail = p.acts.filter(a => a.t === 'sail').pop();
+    if (pl.tac){ spendTac(g.own, pl.tac); if (pl.through) pl.through.skip = 'next'; }
+    setOcc(g); if (pl.through){ C.occ[pl.through.c] = 0; C.memo.clear(); }
     for (const a of p.acts){ if (g.done) break;
       if (a.t === 'turn'){ g.h = a.h; frames.push(snap(g)); continue; }
       let moved = 0; for (let s = 0; s < a.n; s++){ if (!E.step(C, g, a.h)) break; moved++; frames.push(snap(g)); if (g.done) break; }
-      if (!g.done && moved === a.n) ghostLand(g); }
-    if (g.done) g.fin = round; else if (p.finalH != null) g.h = p.finalH;
-    plans.push({g, start, frames, end: snap(g), vals: vals.slice(0, 3), card: vals[3]}); }
+      if (!g.done && moved === a.n) ghostLand(g, a === lastSail, frames, snap); }
+    const drew = g.drew; delete g.drew;
+    if (g.done) g.fin = round; else if (p.finalH != null && drew !== 'squall') g.h = p.finalH;
+    plans.push({g, start, frames, end: snap(g), vals: vals.slice(0, 3), card: vals[3], tac: pl.tac, through: pl.through, drew}); }
   for (const pl of plans) Object.assign(pl.g, pl.start);      // show them all sailing at once, from where they stood
   render(); ghostFast = false; const wait = ms => RM || ghostFast ? null : sleep(ms), STYLE = {speed: 'It sails the shortest line.', cond: 'It hunts wind and current for cards.', bal: 'It weighs the line against the conditions.'};
   for (const pl of plans){      // one ghost at a time, at walking pace, with its dice in the message row; a tap on the board runs the rest of the round through
-    say('Ghost ' + pl.g.own + ' rolled ' + list(pl.vals) + (pl.card ? ', and plays a card: ' + pl.card : '') + '.', STYLE[pl.g.pref] || ''); S.sel = S.boats.indexOf(pl.g); render(); await wait(650);
+    say('Ghost ' + pl.g.own + (pl.held ? ' is held this round.' : ' rolled ' + list(pl.vals) + (pl.card ? ', and plays a card: ' + pl.card : '') + '.'), pl.held ? 'It takes no die.' : (pl.tac ? 'It plays ' + TAC[pl.tac] + (pl.through ? (pl.through.own === 0 ? ': it sails through your boat, and your boat waits a round. ' : ': it sails through Ghost ' + pl.through.own + '. ') : '. ') : '') + (STYLE[pl.g.pref] || '')); S.sel = S.boats.indexOf(pl.g); render(); await wait(pl.tac ? 1100 : 650);
     for (const f of pl.frames){ const turn = f.c === pl.g.c; Object.assign(pl.g, f); if (!ghostFast && !turn) SND.step(); render(); await wait(turn ? 320 : 210); }
+    if (pl.drew && !pl.end.done){ say('Ghost ' + pl.g.own + ' drew ' + CIRC[pl.drew] + '.', pl.drew === 'calm' ? 'Everyone rolls once the ghosts have sailed.' : ''); render(); await wait(700); }
     if (pl.end.done){ say('Ghost ' + pl.g.own + ' is home.', ''); render(); await wait(500); } await wait(280); }
   S.sel = 0;
   for (const pl of plans){ Object.assign(pl.g, pl.end); pl.g.t = [pl.g.c]; }
-  busy = false; setOcc(); const home = S.boats.filter(g => g.ghost && g.done).length;
-  roll('You are ' + ORD(ghostRank()) + ' of ' + (NGHOST + 1) + (home ? '; ' + home + (home === 1 ? ' ghost is' : ' ghosts are') + ' home.' : '.'));
+  busy = false; setOcc(); let calmNote = '';
+  while (S.calmQ > 0){ S.calmQ--; calmNote += ' Calm. ' + await calmEvent(-1); } delete S.calmQ; S.phase = 'bot';
+  const home = S.boats.filter(g => g.ghost && g.done).length;
+  roll('You are ' + ORD(ghostRank()) + ' of ' + (NGHOST + 1) + (home ? '; ' + home + (home === 1 ? ' ghost is' : ' ghosts are') + ' home.' : '.') + calmNote);
 }
 
 /* ---------- sound: three old songs of the coast in 8-bit, in three tempos (calm, racing, final leg), race effects and the committee announcement ---------- */
@@ -1241,6 +1369,8 @@ function drawBoard(){
       + '</g>' + (S.phase === 'place' || S.phase === 'lobby' ? '' : (() => { const nx = x.k < C.nM ? C.marks[x.k] : null;      // a tag on every boat: the number of the mark it rounds next, in that mark's colour, or a chequered tag once only the finish is left
           return `<g pointer-events="none" transform="translate(12 -13)"><circle r="6.4" fill="${nx ? (nx.side === 'red' ? '#B3262E' : '#1E7B4F') : '#14293A'}" stroke="${'#FFF8E8'}" stroke-width="${1.2}"/>` + (nx ? `<text y="3.2" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="8.6" fill="#FFF8E8">${x.k + 1}</text>` : '<path d="M-3.4,-3.4h3.4v3.4h-3.4zM0,0h3.4v3.4h-3.4z" fill="#FFF8E8"/>') + '</g>'; })())
       + '</g>'; });
+  S.boats.forEach(x => { if (!x.skip || x.c < 0 || x.done) return;      // a held boat carries a pause badge
+    o += `<g pointer-events="none" transform="translate(${E.X[x.c] - 12} ${E.Y[x.c] - 13})"><circle r="6.4" fill="#86507A" stroke="#FFF8E8" stroke-width="1.2"/><path d="M-2.1,-2.7v5.4M2.1,-2.7v5.4" stroke="#FFF8E8" stroke-width="1.8" stroke-linecap="round"/></g>`; });
   if (BEGIN && S.phase === 'turn' && !busy && S.pend == null && live && my){ const seen = new Set();      // landing rings: beginner level only
     S.dice.forEach((d, i) => { if (d.used || seen.has(d.v)) return; seen.add(d.v);
       for (let h = 0; h < 6; h++){ if (h !== b.h && !b.free) continue; const p = pathFor(b, h, d.v); if (!p) continue; const c = p[p.length - 1], alt = h !== b.h;
@@ -1263,6 +1393,13 @@ function drawBoard(){
 function drawDesk(){
   const b = sel(), fleet = S.mode === 'fleet', on = online(), my = mine(), live = b && b.c >= 0 && !b.done;
   const tx = on ? onlineText() : [S.main, S.sub]; $('#msgMain').textContent = tx[0]; $('#msgSub').textContent = tx[1]; tickSet(tx[0], tx[1]); $('.desk .status').classList.toggle('shut', stShut === tx[0] + '|' + tx[1]); $('#choose').hidden = S.phase !== 'choice' || !my;
+  if (S.phase === 'choice' && my){ const h = S.choice === 'gear' ? hand().map(x => `<button type="button" class="k" data-pick="${x.key}">Give up ${esc(x.label)}</button>`).join('') + '<button type="button" class="c" data-pick="wait">The boat waits a round</button>'
+      : '<button type="button" class="w" data-pick="1">Count it as wind · +1</button><button type="button" class="c" data-pick="-1">Count it as current · −1</button>' + (on ? '' : '<button type="button" class="k" data-pick="draw">Draw a card</button>');
+    if (chooseWas !== h){ chooseWas = h; $('#choose').innerHTML = h; } }
+  { const el = $('#tacs'), t = on || !selected() || !S.P[0] ? [] : tacOf(0); let h = '';      // the tactics cards in your hand: tap one to play it with your next die or turn
+    for (const name of new Set(t)){ const n = t.filter(x => x === name).length, isOn = !!S.arm && S.arm.startsWith(name);
+      h += `<button type="button" class="tac${isOn ? ' on' : ''}" data-tac="${name}" title="${esc(TACHELP[name])}" aria-pressed="${isOn}" ${S.phase !== 'turn' || !my ? 'disabled' : ''}>${TAC[name]}${name === 'bear' && isOn ? (S.arm === 'bear+' ? ' +1' : ' −1') : ''}${n > 1 ? ' ×' + n : ''}</button>`; }
+    if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.hidden = !h; }
   { const sl = selected(); $('#mSel').hidden = sl; $('#mGame').hidden = !sl; if (!sl) $('#exitAsk').hidden = true; $('#exitB').hidden = !$('#exitAsk').hidden; $('#exitB').disabled = $('#exitYes').disabled = busy || S.phase === 'bot';
     document.querySelectorAll('#menu [data-cont]').forEach(x => { x.disabled = !SAVED[x.dataset.cont]; }); document.querySelectorAll('#mMarks button').forEach(x => x.classList.toggle('on', +x.dataset.n === MARKN)); document.querySelectorAll('#mTimer button').forEach(x => x.classList.toggle('on', +x.dataset.t === TIMER)); document.querySelectorAll('#mLevel button').forEach(x => x.classList.toggle('on', (x.dataset.l === '1') === BEGIN));
     const gb = ghostBest(); $('#ghostBest').textContent = gb ? 'today ' + gb.rolls : ''; }
@@ -1274,7 +1411,7 @@ function drawDesk(){
   $('#fleetP').hidden = !fleet && !(on && S.phase !== 'lobby'); $('#lobbyP').hidden = !(on && synced && S.phase === 'lobby'); if (on) drawOnline();
   if (fleet){ const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let n = 0, f = '<div class="fl"><span class="who">Your fleet · first fleet home wins</span>';
     S.boats.forEach((x, i) => { if (x.own === 0) f += `<button type="button" class="chip${i === S.sel ? ' on' : ''}${x.done ? ' home' : ''}" data-boat="${i}" ${x.done || x.c < 0 ? 'disabled' : ''}>Boat ${++n}<small>${st(x)}</small></button>`; });
-    f += '</div><div class="fl"><span class="who">Instructor · track ' + (S.P[1].track > 0 ? '+' + S.P[1].track : S.P[1].track < 0 ? '−' + (-S.P[1].track) : '0') + ' · ' + S.botCards.length + (S.botCards.length === 1 ? ' card' : ' cards') + ' · ' + S.P[1].lk.filter(s => !s.used).length + ' spots</span>'; n = 0;
+    f += '</div><div class="fl"><span class="who">Instructor · track ' + (S.P[1].track > 0 ? '+' + S.P[1].track : S.P[1].track < 0 ? '−' + (-S.P[1].track) : '0') + ' · ' + (S.botCards.length + tacOf(1).length) + (S.botCards.length + tacOf(1).length === 1 ? ' card' : ' cards') + ' · ' + S.P[1].lk.filter(s => !s.used).length + ' spots</span>'; n = 0;
     S.boats.forEach(x => { if (x.own === 1) f += `<span class="chip bot${x.done ? ' home' : ''}">Grey ${++n}<small>${st(x)}</small></span>`; });
     f += '</div>';
     $('#fleets').innerHTML = f; }
@@ -1311,7 +1448,7 @@ function fitDice(){      // more than four dice and cards: shrink the row so it 
   const gap = parseFloat(getComputedStyle(d).columnGap) || 0, w = k[0].offsetWidth, have = d.clientWidth, row = m => m * w + gap * (m - 1);
   const two = row(3) > have, m = two ? Math.ceil(n / 2) : n;      // a panel too narrow for four in a row keeps its two rows
   if (have > 0 && row(m) > have){ if (!two) d.style.flexWrap = 'nowrap'; d.style.zoom = Math.max(.4, (have - 1) / (row(m) + (two ? 2 : 0))).toFixed(3); } }
-function render(){ if (chosen) keep(); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
+function render(){ if (chosen) keep(); document.body.classList.toggle('watch', !!S && S.phase === 'bot' && selected()); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
 
 /* ---------- wiring ---------- */
 function buildStatic(){
@@ -1472,10 +1609,8 @@ function buildStatic(){
     if (S.phase === 'ready'){ if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }
     else if (S.phase === 'turn'){ S.pend = null; if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }      // unused dice are given up
     else if (S.phase === 'done') newRace(S.mode, S.marks); });
-  $('#choose').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || S.phase !== 'choice' || !mine()) return;
-    const d = +x.dataset.pick; S.choice = null;
-    const note = bump(A(), d, d > 0 ? 'Counted as wind: +1 on your track.' : 'Counted as current: −1 on your track.');
-    S.phase = 'turn'; say('Sailed to ' + LBL(sel().c) + '.', note + (liveDice().length ? ' This boat may turn once for free now. Then use your next die.' : ' Set headings for the next turn, then end your turn.')); render(); });
+  $('#choose').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || S.phase !== 'choice' || !mine()) return; choosePick(x.dataset.pick); });
+  $('#tacs').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || S.phase !== 'turn' || !mine()) return; armTac(x.dataset.tac); });
   document.addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest('button,input,textarea,summary,a') || (S.phase === 'turn' && liveDice().length)) return; const g = $('#go'); if (!g.disabled && g.getBoundingClientRect().bottom > 0){ e.preventDefault(); g.click(); } });
   $('#again').addEventListener('click', () => { if (!busy && S.phase !== 'bot' && S.mode !== 'online') newRace(S.mode, S.marks); });
   $('#newc').addEventListener('click', () => { if (S.mode === 'online') return toLobby(); if (!busy && S.phase !== 'bot') newRace(S.mode); });
