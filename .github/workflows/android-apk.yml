@@ -1,0 +1,51 @@
+name: Build Android APK
+
+# Builds the phone app from the game page. The APK is attached to the run and to the "Latest APK" release.
+on:
+  push:
+    branches: [main, claude/apk-build]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Collect the game files (they travel inside the app, so it plays offline)
+        run: |
+          mkdir -p www
+          cp index.html board.jpg table.jpg www/
+          if [ -d say ]; then cp -r say www/; fi
+      - name: Install Capacitor
+        run: npm install
+      - name: Create the Android project
+        run: |
+          npx cap add android
+          npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Name the file
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk sailing-playground.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sailing-playground-apk
+          path: sailing-playground.apk
+      - name: Publish as the Latest APK release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Latest APK
+          body: Test build of the Sailing Playground phone app. Download sailing-playground.apk on an Android phone and open it to install.
+          files: sailing-playground.apk
+          prerelease: true

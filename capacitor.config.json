@@ -1,0 +1,6 @@
+{
+  "appId": "com.sailingplayground.game",
+  "appName": "Sailing Playground",
+  "webDir": "www",
+  "android": { "backgroundColor": "#14293A" }
+}

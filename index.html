@@ -1011,6 +1011,18 @@ const SND = (() => {
       run([[64, 1.12, 1.2], [67, 1.12, 1.2], [48, 1.12, 1.2]], 'triangle', .16); noise(fxg, ac.currentTime + 1.15, .9, .07, 'highpass', 5000); },
     lose(){ if (!go()) return; duck(2.4); run([[67, 0, .4], [65, .4, .4], [63, .8, .4], [60, 1.2, 1]], 'triangle', .28); run([[63, 0, .4], [62, .4, .4], [60, .8, .4], [56, 1.2, 1], [48, 1.2, 1]], 'sine', .14); } };
 })();
+/* ---------- phone app (APK): the phone buzzes with the race, and a shake rolls the dice. Outside the app this does nothing ---------- */
+const APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+const buzz = ms => { if (!APP || SND.mode === 'off') return; try { const H = window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if (H && typeof ms === 'number') H.vibrate({duration: ms}); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+if (APP){ for (const [k, ms] of Object.entries({roll: [25, 40, 25, 40, 35], step: 8, place: 20, card: 45, mark: 70, home: 60, bad: [70, 60, 70], overtaken: 140, win: [60, 70, 60, 70, 260], lose: 260})){
+    const f = SND[k]; SND[k] = (...a) => { buzz(ms); return f(...a); }; }
+  let shakeAt = 0, hits = 0, hitAt = 0;
+  addEventListener('devicemotion', e => { const a = e.accelerationIncludingGravity; if (!a) return; const now = Date.now();
+    if (Math.abs(Math.hypot(a.x || 0, a.y || 0, a.z || 0) - 9.81) < 12) return;      // a firm shake, not a nudge
+    hits = now - hitAt < 600 ? hits + 1 : 1; hitAt = now; if (hits < 2 || now - shakeAt < 1500) return;
+    if (!S || !selected() || busy || !mine() || S.phase !== 'ready' || document.body.classList.contains('more')) return;      // only when the next thing to do is to roll
+    shakeAt = now; hits = 0; const g = document.querySelector('#go'); if (g && !g.disabled) g.click(); }); }
 /* ---------- online race: one shared table, its state kept in the page's database ---------- */
 const ZONE = (() => { const z = E.FIN.slice(); for (let c = 0; c < E.N; c++){ const r = (c / E.NC) | 0, fr = (E.FIN[0] / E.NC) | 0; if ((r === fr + 1 || r === fr + 2) && E.kind[c] === 's' && E.FIN.some(f => E.dist(f, c) <= 2)) z.push(c); } return z; })();
 const lobby = seats => ({mode: 'online', phase: 'lobby', seats: seats || [], marks: C.marks.map(m => ({c: m.c, side: m.side})), boats: [], P: [], dice: [], played: [], sel: 0, turn: 0, rolls: 0, par: C.par, choice: null});
