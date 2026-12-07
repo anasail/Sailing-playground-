@@ -215,6 +215,13 @@ body.play.narrow #stX{top:50%; transform:translateY(-50%)}
 .choose{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
 .choose button{border:0; border-radius:6px; padding:10px 14px; font:600 13px var(--mono); color:#fff}
 .choose .w{background:#C95E4A} .choose .c{background:#2D709C} .choose .k{background:#86507A}
+#lanCode{margin:0 0 8px; font:500 12px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--deck-soft)} #lanCode b{font:800 30px/1 var(--display); letter-spacing:.06em; color:var(--gold); margin-left:8px; vertical-align:-4px}
+#lanDlg{border:1px solid var(--gold); border-radius:10px; background:#14293A; color:var(--deck-fg); padding:18px; width:min(340px, calc(100vw - 32px))} #lanDlg::backdrop{background:rgba(6,14,22,.72)}
+#lanDlg h3{margin:0 0 8px; color:var(--deck-fg)} #lanDlg p{font-size:14px; color:var(--deck-soft); margin:0 0 12px; line-height:1.3}
+#lanDlg label{display:grid; gap:4px; margin:0 0 10px; font:500 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--gold)}
+#lanDlg input{font:600 20px var(--mono); padding:9px 10px; border-radius:6px; border:1.5px solid var(--deck-3); background:#0E1E2A; color:var(--deck-fg); width:100%}
+#lanDlg .row{display:flex; gap:8px; justify-content:flex-end} #lanDlg button{padding:10px 14px; border-radius:6px; border:1.5px solid var(--gold); background:transparent; color:var(--gold); font:700 14px var(--mono)} #lanDlg #lanOk{background:var(--gold); color:#14293A} #lanDlg button:disabled{opacity:.5}
+#lanDlg #lanErr{min-height:1.3em; color:#E8C766}
 #tacs{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px} #tacs[hidden]{display:none}
 .tac{border:1.5px solid #C9A646; border-radius:5px; padding:7px 9px; background:#FBF4E3; color:#203D52; font:600 11.5px/1.1 var(--mono)}
 .tac.on{background:#C9A646; color:#14293A; box-shadow:0 0 0 2px #F6EED8} .tac:disabled{opacity:.55; cursor:default}
@@ -352,6 +359,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
             <div id="mTimer" role="group" aria-label="Time allowed for each turn"><span>Turn timer</span><button type="button" data-t="0">Off</button><button type="button" data-t="30">30 s</button><button type="button" data-t="60">60 s</button><button type="button" data-t="90">90 s</button></div>
             <div class="mi"><button type="button" class="mh">Solo practice</button><div class="fly"><button type="button" data-new="solo">New game</button><button type="button" data-cont="solo">Continue</button></div></div>
             <div class="mi"><button type="button" class="mh">Fleet race against the instructor</button><div class="fly"><button type="button" data-new="fleet">New game</button><button type="button" data-cont="fleet">Continue</button></div></div>
+            <div class="mi" id="lanMi" hidden><button type="button" class="mh">Race on the same Wi-Fi</button><div class="fly"><button type="button" data-lan="host">Open a table</button><button type="button" data-lan="join">Join a table</button></div></div>
             <div class="mi" hidden><button type="button" class="mh">Race each other online</button><div class="fly"><button type="button" data-new="online">New game</button><button type="button" data-cont="online">Continue</button></div></div>
             <div class="mi"><button type="button" class="mh">Ghost race<span id="ghostBest"></span></button><div class="fly"><button type="button" data-new="ghost">New game</button><button type="button" data-cont="ghost">Continue</button></div></div>
           </div>
@@ -385,6 +393,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
         </div>
 
         <div class="panel" id="lobbyP" hidden>
+          <p id="lanCode" hidden></p>
           <p class="label">Skippers at the table</p>
           <div id="seats"></div>
           <div class="minor" style="margin-top:10px"><button type="button" id="leave">Leave my seat</button></div>
@@ -419,6 +428,15 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
 
   </div>
 </header>
+
+<dialog id="lanDlg"><form id="lanForm">
+  <h3 id="lanTitle"></h3>
+  <p id="lanHint"></p>
+  <label>Your name<input id="lanName" maxlength="16" autocomplete="off"></label>
+  <label id="lanCodeL">Table code<input id="lanCodeIn" inputmode="numeric" maxlength="15" autocomplete="off"></label>
+  <p id="lanErr" role="status"></p>
+  <div class="row"><button type="button" id="lanCancel">Cancel</button><button type="submit" id="lanOk">Open</button></div>
+</form></dialog>
 
 <main>
   <section class="sheet" id="rules">
@@ -763,16 +781,16 @@ let chooseWas = '';
 const tacOf = side => { const P = S.P[side]; return P ? (P.tac || (P.tac = [])) : []; };
 const rndTac = () => Object.keys(TAC)[Math.floor(Math.random() * 4)];
 const drawCirc = () => { const d = ['squall', 'coach', 'gear']; if (S.mode !== 'solo') d.push('calm'); return d[Math.floor(Math.random() * d.length)]; };      // alone on the water Calm would only ever be a gift, so the solo deck leaves it out
-const spendTac = (side, name) => { const t = tacOf(side), i = t.indexOf(name); if (i >= 0) t.splice(i, 1); if (side === 0) S.arm = null; };
+const spendTac = (side, name) => { const t = tacOf(side), i = t.indexOf(name); if (i >= 0) t.splice(i, 1); if (side === A()) S.arm = null; };
 const botName = side => S.mode === 'ghost' ? 'Ghost ' + side : 'The instructor';
 /* a reward card: mostly a movement card, sometimes a tactics card */
-function award(side){ if (!online() && Math.random() < 0.4){ const t = rndTac(); tacOf(side).push(t); return {tac: t}; }
+function award(side){ if (Math.random() < 0.4){ const t = rndTac(); tacOf(side).push(t); return {tac: t}; }
   const v = rnd(6); if (side === A()) S.dice.push({v, used: false, card: true}); else if (S.mode === 'ghost') S.gc[side].push(v); else S.botCards.push(v); return {v}; }
 const awardText = a => a.tac ? 'a tactics card, ' + TAC[a.tac] + '. ' + TACHELP[a.tac] : 'a movement card, a ' + a.v + '. Play it like a die in any turn.';
 /* a held boat (crossed by Cross ahead, or with a gear failure) takes no die in its owner's next turn */
 function holdStep(side){ for (const b of S.boats) if (b.own === side){ if (b.skip === 'now') delete b.skip; else if (b.skip === 'next') b.skip = 'now'; } }
 function hand(){ const out = [], seen = new Set(); S.dice.forEach((d, i) => { if (d.card && !d.used && !seen.has(d.v)){ seen.add(d.v); out.push({key: 'm:' + i, label: 'movement card ' + d.v}); } });
-  for (const t of new Set(tacOf(0))) out.push({key: 't:' + t, label: TAC[t]}); return out; }
+  for (const t of new Set(tacOf(A()))) out.push({key: 't:' + t, label: TAC[t]}); return out; }
 /* Cross ahead: the way may lead through one rival boat, but may not end on it. Returns that boat, or null */
 function crossPath(b, h, n){ setOcc(b); let x = b.c, hit = null;
   for (let i = 0; i < n; i++){ x = E.NB[x*6 + h]; if (x < 0 || !C.pass(x)) return null; if (C.occ[x]){ const o = S.boats.find(q => q !== b && q.c === x && !q.done); if (!o || o.own === b.own || hit || i === n - 1) return null; hit = o; } } return hit; }
@@ -798,15 +816,20 @@ function planBoat(b, vals, side, pref){ const tr = S.P[side].track, T = online()
       const ok = walk(p, (st, a, q) => { if (st.c === o.c){ if (q === a.n - 1) return false; through++; } });      // legal only when the line leads through that boat once and no sail ends on it
       if (ok && through === 1) take({p, vals, tac: 'cross', through: o}, 3); }
   setOcc(b); return best; }
-/* Calm: everyone still racing rolls one die, and the highest sails one boat that far. Level: all of them sail, in playing order (the computer boats sail before you every round) */
-async function calmEvent(by){ const fleet = S.mode === 'fleet', sides = (fleet ? [1, 0] : S.boats.filter(g => g.ghost).map(g => g.own).concat(0)).filter(q => active(q).length);
+/* Calm: everyone still racing rolls one die, and the highest sails one boat that far. Level: all of them sail, in playing order.
+   Computer boats sail at once (they sail before you every round). A skipper at a shared table gets the die with their next roll; whoever drew the card and won has it at once */
+async function calmEvent(by){ const fleet = S.mode === 'fleet', on = online(), me = A(),
+    sides = (on ? S.seats.map((x, i) => i).filter(i => !gone(i)) : fleet ? [1, 0] : S.boats.filter(g => g.ghost).map(g => g.own).concat(0)).filter(q => active(q).length);
   const r = {}; let max = 0; for (const q of sides){ r[q] = rnd(6); if (r[q] > max) max = r[q]; }
-  const win = sides.filter(q => r[q] === max), nm = q => q === 0 ? 'you' : fleet ? 'the instructor' : 'Ghost ' + q, was = S.phase;
+  const win = sides.filter(q => r[q] === max), nm = q => on ? who(q) : q === 0 ? 'you' : fleet ? 'the instructor' : 'Ghost ' + q, was = S.phase;
   let txt = 'Everyone rolls one die: ' + sides.map(q => nm(q) + ' ' + r[q]).join(', ') + '. The highest sails one boat ' + max + (win.length > 1 ? ': ' + list(win.map(nm)) + ' share it, so each of them sails, in playing order.' : ': ' + nm(win[0]) + '.');
-  S.phase = 'bot'; say('Calm.', txt); render(); if (!RM) await sleep(1800);
-  for (const q of win) if (q !== 0){ await calmMove(q, max); if (fleet && !active(1).length){ finish(1); return txt; } }
-  S.phase = was;
-  if (win.includes(0)){ if (by === 0){ S.dice.push({v: max, used: false, card: false}); txt += ' You have an extra die, a ' + max + '.'; } else { const P = S.P[0]; (P.bonus = P.bonus || []).push(max); txt += ' Your ' + max + ' comes with your next roll.'; } }
+  if (!on){ S.phase = 'bot'; say('Calm.', txt); render(); if (!RM) await sleep(1800);
+    for (const q of win) if (q !== 0){ await calmMove(q, max); if (fleet && !active(1).length){ finish(1); return txt; } }
+    S.phase = was; }
+  for (const q of win){ if (!on && q !== 0) continue;
+    if (q === me && by === me){ S.dice.push({v: max, used: false, card: false}); txt += ' You have an extra die, a ' + max + '.'; }
+    else { const P = S.P[q]; (P.bonus = P.bonus || []).push(max); if (!on) txt += ' Your ' + max + ' comes with your next roll.'; } }
+  if (on && win.some(q => q !== me)) txt += ' The others get that die with their next roll.';
   return txt; }
 async function calmMove(side, v){ const g0 = S.boats.find(x => x.own === side), pref = g0 && g0.ghost ? GPREF[g0.pref] : undefined; let best = null;
   for (const b of active(side)){ if (b.skip === 'now') continue; setOcc(b); const p = E.search(C, b, false, [v], S.P[side].track, pref), gain = E.rem(C, b) - E.rem(C, p.end); if (p.acts.some(a => a.t === 'sail') && (!best || gain > best.gain)) best = {b, p, gain}; }
@@ -828,22 +851,22 @@ async function choosePick(k){ const tail = () => liveDice().length ? ' Then use 
   if (S.choice === 'gear'){ const b = S.boats[S.choiceB] || sel(); S.choice = null; S.phase = 'turn';
     if (k === 'wait'){ b.skip = 'next'; say('Gear failure.', 'This boat is in for repairs: it takes no die in your next turn.' + tail()); }
     else if (k.startsWith('m:')){ const d = S.dice[+k.slice(2)]; if (!d || !d.card || d.used){ S.choice = 'gear'; S.phase = 'choice'; return render(); } S.dice.splice(+k.slice(2), 1); say('Repaired.', 'You gave up movement card ' + d.v + ', so the boat sails on as normal.' + tail()); }
-    else { spendTac(0, k.slice(2)); say('Repaired.', 'You gave up ' + TAC[k.slice(2)] + ', so the boat sails on as normal.' + tail()); }
+    else { spendTac(A(), k.slice(2)); say('Repaired.', 'You gave up ' + TAC[k.slice(2)] + ', so the boat sails on as normal.' + tail()); }
     return render(); }
   if (k === '1' || k === '-1'){ const d = +k; S.choice = null;
     const note = bump(A(), d, d > 0 ? 'Counted as wind: +1 on your track.' : 'Counted as current: −1 on your track.');
     S.phase = 'turn'; say('Sailed to ' + LBL(sel().c) + '.', note + (liveDice().length ? ' This boat may turn once for free now. Then use your next die.' : ' Set headings for the next turn, then end your turn.')); return render(); }
-  if (k !== 'draw' || online()) return;
+  if (k !== 'draw') return;
   const b = sel(), card = drawCirc(); S.choice = null; S.phase = 'turn'; SND.card();
-  if (card === 'coach'){ const t = rndTac(); tacOf(0).push(t); say('Good coaching.', 'You draw a tactics card: ' + TAC[t] + '. ' + TACHELP[t] + tail()); return render(); }
+  if (card === 'coach'){ const t = rndTac(); tacOf(A()).push(t); say('Good coaching.', 'You draw a tactics card: ' + TAC[t] + '. ' + TACHELP[t] + tail()); return render(); }
   if (card === 'gear'){ if (hand().length){ S.phase = 'choice'; S.choice = 'gear'; S.choiceB = S.sel; say('Gear failure.', 'This boat must wait a round for repairs, unless you give up one card from your hand.'); }
     else { b.skip = 'next'; say('Gear failure.', 'This boat is in for repairs: it takes no die in your next turn.' + tail()); } return render(); }
   if (card === 'squall'){ say('Squall!', 'The squall drives this boat up to two hexes straight on.'); render(); if (!RM) await sleep(700); const c0 = b.c, evs = await moveBoat(b, b.h, 2);
     if (b.c === c0){ say('Squall.', 'There was no room ahead, so the boat stayed where it was.' + tail()); return render(); } return arrived(b, evs, evs.steps.length, 'A squall drove this boat on.'); }
-  const txt = await calmEvent(0); if (S.phase === 'done') return; say('Calm.', txt + tail()); render(); }
+  const txt = await calmEvent(A()); if (S.phase === 'done') return; say('Calm.', txt + tail()); render(); }
 function roll(note){
   tEnd = S.timer ? Date.now() + S.timer * 1000 : 0; tLast = 0;
-  SND.roll(); S.rolls++; S.pend = null; S.arm = null; if (!online()) holdStep(A()); S.boats.forEach(b => { if (b.own === A() && !(online() && b.t.length < 2)) b.free = false; });
+  SND.roll(); S.rolls++; S.pend = null; S.arm = null; holdStep(A()); S.boats.forEach(b => { if (b.own === A() && !(online() && b.t.length < 2)) b.free = false; });
   if (online()){ S.dice = S.P[A()].cards.map(v => ({v, used: false, card: true})); S.P[A()].cards = []; }
   if (!sel() || sel().done || sel().own !== A()) S.sel = S.boats.findIndex(b => b.own === A() && !b.done);
   if (sel() && sel().skip === 'now'){ const j = S.boats.findIndex(b => b.own === A() && !b.done && b.skip !== 'now'); if (j >= 0) S.sel = j; }
@@ -852,8 +875,8 @@ function roll(note){
   else vals = [rnd(6), rnd(6), rnd(6)];
   { const P = S.P[A()]; if (P) P.tot = (P.tot || 0) + vals.reduce((a, v) => a + v, 0); }      // dice counter: the total of every die this player has rolled
   S.dice = vals.map(v => ({v, used: false, card: false})).concat(S.dice.filter(d => d.card && !d.used));   // dice first: a movement card is the last thing a ring or tap reaches for
-  { const P = S.P[A()]; if (!online() && P && P.bonus && P.bonus.length){ for (const v of P.bonus) S.dice.push({v, used: false, card: false}); note = (note ? note + ' ' : '') + 'The calm left you an extra die: a ' + list(P.bonus) + '.'; P.bonus = []; } }
-  if (!online() && S.boats.some(b => b.own === A() && b.skip === 'now' && !b.done)) note = (note ? note + ' ' : '') + (one() ? 'Your boat is held this round: it takes no die.' : 'One of your boats is held this round: it takes no die.');
+  { const P = S.P[A()]; if (P && P.bonus && P.bonus.length){ for (const v of P.bonus) S.dice.push({v, used: false, card: false}); note = (note ? note + ' ' : '') + 'The calm left you an extra die: a ' + list(P.bonus) + '.'; P.bonus = []; } }
+  if (S.boats.some(b => b.own === A() && b.skip === 'now' && !b.done)) note = (note ? note + ' ' : '') + (one() ? 'Your boat is held this round: it takes no die.' : 'One of your boats is held this round: it takes no die.');
   S.phase = 'turn'; fresh = true;
   const intro = one() ? 'Tap a die to sail that many hexes straight ahead. Turning with the helm costs a die, but after each sail one turn is free.' : 'Tap one of your boats to select it, then tap a die to sail it. Turning with the helm costs a die, but after each sail that boat turns once for free.';
   say('You rolled ' + list(vals) + '.', (note ? note + ' ' : '') + (S.rolls === 1 ? intro : nextMarkText()));
@@ -885,7 +908,7 @@ function arrived(b, evs, n, extra){
   else if (E.kind[b.c] === 'f' && b.k < C.nM){ SND.bad(); say('Not finished: mark ' + (b.k + 1) + ' first.', 'This boat is on the line but has not rounded mark ' + (b.k + 1) + '. It is ' + SIDE[C.marks[b.k].side] + '. The tag on each boat shows the mark it needs next.'); }
   else say('Sailed ' + n + ' to ' + LBL(b.c) + '.', more);
   const r = land(b, A());
-  if (r.choice === 'q'){ S.phase = 'choice'; S.choice = 'q'; say('A choice hex.', online() ? 'This move ended on a choice hex. Which way should it count on your conditions track?' : 'Count it as wind, count it as current, or draw a circumstance card. Squall and Good coaching help; Calm and Gear failure may not.'); }
+  if (r.choice === 'q'){ S.phase = 'choice'; S.choice = 'q'; say('A choice hex.', 'Count it as wind, count it as current, or draw a circumstance card. Squall and Good coaching help; Calm and Gear failure may not.'); }
   else if (r.note) S.sub = r.note + ' ' + S.sub;
   if (extra) S.sub = extra + ' ' + S.sub;
   render();
@@ -893,21 +916,21 @@ function arrived(b, evs, n, extra){
 async function sailWith(i, heading, o){ o = o || {};
   const b = sel(), d = S.dice[i], n = o.n || d.v; d.used = true; if (d.card) S.played.push(d.v);
   const evs = await moveBoat(b, heading == null ? b.h : heading, n, o.through); b.free = true; let extra = '';
-  if (o.tac === 'cross'){ if (evs.steps.includes(o.through.c)){ o.through.skip = 'next'; spendTac(0, 'cross'); extra = 'Cross ahead: you sailed through ' + (o.through.ghost ? 'Ghost ' + o.through.own : 'a grey boat') + ', and it waits a round.'; } else S.arm = null; }
-  else if (o.tac){ spendTac(0, o.tac); extra = o.tac === 'duck' ? 'Duck astern: your ' + d.v + ' stopped one hex short.' : 'Bear away: your ' + d.v + ' counted as ' + n + '.'; }
+  if (o.tac === 'cross'){ if (evs.steps.includes(o.through.c)){ o.through.skip = 'next'; spendTac(A(), 'cross'); extra = 'Cross ahead: you sailed through ' + (online() ? 'a boat of ' + who(o.through.own) : o.through.ghost ? 'Ghost ' + o.through.own : 'a grey boat') + ', and it waits a round.'; } else S.arm = null; }
+  else if (o.tac){ spendTac(A(), o.tac); extra = o.tac === 'duck' ? 'Duck astern: your ' + d.v + ' stopped one hex short.' : 'Bear away: your ' + d.v + ' counted as ' + n + '.'; }
   arrived(b, evs, n, extra);
 }
 function useDie(i){
   if (busy || S.phase !== 'turn' || !mine()) return; const d = S.dice[i], b = sel(); if (!d || d.used || !b || b.done) return;
   if (S.pend != null){ d.used = true; if (d.card) S.played.push(d.v); b.h = S.pend; S.pend = null; b.free = false; say('Turned to face ' + HEAD[b.h] + '.', 'That cost your ' + d.v + '.' + (liveDice().length ? '' : ' End your turn when you are ready.')); return render(); }
   if (b.skip === 'now'){ say('This boat is held this round.', 'It takes no die this turn.' + (one() ? ' End your turn; it sails again next round.' : ' Give the die to another boat.')); return render(); }
-  const arm = online() ? null : S.arm; let n = d.v;
+  const arm = S.arm; let n = d.v;
   if (arm === 'bear+' || arm === 'bear-'){ n = d.v + (arm === 'bear+' ? 1 : -1); if (n < 1 || n > 7){ say('Bear away does not work here.', 'A 1 cannot count one less. Tap the card to change it, or pick another die.'); return render(); } }
   if (arm === 'cross'){ const o = crossPath(b, b.h, n); if (o) return sailWith(i, null, {through: o, tac: 'cross'}); }
   if (pathFor(b, b.h, n)) return sailWith(i, null, n !== d.v ? {n, tac: 'bear'} : null);
   if (arm === 'duck'){ const k = runLen(b, b.h, n); if (k >= 1) return sailWith(i, null, {n: k, tac: 'duck'}); }
   if (b.free){
-    if (![0,1,2,3,4,5].some(h => pathFor(b, h, n)) && one() && !tacOf(0).length){ d.used = true; say('No room for a ' + n + '.', 'From here a ' + n + ' is blocked in every direction, so that die is spent.'); return render(); }
+    if (![0,1,2,3,4,5].some(h => pathFor(b, h, n)) && one() && !tacOf(A()).length){ d.used = true; say('No room for a ' + n + '.', 'From here a ' + n + ' is blocked in every direction, so that die is spent.'); return render(); }
     say('A ' + n + ' is blocked on this heading.', 'This boat\'s turn of the helm is free right now. Pick another heading and try again' + (!one() ? ', or give the die to another boat.' : '.'));
   } else say('A ' + n + ' is blocked on this heading.', (!one() ? 'Give it to another boat, use another die, ' : 'Use another die, ') + 'or turn with the helm, which costs a die.');
   render();
@@ -917,7 +940,7 @@ function helm(h){ SND.turn();
   const b = sel(); if (busy || !b || b.c < 0 || b.done || S.phase === 'done' || S.phase === 'choice' || S.phase === 'bot') return;
   if (S.phase !== 'turn' || b.free){ b.h = h; S.pend = null; return render(); }
   if (h === b.h){ S.pend = null; return render(); }
-  if (!online() && S.arm === 'quick'){ b.h = h; S.pend = null; spendTac(0, 'quick'); say('Quick manoeuvre.', 'Turned to face ' + HEAD[h] + ' without spending a die.'); return render(); }
+  if (S.arm === 'quick'){ b.h = h; S.pend = null; spendTac(A(), 'quick'); say('Quick manoeuvre.', 'Turned to face ' + HEAD[h] + ' without spending a die.'); return render(); }
   if (!S.dice.some(d => !d.used)){ say('No dice left.', 'A turn of the helm costs a die unless that boat has just sailed. End your turn.'); return render(); }
   S.pend = h; say('Turn to face ' + HEAD[h] + '?', 'Tap the die you want to spend on the turn. Tap the current heading to cancel.'); render();
 }
@@ -1141,8 +1164,8 @@ const SND = (() => {
 })();
 /* ---------- phone app (APK): the phone buzzes with the race, and a shake rolls the dice. Outside the app this does nothing ---------- */
 const APP = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-const buzz = ms => { if (!APP || SND.mode === 'off') return; try { const H = window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if (H && typeof ms === 'number') H.vibrate({duration: ms}); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
+const buzz = ms => { if (!APP || SND.mode === 'off') return; try { const K = window.Capacitor, H = K.Plugins && K.Plugins.Haptics;
+    if (typeof ms !== 'number'){ if (navigator.vibrate) navigator.vibrate(ms); } else if (H && H.vibrate) H.vibrate({duration: ms}); else if (K.nativePromise) K.nativePromise('Haptics', 'vibrate', {duration: ms}).catch(() => {}); else if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 if (APP){ for (const [k, ms] of Object.entries({roll: [25, 40, 25, 40, 35], step: 8, place: 20, card: 45, mark: 70, home: 60, bad: [70, 60, 70], overtaken: 140, win: [60, 70, 60, 70, 260], lose: 260})){
     const f = SND[k]; SND[k] = (...a) => { buzz(ms); return f(...a); }; }
   let shakeAt = 0, hits = 0, hitAt = 0;
@@ -1154,7 +1177,7 @@ if (APP){ for (const [k, ms] of Object.entries({roll: [25, 40, 25, 40, 35], step
 /* ---------- online race: one shared table, its state kept in the page's database ---------- */
 const ZONE = (() => { const z = E.FIN.slice(); for (let c = 0; c < E.N; c++){ const r = (c / E.NC) | 0, fr = (E.FIN[0] / E.NC) | 0; if ((r === fr + 1 || r === fr + 2) && E.kind[c] === 's' && E.FIN.some(f => E.dist(f, c) <= 2)) z.push(c); } return z; })();
 const lobby = seats => ({mode: 'online', phase: 'lobby', seats: seats || [], marks: C.marks.map(m => ({c: m.c, side: m.side})), boats: [], P: [], dice: [], played: [], sel: 0, turn: 0, rolls: 0, par: C.par, choice: null});
-const wire = () => { const o = Object.assign({}, S); delete o.main; delete o.sub; delete o.pend; return JSON.stringify(o); };
+const wire = () => { const o = Object.assign({}, S); delete o.main; delete o.sub; delete o.pend; delete o.arm; return JSON.stringify(o); };
 let okOnce = false;      // the table has accepted a write from this screen; until then nothing is announced to the others
 function nudge(body){ if (ROOM){ try { ROOM.emit('state', body.length < 3500 ? {s: body} : {q: JSON.parse(body).seq}).catch(() => {}); } catch (e){} } }
 function push(){
@@ -1195,10 +1218,60 @@ async function applyRemote(g){
   S = G; ME = MYID ? S.seats.indexOf(MYID) : -1; synced = true; lastSync = wire(); setOcc(); render();
   if (pendingG !== null){ const p = pendingG; pendingG = null; onRemote(p || null); }
 }
+/* ---------- the race table on a local network (phone app, Ante 7 Dec 2026): one phone opens the table and runs a small server, the others join with its code.
+   To the rest of the game it looks like the shared database, the user service and the room channel of the online table ---------- */
+const LAN = (() => {
+  const PORT = 47610; let role = null, ws = null, doc = null, gotDoc = false, names = {}, subs = [], waiters = [], roomCb = null, status = 'off', code = '', host = '', myName = '', reT = 0, wired = false, onUp = null;
+  const cap = () => window.Capacitor, plug = () => cap() && cap().Plugins && cap().Plugins.LanTable;
+  const call = (m, o) => { const P = plug(); if (P && typeof P[m] === 'function') return P[m](o || {}); const c = cap(); return c && c.nativePromise ? c.nativePromise('LanTable', m, o || {}) : Promise.reject(new Error('This needs the phone app.')); };
+  const listen = (ev, cb) => { const P = plug(); if (P && typeof P.addListener === 'function') return P.addListener(ev, cb); const c = cap(); if (c && c.addListener) return c.addListener('LanTable', ev, cb); };
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
+  const id = () => { let v = store('sp-lan-id'); if (!v){ v = 'L' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); store('sp-lan-id', v); } return v; };
+  const toCode = ip => { const p = ip.split('.').map(Number); return String(p[2] * 256 + p[3]); };      // the last two numbers of the address; phones on one network share the first two
+  const snap = () => ({exists: !!doc, data: () => doc});
+  const tell = () => { for (const f of subs.slice()){ try { f(snap()); } catch (e) {} } };
+  const changed = () => { if (S && S.mode === 'online' && !busy && !applying) render(); };
+  const out = (m, to) => { const data = JSON.stringify(m); if (role === 'host'){ call('send', to ? {data, to} : {data}).catch(() => {}); return true; } if (ws && ws.readyState === 1){ ws.send(data); return true; } return false; };
+  function take(m, from){ if (!m || typeof m !== 'object') return;
+    if (m.t === 'doc' || m.t === 'set'){ doc = m.d || null; if (!gotDoc){ gotDoc = true; for (const w of waiters.splice(0)) w(); } tell(); }
+    else if (m.t === 'room'){ if (roomCb) roomCb({data: m.d, sameTab: false}); }
+    else if (m.t === 'hi' && role === 'host'){ names[m.id] = String(m.name || '').slice(0, 16); out({t: 'names', n: names}); out({t: 'doc', d: doc}, from); changed(); }
+    else if (m.t === 'names' && role === 'join'){ names = m.n || {}; changed(); } }
+  const db = {doc: () => ({
+    set: d => { const copy = JSON.parse(JSON.stringify(d)); if (role !== 'host' && !out({t: 'set', d: copy})) return Promise.reject(new Error('The table is out of reach.')); doc = copy; if (role === 'host') out({t: 'doc', d: copy}); return Promise.resolve(); },
+    get: () => gotDoc ? Promise.resolve(snap()) : new Promise(r => waiters.push(() => r(snap()))),
+    onSnapshot: cb => { subs.push(cb); if (gotDoc) setTimeout(() => { if (subs.includes(cb)) cb(snap()); }, 0); return () => { subs = subs.filter(f => f !== cb); }; } })};
+  const user = {id: () => Promise.resolve(id()), can: () => Promise.resolve(true), profiles: ids => Promise.resolve(Object.fromEntries(ids.map(k => [k, {name: names[k] || ''}])))};
+  const room = {emit: (topic, d) => { out({t: 'room', d}); return Promise.resolve(); }, on: (topic, cb) => { roomCb = cb; }};
+  function connect(first){ return new Promise((res, rej) => { let done = false, opened = false; status = first ? 'wait' : 'lost'; const none = new Error('No table found with that code on this network.'); let w;
+      try { w = new WebSocket('ws://' + host + ':' + PORT); } catch (e){ return rej(none); } ws = w;
+      const t = setTimeout(() => { if (!opened){ if (!done){ done = true; rej(none); } try { w.close(); } catch (e) {} } }, 6000);
+      w.onopen = () => { if (ws !== w) return; clearTimeout(t); opened = true; status = 'ok'; if (onUp) onUp(); w.send(JSON.stringify({t: 'hi', id: id(), name: myName})); if (!done){ done = true; res(); } changed(); };
+      w.onmessage = e => { if (ws !== w) return; let m = null; try { m = JSON.parse(e.data); } catch (x) {} take(m); };
+      w.onerror = () => {};
+      w.onclose = () => { if (ws !== w) return; clearTimeout(t); if (!done){ done = true; rej(none); }
+        if (first && !opened){ ws = null; role = null; status = 'off'; return; }      // the first try failed: no table there
+        if (role !== 'join') return; status = 'lost'; changed(); clearTimeout(reT); reT = setTimeout(() => { if (role === 'join' && ws === w) connect(false).catch(() => {}); }, 2500); }; }); }
+  function close(){ clearTimeout(reT); const w = ws; ws = null; if (w){ try { w.close(); } catch (e) {} } if (role === 'host') call('stop').catch(() => {}); role = null; status = 'off'; subs = []; waiters = []; roomCb = null; doc = null; gotDoc = false; names = {}; }
+  async function open(name){ close(); const r = await call('start', {port: PORT});
+    if (!r || !r.ip){ call('stop').catch(() => {}); throw new Error('This phone is not on a Wi-Fi network. Join a Wi-Fi, or switch on this phone’s hotspot, then try again.'); }
+    role = 'host'; status = 'ok'; host = r.ip; code = toCode(r.ip); doc = null; gotDoc = true; myName = name; names = {}; names[id()] = name; store('sp-name', name);
+    if (!wired){ wired = true; listen('message', e => { if (role !== 'host' || !e) return; let m = null; try { m = JSON.parse(e.data); } catch (x) {} take(m, e.id); }); } }
+  async function join(name, text){ close(); let ip = String(text || '').replace(/\s+/g, '');
+    if (/^\d{1,5}$/.test(ip)){ const n = +ip; let mine = ''; try { mine = ((await call('ip')) || {}).ip || ''; } catch (e) {} const q = mine.split('.');
+      if (q.length !== 4) throw new Error('This phone is not on a Wi-Fi network. Join the same Wi-Fi as the phone that opened the table, or that phone’s hotspot.');
+      if (n > 65535) throw new Error('That is not a table code.'); ip = q[0] + '.' + q[1] + '.' + (n >> 8) + '.' + (n & 255); }
+    else if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)) throw new Error('Type the table code shown on the phone that opened the table.');
+    role = 'join'; host = ip; code = toCode(ip); names = {}; doc = null; gotDoc = false; myName = name; store('sp-name', name);
+    await connect(true); }
+  return {open, join, close, db, user, room, active: () => !!role, set onUp(f){ onUp = f; }, get role(){ return role; }, get status(){ return status; }, get code(){ return code; }, get name(){ return store('sp-name') || ''; }};
+})();
+function resetNet(){ if (unsub){ try { unsub(); } catch (e) {} } DB = USER = docRef = unsub = ROOM = null; MYID = null; CANW = null; got = false; latest = null; synced = false; okOnce = false; lastSync = ''; netNote = null; wantWrite = null; retryBody = null; NAMES = {}; for (const k of Object.keys(HERE)) delete HERE[k]; OPENED = Date.now(); }
+LAN.onUp = () => { OPENED = Date.now(); };      // after a lost connection everyone counts as present again until their next "here"
 async function enterOnline(){
   ME = -1; synced = false; S = lobby([]); render();
   const cl = window.claude;
-  if (!DB){ try { DB = cl && cl.use ? await cl.use('db') : null; USER = cl && cl.use ? await cl.use('user') : null; } catch (e){ DB = null; } }
+  if (!DB){ try { if (LAN.active()){ DB = LAN.db; USER = LAN.user; } else { DB = cl && cl.use ? await cl.use('db') : null; USER = cl && cl.use ? await cl.use('user') : null; } } catch (e){ DB = null; } }
   if (S.mode !== 'online') return;
   if (!DB){ netNote = 'off'; return render(); }
   if (MYID == null && USER){ MYID = await USER.id(); CANW = await USER.can('data.write'); }
@@ -1211,8 +1284,9 @@ async function enterOnline(){
   } else if (got) onRemote(latest);
   const fetchNow = () => { if (docRef) docRef.get().then(sn => { if (sn.exists) onRemote(sn.data()); }).catch(() => {}); };
   if (!got) docRef.get().then(sn => { if (!got){ latest = sn.exists ? sn.data() : null; got = true; onRemote(latest); } }).catch(() => {});
-  if (!ROOM && cl && cl.use) cl.use('room').then(r => { if (!r || ROOM) return; ROOM = r;
-    r.on('state', m => { if (m.sameTab || !m.data) return; if (m.data.hb){ HERE[m.data.hb] = Date.now(); return; } if (S.mode !== 'online') return; if (typeof m.data.s === 'string'){ try { onRemote(JSON.parse(m.data.s)); } catch (e){ fetchNow(); } } else fetchNow(); }, () => { ROOM = null; }); }).catch(() => {});
+  const roomIn = m => { if (m.sameTab || !m.data) return; if (m.data.hb){ HERE[m.data.hb] = Date.now(); return; } if (S.mode !== 'online') return; if (typeof m.data.s === 'string'){ try { onRemote(JSON.parse(m.data.s)); } catch (e){ fetchNow(); } } else fetchNow(); };
+  if (!ROOM && LAN.active()){ ROOM = LAN.room; ROOM.on('state', roomIn); beat(); }
+  else if (!ROOM && cl && cl.use) cl.use('room').then(r => { if (!r || ROOM) return; ROOM = r; r.on('state', roomIn, () => { ROOM = null; }); }).catch(() => {});
   if (!pollT) pollT = setInterval(() => { if (retryBody && !writing && S.mode === 'online'){ if (retryBody === lastSync){ wantWrite = retryBody; retryBody = null; flush(); } else retryBody = null; }
     if (S.mode === 'online' && synced && !mine() && !writing && !applying && document.visibilityState === 'visible') fetchNow(); }, 4000);
 }
@@ -1255,7 +1329,7 @@ function dropSeat(me){ const n = S.seats.length, mineNow = S.turn === me, placin
 /* presence (Ante, 28 Nov): every screen at the online table says "here" every 10 s on the room channel. A skipper not heard from for 30 s is absent.
    At the table an absent skipper's seat is removed; in a race an absent skipper is treated as having left (dropSeat). The first present skipper in seat
    order carries it out, so it works even when the absent skipper's page is closed. A screen opened less than 30 s ago counts everyone as present. */
-const HERE = {}, OPENED = Date.now(), ABSENT = 30000; let hereSig = '';
+const HERE = {}, ABSENT = 30000; let OPENED = Date.now(), hereSig = '';
 const here = id => id === MYID || Date.now() - OPENED < ABSENT || (HERE[id] != null && Date.now() - HERE[id] < ABSENT);
 function beat(){ if (ROOM && MYID && S && S.mode === 'online'){ try { ROOM.emit('state', {hb: MYID}).catch(() => {}); } catch (e){} } }
 function sweep(){ if (!S || S.mode !== 'online' || !synced || ME < 0 || RO() || busy || writing || applying) return;
@@ -1277,16 +1351,17 @@ function onlineGo(){
   if (S.phase === 'ready') return roll('');
   if (S.phase === 'turn'){ const t = S.turn, n = S.seats.length;
     S.P[t].cards = S.dice.filter(d => d.card && !d.used).map(d => d.v); S.dice = []; S.turn = prevSeat(t); S.phase = 'ready';
-    S.sel = Math.max(0, S.boats.findIndex(b => b.own === S.turn && !b.done)); S.main = S.sub = undefined; S.pend = null; render(); }
+    S.sel = Math.max(0, S.boats.findIndex(b => b.own === S.turn && !b.done)); S.main = S.sub = undefined; S.pend = null; S.arm = null; render(); }
 }
 function onlineText(){
+  if (LAN.active() && LAN.status !== 'ok') return LAN.status === 'wait' ? ['Looking for the table.', 'Both phones have to be on the same Wi-Fi, or on the hotspot of the phone that opened the table.'] : ['The table is out of reach.', 'The phone that opened it may have closed the game or left the Wi-Fi. Trying again. To leave, open the Menu and choose Exit.'];
   if (netNote === 'off') return ['Online racing is not available here.', 'It works when this page is opened in Claude by signed-in people the owner has shared it with.'];
   if (!synced) return netNote === 'slow' ? ['Still connecting.', 'The shared table cannot be reached yet.'] : ['Connecting to the table.', ''];
   const n = S.seats.length, t = S.turn, ro = netNote === 'ro' || CANW === false || !MYID;
   const roNote = ro ? ' You can watch. To race, the owner has to give you edit access to this page.' : '';
   if (ro && ME >= 0 && S.phase !== 'lobby' && S.phase !== 'done') return ['Your moves cannot be saved.', 'You have a seat, but this screen has only view access to the page, so the other skippers do not see what you do. Ask the owner for edit access, then reload.'];
   if (gone(ME) && S.phase !== 'lobby' && S.phase !== 'done') return ['You left this race.', 'Your boats are off the board. You can watch; your seat is kept for the next race.'];
-  if (S.phase === 'lobby') return ['The race table.', (n ? n + (n === 1 ? ' skipper is' : ' skippers are') + ' seated.' : 'Nobody is seated yet.') + ' Two to five can race, with ' + (n <= 4 ? 'three' : 'two') + ' boats each.' + (ME < 0 && !ro ? ' Take a seat to join.' : '') + roNote];
+  if (S.phase === 'lobby') return ['The race table.', (n ? n + (n === 1 ? ' skipper is' : ' skippers are') + ' seated.' : 'Nobody is seated yet.') + ' Two to five can race, with ' + (n <= 4 ? 'three' : 'two') + ' boats each.' + (ME < 0 && !ro ? ' Take a seat to join.' : '') + (LAN.role === 'host' ? ' The others choose Join a table and type the code ' + LAN.code + '.' : '') + roNote];
   if (S.phase === 'done' && S.boats.some(b => b.own === S.winner && !b.done)) return [S.winner === ME ? 'You win: the other skippers left.' : who(S.winner) + ' wins: the other skippers left.', 'Any seated skipper can open the table for the next race.'];
   if (S.phase === 'done') return [S.winner === ME ? 'Your fleet is home first.' : who(S.winner) + '’s fleet is home first.', (trophy() ? trophy().name + ' trophy, ' + trophy().score + '. ' : '') + 'Race over after ' + S.rolls + ' rolls. Any seated skipper can open the table for the next race.'];
   if (S.phase === 'place') return mine() ? (S.pl != null ? ['Boat placed.', 'Turn it with the helm, or tap another ringed hex to move it. Press Done to pass the turn.'] : ['Place a boat.', 'Tap a ringed hex, on the chequered line or just behind it. One boat each turn. Whoever places first sails last.']) : [who(t) + ' is placing a boat.', ME >= 0 ? 'Your turn comes round in seat order.' : 'You are watching this race.' + roNote];
@@ -1307,12 +1382,12 @@ function goOnline(go, left){
   go.textContent = t; go.disabled = dis;
 }
 function drawOnline(){
-  refreshNames();
+  refreshNames(); { const lc = $('#lanCode'); lc.hidden = !LAN.active(); if (LAN.active()) lc.innerHTML = 'Table code <b>' + esc(LAN.code) + '</b>'; }
   $('#seats').innerHTML = S.seats.length ? S.seats.map((id, i) => `<div class="seat"><i style="background:${SEATC[i % 5][0]}"></i><span>${esc(who(i))}</span><b class="dot ${here(id) ? 'on' : ''}" title="${here(id) ? 'Here' : 'Away'}"></b></div>`).join('') : '<div class="seat"><span>No skippers yet</span></div>';
   $('#leave').hidden = ME < 0;
   const st = x => x.c < 0 ? 'to place' : x.done ? 'home' : x.k >= C.nM ? LBL(x.c) + ' · heading home' : LBL(x.c) + ' · mark ' + (x.k + 1); let f = '';
   if (S.phase !== 'lobby') S.seats.forEach((id, s) => { const P = S.P[s] || {track: 0, cards: [], lk: []}, tr = P.track > 0 ? '+' + P.track : P.track < 0 ? '−' + (-P.track) : '0'; let k = 0;
-    const cards = P.cards.length + (s === S.turn ? S.dice.filter(d => d.card && !d.used).length : 0);
+    const cards = P.cards.length + (P.tac ? P.tac.length : 0) + (s === S.turn ? S.dice.filter(d => d.card && !d.used).length : 0);
     f += `<div class="fl"><span class="who"><i style="background:${SEATC[s % 5][0]}"></i>${esc(who(s))}${s === S.turn && S.phase !== 'done' ? ' · to play' : ''} · track ${tr} · ${cards} ${cards === 1 ? 'card' : 'cards'} · ${P.lk.filter(x => !x.used).length} spots</span>`;
     S.boats.forEach((x, i) => { if (x.own !== s) return;
       f += s === ME && mine() && S.phase !== 'place' ? `<button type="button" class="chip${i === S.sel ? ' on' : ''}${x.done ? ' home' : ''}" data-boat="${i}" ${x.done || x.c < 0 ? 'disabled' : ''}>Boat ${++k}<small>${st(x)}</small></button>` : `<span class="chip bot${x.done ? ' home' : ''}">Boat ${++k}<small>${st(x)}</small></span>`; });
@@ -1394,9 +1469,9 @@ function drawDesk(){
   const b = sel(), fleet = S.mode === 'fleet', on = online(), my = mine(), live = b && b.c >= 0 && !b.done;
   const tx = on ? onlineText() : [S.main, S.sub]; $('#msgMain').textContent = tx[0]; $('#msgSub').textContent = tx[1]; tickSet(tx[0], tx[1]); $('.desk .status').classList.toggle('shut', stShut === tx[0] + '|' + tx[1]); $('#choose').hidden = S.phase !== 'choice' || !my;
   if (S.phase === 'choice' && my){ const h = S.choice === 'gear' ? hand().map(x => `<button type="button" class="k" data-pick="${x.key}">Give up ${esc(x.label)}</button>`).join('') + '<button type="button" class="c" data-pick="wait">The boat waits a round</button>'
-      : '<button type="button" class="w" data-pick="1">Count it as wind · +1</button><button type="button" class="c" data-pick="-1">Count it as current · −1</button>' + (on ? '' : '<button type="button" class="k" data-pick="draw">Draw a card</button>');
+      : '<button type="button" class="w" data-pick="1">Count it as wind · +1</button><button type="button" class="c" data-pick="-1">Count it as current · −1</button>' + '<button type="button" class="k" data-pick="draw">Draw a card</button>';
     if (chooseWas !== h){ chooseWas = h; $('#choose').innerHTML = h; } }
-  { const el = $('#tacs'), t = on || !selected() || !S.P[0] ? [] : tacOf(0); let h = '';      // the tactics cards in your hand: tap one to play it with your next die or turn
+  { const el = $('#tacs'), t = !selected() || !S.P[V()] ? [] : tacOf(V()); let h = '';      // the tactics cards in your hand: tap one to play it with your next die or turn
     for (const name of new Set(t)){ const n = t.filter(x => x === name).length, isOn = !!S.arm && S.arm.startsWith(name);
       h += `<button type="button" class="tac${isOn ? ' on' : ''}" data-tac="${name}" title="${esc(TACHELP[name])}" aria-pressed="${isOn}" ${S.phase !== 'turn' || !my ? 'disabled' : ''}>${TAC[name]}${name === 'bear' && isOn ? (S.arm === 'bear+' ? ' +1' : ' −1') : ''}${n > 1 ? ' ×' + n : ''}</button>`; }
     if (el.dataset.h !== h){ el.dataset.h = h; el.innerHTML = h; } el.hidden = !h; }
@@ -1448,7 +1523,7 @@ function fitDice(){      // more than four dice and cards: shrink the row so it 
   const gap = parseFloat(getComputedStyle(d).columnGap) || 0, w = k[0].offsetWidth, have = d.clientWidth, row = m => m * w + gap * (m - 1);
   const two = row(3) > have, m = two ? Math.ceil(n / 2) : n;      // a panel too narrow for four in a row keeps its two rows
   if (have > 0 && row(m) > have){ if (!two) d.style.flexWrap = 'nowrap'; d.style.zoom = Math.max(.4, (have - 1) / (row(m) + (two ? 2 : 0))).toFixed(3); } }
-function render(){ if (chosen) keep(); document.body.classList.toggle('watch', !!S && S.phase === 'bot' && selected()); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
+function render(){ if (chosen) keep(); document.body.classList.toggle('watch', !!S && selected() && (S.phase === 'bot' || (S.mode === 'online' && synced && ME >= 0 && !mine() && ['ready', 'turn', 'choice'].includes(S.phase)))); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
 
 /* ---------- wiring ---------- */
 function buildStatic(){
@@ -1600,7 +1675,9 @@ function buildStatic(){
   /* exit asks first, in place: no race is thrown away by one slip of the finger */
   $('#exitB').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitTxt').textContent = canLeave() ? 'Leave the race?' : 'Exit?'; $('#exitAsk').hidden = false; $('#exitB').hidden = true; if (window.layoutFloat) window.layoutFloat(); $('#exitNo').focus(); });
   $('#exitNo').addEventListener('click', () => { $('#exitAsk').hidden = true; $('#exitB').hidden = false; if (window.layoutFloat) window.layoutFloat(); });
-  $('#exitYes').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitAsk').hidden = true; leaveRace(); keep(); if (window.setPlay) window.setPlay(false); idle(); if (window.openMenu) window.openMenu(); });
+  $('#exitYes').addEventListener('click', () => { if (busy || S.phase === 'bot') return; $('#exitAsk').hidden = true;
+    if (LAN.active() && S.mode === 'online'){ if (synced && S.phase === 'lobby' && ME >= 0){ S.seats.splice(ME, 1); ME = -1; render(); } else leaveRace(); setTimeout(() => { LAN.close(); resetNet(); }, 400); }      // leaving a table on the local network: the others are told first, then the line is closed. When the host leaves, the table closes
+    else leaveRace(); keep(); if (window.setPlay) window.setPlay(false); idle(); if (window.openMenu) window.openMenu(); });
   $('#ov').addEventListener('click', () => { if (S.mode === 'ghost' && S.phase === 'bot') ghostFast = true; });
   $('#ov').addEventListener('click', e => { const g = e.target.closest('[data-die],[data-helm],[data-start],[data-boat]'); if (!g || busy || !selected()) return;
     if (g.dataset.helm != null) helm(+g.dataset.helm);
@@ -1609,6 +1686,16 @@ function buildStatic(){
     if (S.phase === 'ready'){ if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }
     else if (S.phase === 'turn'){ S.pend = null; if (S.mode === 'fleet') botTurn(); else if (S.mode === 'ghost') ghostTurn(); else roll(''); }      // unused dice are given up
     else if (S.phase === 'done') newRace(S.mode, S.marks); });
+  /* the table on the local network: only in the phone app */
+  if (APP) $('#lanMi').hidden = false;
+  const lanAsk = kind => { const d = $('#lanDlg'); d.dataset.kind = kind; $('#lanTitle').textContent = kind === 'host' ? 'Open a table' : 'Join a table'; $('#lanCodeL').hidden = kind === 'host'; $('#lanOk').textContent = kind === 'host' ? 'Open the table' : 'Join'; $('#lanOk').disabled = false; $('#lanErr').textContent = ''; $('#lanName').value = LAN.name;
+    $('#lanHint').textContent = kind === 'host' ? 'The others must be on the same Wi-Fi as this phone, or on this phone’s hotspot. They join with the code you will see.' : 'Type the code shown on the phone that opened the table. Both phones must be on the same Wi-Fi.';
+    document.body.classList.remove('more'); $('#menu').hidden = true; $('#moreB').setAttribute('aria-expanded', false); if (d.showModal) d.showModal(); else d.setAttribute('open', ''); };
+  const lanShut = () => { const d = $('#lanDlg'); if (d.close) d.close(); else d.removeAttribute('open'); };
+  $('#menu').addEventListener('click', e => { const x = e.target.closest('[data-lan]'); if (x && !busy) lanAsk(x.dataset.lan); });
+  $('#lanCancel').addEventListener('click', lanShut);
+  $('#lanForm').addEventListener('submit', async e => { e.preventDefault(); const kind = $('#lanDlg').dataset.kind, name = $('#lanName').value.trim().slice(0, 16) || 'Skipper'; $('#lanOk').disabled = true; $('#lanErr').textContent = kind === 'host' ? 'Opening the table…' : 'Looking for the table…';
+    try { resetNet(); if (kind === 'host') await LAN.open(name); else await LAN.join(name, $('#lanCodeIn').value); lanShut(); startGame('online'); } catch (er){ $('#lanErr').textContent = (er && er.message) || 'That did not work.'; } $('#lanOk').disabled = false; });
   $('#choose').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || S.phase !== 'choice' || !mine()) return; choosePick(x.dataset.pick); });
   $('#tacs').addEventListener('click', e => { const x = e.target.closest('button'); if (!x || busy || S.phase !== 'turn' || !mine()) return; armTac(x.dataset.tac); });
   document.addEventListener('keydown', e => { if (e.code !== 'Space' || e.target.closest('button,input,textarea,summary,a') || (S.phase === 'turn' && liveDice().length)) return; const g = $('#go'); if (!g.disabled && g.getBoundingClientRect().bottom > 0){ e.preventDefault(); g.click(); } });

@@ -26,12 +26,17 @@ jobs:
           mkdir -p www
           cp index.html board.jpg table.jpg www/
           if [ -d say ]; then cp -r say www/; fi
-      - name: Install Capacitor
-        run: npm install
+      - name: Install Capacitor and the local-network plugin
+        run: npm install --install-links
       - name: Create the Android project
         run: |
           npx cap add android
           npx cap sync android
+          grep -q LanTablePlugin android/app/src/main/assets/capacitor.plugins.json
+      - name: Allow plain connections between phones on the same Wi-Fi
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          grep -q usesCleartextTraffic "$M" || sed -i 's/<application/<application android:usesCleartextTraffic="true"/' "$M"
       - name: Build the APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon

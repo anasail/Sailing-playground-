@@ -33,6 +33,12 @@ The playable page of the Sailing Playground board game: solo practice, a fleet r
 ## The phone app
 `.github/workflows/android-apk.yml` wraps the page with Capacitor and builds `sailing-playground.apk` on every push to `main` or `claude/apk-build`. The file is attached to the run and to the "Latest APK" release.
 
+## Racing on the same Wi-Fi (phone app only, added 7 Dec 2026)
+- Menu, "Race on the same Wi-Fi". One phone opens a table and shows a code; the others choose "Join a table" and type it. All phones must be on the same Wi-Fi, or on the hotspot of the phone that opened the table. No internet is needed.
+- Two to five skippers, three boats each (two each for five). The tactics and circumstance cards are in play.
+- `lan-plugin/` is the small Android plugin that runs the table's server on the phone that opens it. The other phones connect to it from the game page.
+- The table lives on the phone that opened it: when that phone leaves, the table closes.
+
 ## Updating
 Replace `index.html` (and the pictures if they changed) and commit. GitHub Pages republishes by itself.
 

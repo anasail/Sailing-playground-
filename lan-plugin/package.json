@@ -1,0 +1,15 @@
+{
+  "name": "sp-lan-table",
+  "version": "1.0.0",
+  "description": "Sailing Playground: the race table on a local network (Android).",
+  "main": "index.js",
+  "files": ["android/", "index.js"],
+  "capacitor": {
+    "android": {
+      "src": "android"
+    }
+  },
+  "peerDependencies": {
+    "@capacitor/core": "^6.0.0"
+  }
+}
