@@ -227,7 +227,15 @@ body.play.narrow #stX{top:50%; transform:translateY(-50%)}
 .tac.on{background:#C9A646; color:#14293A; box-shadow:0 0 0 2px #F6EED8} .tac:disabled{opacity:.55; cursor:default}
 body.play.short .desk .play{flex-wrap:wrap} body.play.short .desk .play #tacs{flex:1 1 100%; margin:0}
 /* while the other boats sail, the board leans back a little, as seen from the shore; for your own move it lies flat again */
-body.play .boardbox{transition:transform .7s ease; transform-origin:50% 100%} body.play.watch .boardbox{transform:perspective(100vw) rotateX(24deg)}
+body.play .boardbox{transition:transform .7s ease; transform-origin:50% 100%; overflow:visible; transform-style:preserve-3d} body.play.watch .boardbox{transform:perspective(100vw) rotateX(24deg)}
+/* figures that stand on the leaning board: sails on the boats, flags on the marks, the two lighthouses and the banner at Jezera. They rise as the board leans back and are not there in the flat view */
+#fig{position:absolute; left:0; top:0; width:900px; height:900px; transform-origin:0 0; transform:scale3d(var(--fk,1), var(--fk,1), var(--fk,1)); transform-style:preserve-3d; pointer-events:none; visibility:hidden}
+body.play.watch #fig{visibility:visible}
+#fig .fg{position:absolute; transform-origin:50% 100%; transform:rotateZ(var(--rz,0deg)) rotateX(0deg); transition:transform .7s ease}
+body.play.watch #fig .fg{transform:rotateZ(var(--rz,0deg)) rotateX(-90deg)}
+#fig .fg svg{position:static; display:block; width:100%; height:100%; overflow:visible}
+#ov .flat{transition:opacity .4s} body.play.watch #ov .flat{opacity:0}
+body.play #anaLink{transform-origin:50% 100%; transition:transform .7s ease} body.play.watch #anaLink{transform:rotateX(-90deg)}
 .dice{display:flex; gap:10px; flex-wrap:wrap; min-height:76px; align-items:flex-start}
 .diebtn{background:none; border:0; padding:0; display:grid; gap:6px; justify-items:center; width:58px}
 .die{width:54px; height:54px; border-radius:10px; background:linear-gradient(145deg,#2c2f33,#131416); box-shadow:inset 0 2px 0 rgba(255,255,255,.14), 0 5px 0 #08090a; display:grid; grid-template:repeat(3,1fr)/repeat(3,1fr); padding:9px}
@@ -381,6 +389,7 @@ footer .wrap{display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-b
           <svg id="amb" viewBox="0 0 900 900" aria-hidden="true" style="pointer-events:none"></svg>
           <svg id="grat" viewBox="0 0 900 900" aria-hidden="true" style="pointer-events:none"></svg>
           <svg id="ov" viewBox="0 0 900 900" role="group" aria-label="Race overlay: your boats, the marks, the heading arrows and where each die would take you"></svg>
+          <div id="fig" aria-hidden="true"></div>
         </div>
       </div>
 
@@ -1416,8 +1425,8 @@ function drawBoard(){
       o += `<path d="M${p0[0].toFixed(1)},${p0[1].toFixed(1)} A${R0},${R0} 0 1 ${sw} ${p1[0].toFixed(1)},${p1[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="3.2" stroke-linecap="round"/>`;
       o += `<path d="M${(p1[0] + tx*9).toFixed(1)},${(p1[1] + ty*9).toFixed(1)} L${(p1[0] + nx*6).toFixed(1)},${(p1[1] + ny*6).toFixed(1)} L${(p1[0] - nx*6).toFixed(1)},${(p1[1] - ny*6).toFixed(1)}Z" fill="${col}"/>`; }
     o += `<g opacity="${done ? .45 : 1}"><ellipse cx="${m.x + 2}" cy="${m.y + 4}" rx="9" ry="4" fill="rgba(0,0,0,.22)"/><circle cx="${m.x}" cy="${m.y}" r="7" fill="${col}" stroke="#14293A" stroke-width="1.4"/>`
-      + `<line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y - 30}" stroke="#14293A" stroke-width="2"/><path d="M${m.x + 1},${m.y - 31} l19,7 l-19,7z" fill="${col}" stroke="#14293A" stroke-width="1"/>`
-      + `<text x="${m.x + 6.5}" y="${m.y - 20}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#fff">${k + 1}</text></g>`; });
+      + `<g class="flat"><line x1="${m.x}" y1="${m.y}" x2="${m.x}" y2="${m.y - 30}" stroke="#14293A" stroke-width="2"/><path d="M${m.x + 1},${m.y - 31} l19,7 l-19,7z" fill="${col}" stroke="#14293A" stroke-width="1"/>`
+      + `<text x="${m.x + 6.5}" y="${m.y - 20}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="10" fill="#fff">${k + 1}</text></g></g>`; });
   for (const s of ((!on || ME >= 0) && S.P[V()] ? S.P[V()].lk : [])) if (!s.used){ const x = E.X[s.c], y = E.Y[s.c];
     o += `<g><rect x="${x - 8}" y="${y - 11}" width="16" height="22" rx="2.5" fill="#86507A" stroke="#C9A646" stroke-width="1.6" transform="rotate(8 ${x} ${y})"/><path d="M${x},${y - 5.5} l1.7,3.6 3.9,.5 -2.9,2.7 .8,3.9 -3.5,-1.9 -3.5,1.9 .8,-3.9 -2.9,-2.7 3.9,-.5z" fill="#FFF4D6" transform="rotate(8 ${x} ${y})"/></g>`; }
   if (on){ if (S.phase === 'place' && my) for (const c of ZONE) if (!S.boats.some(x => x.c === c)) o += `<g class="tgt start" data-start="${c}"><circle cx="${E.X[c]}" cy="${E.Y[c]}" r="13"/></g>`; }
@@ -1518,12 +1527,27 @@ function drawDesk(){
   $('#again').disabled = $('#newc').disabled = busy || S.phase === 'bot';
   $('#again').hidden = on; $('#newc').textContent = on ? 'End race, back to the table' : 'New game'; if (on) $('#newc').disabled = busy || !synced || ME < 0 || S.phase === 'lobby';
 }
+/* the standing figures of the leaning view (Ante, 7 Dec 2026). Each is a small upright picture hinged at its foot: a sail stands along its boat's heading, flags and lighthouses face the viewer */
+let figWas = '';
+function drawFigs(){ const el = $('#fig'); if (!el) return;
+  if (!document.body.classList.contains('play') || !S || !selected()){ if (figWas){ figWas = ''; el.innerHTML = ''; } return; }
+  el.style.setProperty('--fk', ($('.boardbox').clientWidth / 900).toFixed(4));
+  const on = online(), fleet = S.mode === 'fleet', fg = (x, y, w, hh, rz, svg) => `<div class="fg" style="left:${(x - w / 2).toFixed(1)}px; top:${(y - hh).toFixed(1)}px; width:${w}px; height:${hh}px; --rz:${rz}deg">${svg}</div>`;
+  const sail = (fill, line, dash) => `<svg viewBox="0 0 34 56"><path d="M16.6,56 V2" stroke="#14293A" stroke-width="1.7" stroke-linecap="round"/><path d="M15.3,4 L15.3,47 L1.5,47Z" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="3.4 2.2"' : ''}/><path d="M18,11 L18,47 L32.5,47Z" fill="${fill}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round" ${dash ? 'stroke-dasharray="3.4 2.2"' : ''}/></svg>`;
+  const flag = (col, n) => `<svg viewBox="0 0 28 46"><path d="M4,46 V3" stroke="#14293A" stroke-width="2" stroke-linecap="round"/><path d="M5,3.5 L26,11 L5,18.5Z" fill="${col}" stroke="#14293A" stroke-width="1.1" stroke-linejoin="round"/><text x="11.5" y="14.4" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="9.5" fill="#fff">${n}</text></svg>`;
+  const light = col => `<svg viewBox="0 0 16 46"><path d="M4,46 L5.6,12 H10.4 L12,46Z" fill="#FBF4E3" stroke="#14293A" stroke-width="1.1" stroke-linejoin="round"/><path d="M5,26 H11 M4.6,35 H11.4" stroke="#B3262E" stroke-width="2.6"/><rect x="4.6" y="6" width="6.8" height="6" fill="${col}" stroke="#14293A" stroke-width="1"/><path d="M3.4,6 L8,1.2 L12.6,6Z" fill="#14293A"/></svg>`;
+  let h = fg(164.6, 117, 19, 55, 0, light('#FF5A4F')) + fg(441.7, 773.5, 19, 55, 0, light('#35D07F'));
+  if (S.phase !== 'lobby') C.marks.forEach((m, k) => { const done = one() && S.boats[0] && k < S.boats[0].k; if (!done) h += fg(m.x + 12.2, m.y, 34, 56, 0, flag(m.side === 'red' ? '#B3262E' : '#1E7B4F', k + 1)); });
+  for (const x of S.boats){ if (x.c < 0 || x.done) continue; const mineB = on ? x.own === ME : x.own === 0;
+    const col = x.ghost ? ['#FFFFFF', GCOL[x.pref] || '#203D52'] : on ? [SEATC[x.own % 5][1], SEATC[x.own % 5][0]] : mineB ? ['#F3D77A', '#14293A'] : ['#E9E4D8', '#3A4650'];
+    h += fg(E.X[x.c], E.Y[x.c], 34, 56, x.h * 60, sail(col[0], col[1], !!x.ghost)); }
+  if (h !== figWas){ figWas = h; el.innerHTML = h; } }
 function fitDice(){      // more than four dice and cards: shrink the row so it stays on one line
   const d = $('#dice'); if (!d) return; d.style.zoom = ''; d.style.flexWrap = ''; const k = [...d.children], n = k.length; if (n < 4) return;
   const gap = parseFloat(getComputedStyle(d).columnGap) || 0, w = k[0].offsetWidth, have = d.clientWidth, row = m => m * w + gap * (m - 1);
   const two = row(3) > have, m = two ? Math.ceil(n / 2) : n;      // a panel too narrow for four in a row keeps its two rows
   if (have > 0 && row(m) > have){ if (!two) d.style.flexWrap = 'nowrap'; d.style.zoom = Math.max(.4, (have - 1) / (row(m) + (two ? 2 : 0))).toFixed(3); } }
-function render(){ if (chosen) keep(); document.body.classList.toggle('watch', !!S && selected() && (S.phase === 'bot' || (S.mode === 'online' && synced && ME >= 0 && !mine() && ['ready', 'turn', 'choice'].includes(S.phase)))); drawBoard(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
+function render(){ if (chosen) keep(); document.body.classList.toggle('watch', !!S && selected() && (S.phase === 'bot' || (S.mode === 'online' && synced && ME >= 0 && !mine() && ['ready', 'turn', 'choice'].includes(S.phase)))); drawBoard(); drawFigs(); drawDesk(); if (window.layoutFloat) window.layoutFloat(); fitDice(); if (S.mode === 'online') push(); }
 
 /* ---------- wiring ---------- */
 function buildStatic(){
